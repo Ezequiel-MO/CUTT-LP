@@ -289,7 +289,7 @@ export const es: LandingCopy = {
         a: '[DATO A CONFIRMAR: antelación mínima recomendada por tipo de programa]',
       },
       {
-        q: '¿Qué tan rápido recibiré una propuesta?',
+        q: '¿Cuánto tardaré en recibir una propuesta?',
         a: '[DATO A CONFIRMAR: plazo de primera respuesta y de primera propuesta]',
       },
       {

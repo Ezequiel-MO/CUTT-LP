@@ -194,7 +194,7 @@ export const en: LandingCopy = {
       },
       {
         title: 'Viles Florides Gala 2025, Sant Fruitós de Bages',
-        body: 'A full-day programme with a gymkhana, a visit to the Monastery of Sant Benet, dinner with an a cappella performance and a showcooking. Participants: [DATO A CONFIRMAR: nº de participantes]',
+        body: 'A full-day programme with a gymkhana, a visit to the Monastery of Sant Benet, dinner with an a cappella performance and a live cooking show. Participants: [DATO A CONFIRMAR: nº de participantes]',
       },
       {
         title:
