@@ -18,13 +18,14 @@ const f = copy.fields;
     <div class="brief-layout">
       {/* Where the form sends to (email or CRM) is still to decide (P-26), so it has no action yet. */}
       <form method="post" enctype="multipart/form-data">
+        <p class="help required-note">{copy.requiredNote}</p>
         <div class="field">
           <label for="brief-name">{f.name} <span aria-hidden="true">*</span></label>
           <input id="brief-name" name="name" type="text" autocomplete="name" required />
         </div>
         <div class="field">
           <label for="brief-email">{f.email} <span aria-hidden="true">*</span></label>
-          <input id="brief-email" name="email" type="email" autocomplete="email" required />
+          <input id="brief-email" name="email" type="email" autocomplete="work email" required />
         </div>
         <div class="field">
           <label for="brief-company">{f.company} <span aria-hidden="true">*</span></label>
@@ -39,7 +40,8 @@ const f = copy.fields;
         </div>
         <div class="field">
           <label for="brief-participants">{f.participants} <span aria-hidden="true">*</span></label>
-          <input id="brief-participants" name="participants" type="number" min="1" inputmode="numeric" required />
+          {/* Text, not number: planners often give a range such as "150–200". */}
+          <input id="brief-participants" name="participants" type="text" required />
         </div>
         <div class="field">
           <label for="brief-dates">{f.dates.label} <span aria-hidden="true">*</span></label>
@@ -88,10 +90,11 @@ const f = copy.fields;
         </div>
         <div class="field consent">
           <input id="brief-consent" name="consent" type="checkbox" required />
-          <label for="brief-consent">{copy.consent.text}</label>
+          <label for="brief-consent">{copy.consent.text}</label>{' '}
           <a href={copy.consent.privacy.href}>{copy.consent.privacy.label}</a>
         </div>
         <button class="button" type="submit">{copy.button}</button>
+        <p class="micro"><Txt text={copy.pending} /></p>
       </form>
       <aside>
         <p>{copy.alternatives.email} <a href={`mailto:${contact.email}`}>{contact.email}</a></p>

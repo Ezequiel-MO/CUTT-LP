@@ -14,8 +14,8 @@ const { copy } = Astro.props;
   <div class="wrap">
     <p class="lead">{copy.tagline}</p>
     <p>
-      CUTT/events · <Txt text={copy.address} /> · <a href={contact.phoneHref}>{contact.phone}</a> ·
-      <a href={`mailto:${contact.email}`}>{contact.email}</a> · WhatsApp <Txt text={contact.whatsapp} /> ·
+      CUTT/events · <Txt text={copy.address} /> · <a href={contact.phoneHref}>{contact.phone}</a> ·{' '}
+      <a href={`mailto:${contact.email}`}>{contact.email}</a> · WhatsApp <Txt text={contact.whatsapp} /> ·{' '}
       {copy.hoursLabel} <Txt text={copy.hours} />
     </p>
     <div class="grid">

@@ -1,4 +1,5 @@
 // Contact details and languages shared by every page.
+import type { Lang } from '../i18n/types';
 
 export const contact = {
   phone: '+34 647 80 11 60',
@@ -9,6 +10,6 @@ export const contact = {
 };
 
 export const locales = [
-  { code: 'en', label: 'EN', href: '/', ogLocale: 'en_GB' },
-  { code: 'es', label: 'ES', href: '/es/', ogLocale: 'es_ES' },
-] as const;
+  { code: 'en', label: 'EN', name: 'English', href: '/', ogLocale: 'en_GB' },
+  { code: 'es', label: 'ES', name: 'Español', href: '/es/', ogLocale: 'es_ES' },
+] as const satisfies ReadonlyArray<{ code: Lang; label: string; name: string; href: string; ogLocale: string }>;

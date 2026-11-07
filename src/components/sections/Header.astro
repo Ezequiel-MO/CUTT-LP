@@ -25,17 +25,25 @@ const home = locales.find((l) => l.code === lang)!.href;
       </ul>
     </nav>
     <div class="header-actions">
-      <a href={contact.phoneHref}>{contact.phone}</a>
+      <a href={contact.phoneHref}>{contact.phone}</a>{' '}
       <span>WhatsApp <Txt text={contact.whatsapp} /></span>
-      <ul class="langs">
-        {locales.map((l) => (
-          <li>
-            <a href={l.href} hreflang={l.code} lang={l.code} aria-current={l.code === lang ? 'page' : undefined}>
-              {l.label}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <nav aria-label={copy.languageLabel}>
+        <ul class="langs">
+          {locales.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                hreflang={l.code}
+                lang={l.code}
+                aria-label={l.name}
+                aria-current={l.code === lang ? 'page' : undefined}
+              >
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <a class="button" href={copy.cta.href}>{copy.cta.label}</a>
     </div>
   </div>

@@ -14,7 +14,7 @@ const { copy } = Astro.props;
     <h1><Txt text={copy.h1} /></h1>
     <p class="lead"><Txt text={copy.sub} /></p>
     <p>
-      <a class="button" href={copy.primary.href}>{copy.primary.label}</a>
+      <a class="button" href={copy.primary.href}>{copy.primary.label}</a>{' '}
       <a href={copy.secondary.href}>{copy.secondary.label}</a>
     </p>
     <p class="micro"><Txt text={copy.micro} /></p>

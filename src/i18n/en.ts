@@ -58,6 +58,7 @@ export const en: LandingCopy = {
       { label: 'Contact', href: href.contact },
     ],
     cta: { label: 'Request a proposal', href: '#brief' },
+    languageLabel: 'Language',
   },
   hero: {
     h1: 'DMC Spain: Corporate Events & Incentive Travel, Crafted with Local Soul',
@@ -305,6 +306,8 @@ export const en: LandingCopy = {
   brief: {
     h2: 'Tell us about your event',
     sub: 'Share the basics. We will reply with questions or a first proposal within [DATO A CONFIRMAR: plazo de respuesta].',
+    requiredNote: '* Required',
+    pending: '[DATO A CONFIRMAR: destino del formulario, correo o CRM (P-26)]',
     fields: {
       name: 'Full name',
       email: 'Work email',

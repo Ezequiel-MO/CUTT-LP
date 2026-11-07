@@ -24,6 +24,7 @@ export interface LandingCopy {
   header: {
     nav: Link[];
     cta: Link;
+    languageLabel: string;
   };
   hero: {
     h1: string;
@@ -96,6 +97,9 @@ export interface LandingCopy {
   brief: {
     h2: string;
     sub: string;
+    requiredNote: string;
+    // Shown until the form has somewhere to send to.
+    pending: string;
     fields: {
       name: string;
       email: string;

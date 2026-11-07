@@ -23,7 +23,7 @@ const { copy } = Astro.props;
       {copy.beyond.map((city) => <li>{city}</li>)}
     </ul>
     <p class="micro">
-      <Txt text={copy.stat.text} /> (<a href={copy.stat.source.href}>{copy.stat.source.label}</a>).
+      <Txt text={copy.stat.text} /> (<a href={copy.stat.source.href}>{copy.stat.source.label}</a>).{' '}
       <Txt text={copy.stat.check} />
     </p>
     <p><a class="button" href={copy.cta.href}>{copy.cta.label}</a></p>

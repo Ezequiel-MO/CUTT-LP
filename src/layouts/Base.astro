@@ -16,7 +16,16 @@ const current = locales.find((l) => l.code === copy.lang)!;
 const canonical = new URL(current.href, site).href;
 const others = locales.filter((l) => l.code !== copy.lang);
 
-// Only confirmed facts. Add logo, streetAddress and sameAs once confirmed (P-05, P-26).
+// Draft builds ask search engines not to index: the copy still has placeholders.
+// Build with ALLOW_INDEXING=true only for launch; `npm run check:dist` then fails
+// while any "[DATO A CONFIRMAR" is left.
+const allowIndexing = import.meta.env.ALLOW_INDEXING === 'true';
+
+// Still missing for launch: og:image (1200x630) and twitter:card; a sitemap with
+// hreflang (@astrojs/sitemap, behind ALLOW_INDEXING); logo, streetAddress and
+// sameAs in the JSON-LD below (P-05, P-26).
+
+// Only confirmed facts.
 const organization = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -37,6 +46,7 @@ const organization = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{copy.meta.title}</title>
     <meta name="description" content={copy.meta.description} />
+    {!allowIndexing && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     {locales.map((l) => <link rel="alternate" hreflang={l.code} href={new URL(l.href, site).href} />)}
     <link rel="alternate" hreflang="x-default" href={new URL('/', site).href} />
@@ -145,11 +155,19 @@ const organization = {
     padding: 0 0.2em;
   }
   .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 10;
     background: var(--bg);
     border-bottom: 1px solid var(--line);
+  }
+  /* Sticky only where the header fits in one or two rows; leave room for it on #anchor jumps. */
+  @media (min-width: 64rem) {
+    html {
+      scroll-padding-top: 7rem;
+    }
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
   }
   .header-row {
     display: flex;

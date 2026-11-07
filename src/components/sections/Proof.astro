@@ -14,7 +14,7 @@ const { copy } = Astro.props;
     <ul class="grid">
       {copy.map((item) => (
         <li>
-          <strong><Txt text={item.figure} /></strong>
+          <strong><Txt text={item.figure} /></strong>{' '}
           <span><Txt text={item.label} /></span>
         </li>
       ))}
