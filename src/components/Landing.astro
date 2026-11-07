@@ -1,0 +1,46 @@
+---
+// The landing page, block by block, in the order of the copy proposal (blocks 0–14).
+import Base from '../layouts/Base.astro';
+import Header from './sections/Header.astro';
+import Hero from './sections/Hero.astro';
+import Proof from './sections/Proof.astro';
+import Audience from './sections/Audience.astro';
+import Services from './sections/Services.astro';
+import Destinations from './sections/Destinations.astro';
+import Why from './sections/Why.astro';
+import Process from './sections/Process.astro';
+import Work from './sections/Work.astro';
+import Trust from './sections/Trust.astro';
+import Team from './sections/Team.astro';
+import Resources from './sections/Resources.astro';
+import Faq from './sections/Faq.astro';
+import Brief from './sections/Brief.astro';
+import Footer from './sections/Footer.astro';
+import type { LandingCopy } from '../i18n/types';
+
+interface Props {
+  copy: LandingCopy;
+}
+
+const { copy } = Astro.props;
+---
+
+<Base copy={copy}>
+  <Header copy={copy.header} lang={copy.lang} />
+  <main>
+    <Hero copy={copy.hero} />
+    <Proof copy={copy.proof} />
+    <Audience copy={copy.audience} />
+    <Services copy={copy.services} />
+    <Destinations copy={copy.destinations} />
+    <Why copy={copy.why} />
+    <Process copy={copy.process} />
+    <Work copy={copy.work} />
+    <Trust copy={copy.trust} />
+    <Team copy={copy.team} />
+    <Resources copy={copy.resources} />
+    <Faq copy={copy.faq} />
+    <Brief copy={copy.brief} />
+  </main>
+  <Footer copy={copy.footer} />
+</Base>

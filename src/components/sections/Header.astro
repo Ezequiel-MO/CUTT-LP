@@ -1,0 +1,42 @@
+---
+import Txt from '../Txt.astro';
+import type { LandingCopy, Lang } from '../../i18n/types';
+import { contact, locales } from '../../data/site';
+
+interface Props {
+  copy: LandingCopy['header'];
+  lang: Lang;
+}
+
+const { copy, lang } = Astro.props;
+const home = locales.find((l) => l.code === lang)!.href;
+---
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="logo" href={home}>CUTT/events</a>
+    <nav>
+      <ul class="nav">
+        {copy.nav.map((link) => (
+          <li>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <a href={contact.phoneHref}>{contact.phone}</a>
+      <span>WhatsApp <Txt text={contact.whatsapp} /></span>
+      <ul class="langs">
+        {locales.map((l) => (
+          <li>
+            <a href={l.href} hreflang={l.code} lang={l.code} aria-current={l.code === lang ? 'page' : undefined}>
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="button" href={copy.cta.href}>{copy.cta.label}</a>
+    </div>
+  </div>
+</header>

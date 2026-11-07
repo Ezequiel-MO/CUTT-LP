@@ -1,0 +1,24 @@
+---
+import Txt from '../Txt.astro';
+import type { LandingCopy } from '../../i18n/types';
+
+interface Props {
+  copy: LandingCopy['process'];
+}
+
+const { copy } = Astro.props;
+---
+
+<section id="how-we-work">
+  <div class="wrap">
+    <h2>{copy.h2}</h2>
+    <ol>
+      {copy.steps.map((step) => (
+        <li>
+          <strong>{step.title}:</strong> <Txt text={step.body} />
+        </li>
+      ))}
+    </ol>
+    <p><a class="button" href={copy.cta.href}>{copy.cta.label}</a></p>
+  </div>
+</section>

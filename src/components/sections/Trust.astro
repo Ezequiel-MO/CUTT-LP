@@ -1,0 +1,30 @@
+---
+import Txt from '../Txt.astro';
+import type { LandingCopy } from '../../i18n/types';
+
+interface Props {
+  copy: LandingCopy['trust'];
+}
+
+const { copy } = Astro.props;
+---
+
+<section id="trust">
+  <div class="wrap">
+    <h2>{copy.h2}</h2>
+    <figure>
+      <blockquote>
+        <p><Txt text={copy.testimonial.quote} /></p>
+      </blockquote>
+      <figcaption>— <Txt text={copy.testimonial.author} /></figcaption>
+    </figure>
+    <dl>
+      {copy.items.map((item) => (
+        <>
+          <dt><strong>{item.label}</strong></dt>
+          <dd><Txt text={item.value} /></dd>
+        </>
+      ))}
+    </dl>
+  </div>
+</section>

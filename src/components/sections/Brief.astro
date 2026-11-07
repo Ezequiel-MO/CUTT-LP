@@ -1,0 +1,103 @@
+---
+import Txt from '../Txt.astro';
+import type { LandingCopy } from '../../i18n/types';
+import { contact } from '../../data/site';
+
+interface Props {
+  copy: LandingCopy['brief'];
+}
+
+const { copy } = Astro.props;
+const f = copy.fields;
+---
+
+<section id="brief">
+  <div class="wrap">
+    <h2>{copy.h2}</h2>
+    <p><Txt text={copy.sub} /></p>
+    <div class="brief-layout">
+      {/* Where the form sends to (email or CRM) is still to decide (P-26), so it has no action yet. */}
+      <form method="post" enctype="multipart/form-data">
+        <div class="field">
+          <label for="brief-name">{f.name} <span aria-hidden="true">*</span></label>
+          <input id="brief-name" name="name" type="text" autocomplete="name" required />
+        </div>
+        <div class="field">
+          <label for="brief-email">{f.email} <span aria-hidden="true">*</span></label>
+          <input id="brief-email" name="email" type="email" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="brief-company">{f.company} <span aria-hidden="true">*</span></label>
+          <input id="brief-company" name="company" type="text" autocomplete="organization" required />
+        </div>
+        <div class="field">
+          <label for="brief-destination">{f.destination.label} <span aria-hidden="true">*</span></label>
+          <select id="brief-destination" name="destination" required>
+            <option value="">—</option>
+            {f.destination.options.map((option) => <option>{option}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="brief-participants">{f.participants} <span aria-hidden="true">*</span></label>
+          <input id="brief-participants" name="participants" type="number" min="1" inputmode="numeric" required />
+        </div>
+        <div class="field">
+          <label for="brief-dates">{f.dates.label} <span aria-hidden="true">*</span></label>
+          <input id="brief-dates" name="dates" type="text" aria-describedby="brief-dates-help" required />
+          <p id="brief-dates-help" class="help">{f.dates.help}</p>
+        </div>
+        <div class="field">
+          <label for="brief-role">{f.role.label}</label>
+          <select id="brief-role" name="role">
+            <option value="">—</option>
+            {f.role.options.map((option) => <option>{option}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="brief-programme">{f.programme.label}</label>
+          <select id="brief-programme" name="programme">
+            <option value="">—</option>
+            {f.programme.options.map((option) => <option>{option}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="brief-budget">{f.budget.label} <Txt text={f.budget.ranges} /></label>
+          <select id="brief-budget" name="budget" aria-describedby="brief-budget-help">
+            <option value="">—</option>
+          </select>
+          <p id="brief-budget-help" class="help">{f.budget.help}</p>
+        </div>
+        <div class="field">
+          <label for="brief-phone">{f.phone}</label>
+          <input id="brief-phone" name="phone" type="tel" autocomplete="tel" />
+        </div>
+        <div class="field">
+          <label for="brief-message">{f.message}</label>
+          <textarea id="brief-message" name="message" rows="5"></textarea>
+        </div>
+        <div class="field">
+          <label for="brief-attachment">{f.attachment.label}</label>
+          <input
+            id="brief-attachment"
+            name="attachment"
+            type="file"
+            accept=".pdf,.doc,.docx"
+            aria-describedby="brief-attachment-help"
+          />
+          <p id="brief-attachment-help" class="help">{f.attachment.help}</p>
+        </div>
+        <div class="field consent">
+          <input id="brief-consent" name="consent" type="checkbox" required />
+          <label for="brief-consent">{copy.consent.text}</label>
+          <a href={copy.consent.privacy.href}>{copy.consent.privacy.label}</a>
+        </div>
+        <button class="button" type="submit">{copy.button}</button>
+      </form>
+      <aside>
+        <p>{copy.alternatives.email} <a href={`mailto:${contact.email}`}>{contact.email}</a></p>
+        <p>{copy.alternatives.call} <a href={contact.phoneHref}>{contact.phone}</a></p>
+        <p>{copy.alternatives.whatsapp} <Txt text={contact.whatsapp} /></p>
+      </aside>
+    </div>
+  </div>
+</section>

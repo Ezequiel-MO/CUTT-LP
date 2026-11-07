@@ -1,0 +1,31 @@
+---
+import Txt from '../Txt.astro';
+import type { LandingCopy } from '../../i18n/types';
+
+interface Props {
+  copy: LandingCopy['destinations'];
+}
+
+const { copy } = Astro.props;
+---
+
+<section id="destinations">
+  <div class="wrap">
+    <h2>{copy.h2}</h2>
+    <p><Txt text={copy.intro} /></p>
+    <h3>{copy.spainLabel}</h3>
+    <ul class="inline-list">
+      {copy.spain.map((city) => <li>{city}</li>)}
+    </ul>
+    <p><strong><Txt text={copy.catalonia.title} /></strong>: <Txt text={copy.catalonia.body} /></p>
+    <h3>{copy.beyondLabel}</h3>
+    <ul class="inline-list">
+      {copy.beyond.map((city) => <li>{city}</li>)}
+    </ul>
+    <p class="micro">
+      <Txt text={copy.stat.text} /> (<a href={copy.stat.source.href}>{copy.stat.source.label}</a>).
+      <Txt text={copy.stat.check} />
+    </p>
+    <p><a class="button" href={copy.cta.href}>{copy.cta.label}</a></p>
+  </div>
+</section>

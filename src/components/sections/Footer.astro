@@ -1,0 +1,37 @@
+---
+import Txt from '../Txt.astro';
+import type { LandingCopy } from '../../i18n/types';
+import { contact } from '../../data/site';
+
+interface Props {
+  copy: LandingCopy['footer'];
+}
+
+const { copy } = Astro.props;
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="lead">{copy.tagline}</p>
+    <p>
+      CUTT/events · <Txt text={copy.address} /> · <a href={contact.phoneHref}>{contact.phone}</a> ·
+      <a href={`mailto:${contact.email}`}>{contact.email}</a> · WhatsApp <Txt text={contact.whatsapp} /> ·
+      {copy.hoursLabel} <Txt text={copy.hours} />
+    </p>
+    <div class="grid">
+      {copy.columns.map((column) => (
+        <div>
+          <p class="footer-heading">{column.heading}</p>
+          <ul>
+            {column.items.map((item) => (
+              <li>{typeof item === 'string' ? item : <a href={item.href}>{item.label}</a>}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <p><Txt text={copy.memberships} /></p>
+    <p><Txt text={copy.social} /></p>
+    <p><Txt text={copy.legal} /></p>
+  </div>
+</footer>

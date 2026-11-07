@@ -1,0 +1,23 @@
+---
+import Txt from '../Txt.astro';
+import type { LandingCopy } from '../../i18n/types';
+
+interface Props {
+  copy: LandingCopy['proof'];
+}
+
+const { copy } = Astro.props;
+---
+
+<section class="proof">
+  <div class="wrap">
+    <ul class="grid">
+      {copy.map((item) => (
+        <li>
+          <strong><Txt text={item.figure} /></strong>
+          <span><Txt text={item.label} /></span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,25 @@
+---
+import Txt from '../Txt.astro';
+import type { LandingCopy } from '../../i18n/types';
+
+interface Props {
+  copy: LandingCopy['why'];
+}
+
+const { copy } = Astro.props;
+---
+
+<section id="why">
+  <div class="wrap">
+    <h2>{copy.h2}</h2>
+    <div class="grid">
+      {copy.pillars.map((pillar) => (
+        <article class="card">
+          <h3><Txt text={pillar.title} /></h3>
+          <p><Txt text={pillar.body} /></p>
+        </article>
+      ))}
+    </div>
+    <p class="lead">{copy.line}</p>
+  </div>
+</section>

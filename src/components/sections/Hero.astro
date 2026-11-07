@@ -1,0 +1,22 @@
+---
+import Txt from '../Txt.astro';
+import type { LandingCopy } from '../../i18n/types';
+
+interface Props {
+  copy: LandingCopy['hero'];
+}
+
+const { copy } = Astro.props;
+---
+
+<section class="hero">
+  <div class="wrap">
+    <h1><Txt text={copy.h1} /></h1>
+    <p class="lead"><Txt text={copy.sub} /></p>
+    <p>
+      <a class="button" href={copy.primary.href}>{copy.primary.label}</a>
+      <a href={copy.secondary.href}>{copy.secondary.label}</a>
+    </p>
+    <p class="micro"><Txt text={copy.micro} /></p>
+  </div>
+</section>

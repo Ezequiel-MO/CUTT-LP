@@ -1,0 +1,21 @@
+---
+import Txt from '../Txt.astro';
+import type { LandingCopy } from '../../i18n/types';
+
+interface Props {
+  copy: LandingCopy['resources'];
+}
+
+const { copy } = Astro.props;
+---
+
+<section id="resources">
+  <div class="wrap">
+    <h2>{copy.h2}</h2>
+    <p><Txt text={copy.intro} /></p>
+    <ul>
+      {copy.guides.map((guide) => <li>{guide}</li>)}
+    </ul>
+    <p><Txt text={copy.download} /></p>
+  </div>
+</section>

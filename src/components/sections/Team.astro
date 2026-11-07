@@ -1,0 +1,32 @@
+---
+import Txt from '../Txt.astro';
+import type { LandingCopy } from '../../i18n/types';
+
+interface Props {
+  copy: LandingCopy['team'];
+}
+
+const { copy } = Astro.props;
+---
+
+<section id="team">
+  <div class="wrap">
+    <h2>{copy.h2}</h2>
+    <p><Txt text={copy.intro} /></p>
+    <div class="grid">
+      {copy.people.map((person) => (
+        <article class="card">
+          <h3>{person.name}</h3>
+          <p><Txt text={person.role} /></p>
+          {person.languages && (
+            <p>
+              {copy.languagesLabel} <Txt text={person.languages} />
+            </p>
+          )}
+        </article>
+      ))}
+    </div>
+    <p class="micro"><Txt text={copy.pending} /></p>
+    <p><a href={copy.link.href}>{copy.link.label}</a></p>
+  </div>
+</section>
