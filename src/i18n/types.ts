@@ -15,6 +15,8 @@ export interface TitledText {
   body: string;
 }
 
+export type PhotoSlug = 'barcelona' | 'madrid' | 'valencia' | 'bilbao' | 'sant-benet' | 'penedes';
+
 export interface LandingCopy {
   lang: Lang;
   meta: {
@@ -25,6 +27,8 @@ export interface LandingCopy {
     nav: Link[];
     cta: Link;
     languageLabel: string;
+    menuLabel: string;
+    navLabel: string;
   };
   hero: {
     h1: string;
@@ -32,6 +36,30 @@ export interface LandingCopy {
     primary: Link;
     secondary: Link;
     micro: string;
+  };
+  // The sample departures board in the hero. Rows are illustrative.
+  board: {
+    label: string;
+    // Row control verb: "Choose" / "Elegir".
+    choose: string;
+    columns: { time: string; destination: string; programme: string; group: string; remark: string; status: string };
+    rows: {
+      time: string;
+      // Display name.
+      destination: string;
+      // Equals one of brief.fields.destination.options in the same locale.
+      option: string;
+      programme: string;
+      group: string;
+      remark: string;
+      status: 'on-time' | 'now';
+      statusLabel: string;
+    }[];
+  };
+  // The boarding pass under the board. `value` is the empty-state text; only "where" changes. The CTA is hero.primary.
+  pass: {
+    label: string;
+    segments: Record<'who' | 'where' | 'when' | 'count', { label: string; value: string }>;
   };
   proof: { figure: string; label: string }[];
   audience: {
@@ -58,6 +86,8 @@ export interface LandingCopy {
   why: {
     h2: string;
     pillars: TitledText[];
+    // Board code printed before each pillar number: "Gate" / "Puerta".
+    code: string;
     line: string;
   };
   process: {
@@ -68,7 +98,11 @@ export interface LandingCopy {
   work: {
     h2: string;
     intro: string;
-    cases: TitledText[];
+    caption: string;
+    columns: { date: string; place: string; event: string; status: string };
+    // Case title split into parts (event / place / date); place and date are absent on a placeholder row.
+    cases: { event: string; place?: string; date?: string; body: string }[];
+    departed: string;
     link: Link;
   };
   trust: {
@@ -80,7 +114,8 @@ export interface LandingCopy {
     h2: string;
     intro: string;
     people: { name: string; role: string; languages?: string }[];
-    languagesLabel: string;
+    caption: string;
+    columns: { name: string; role: string; languages: string };
     pending: string;
     link: Link;
   };
@@ -93,6 +128,14 @@ export interface LandingCopy {
   faq: {
     h2: string;
     items: { q: string; a: string }[];
+    // Text marks on each summary: shown while closed / while open.
+    show: string;
+    hide: string;
+  };
+  // Place photographs. `place` is the caption (the place only); `alt` says what is visible. `credit` is the label of the credit line: "Photo" / "Foto".
+  photos: {
+    credit: string;
+    items: Record<PhotoSlug, { place: string; alt: string }>;
   };
   brief: {
     h2: string;

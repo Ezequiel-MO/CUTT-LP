@@ -9,9 +9,9 @@ interface Props {
 const { copy } = Astro.props;
 ---
 
-<section class="proof">
-  <div class="wrap">
-    <ul class="grid">
+<section class="proof hall">
+  <div class="wrap board-grid hall-grid">
+    <ul class="strip">
       {copy.map((item) => (
         <li>
           <strong><Txt text={item.figure} /></strong>{' '}
@@ -21,3 +21,54 @@ const { copy } = Astro.props;
     </ul>
   </div>
 </section>
+
+<style>
+  .proof { padding-block: var(--space-6); }
+  /* Gate-scale figures across all four hall columns (column 1 included) from 56rem: four equal tracks on the hall grid's own gap land on its column lines. Two per row below. */
+  .strip {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+  }
+  .strip > li {
+    border-top: var(--hairline);
+    padding-block: var(--space-3) var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  strong {
+    font-family: var(--font-display, 'Arial Narrow'), 'Arial Narrow', sans-serif;
+    font-stretch: 62%;
+    font-size: var(--step-4);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    word-spacing: 0.1em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  /* A placeholder stays a loud, readable remark, not a gate-scale figure. */
+  strong :global(mark) {
+    display: inline-block;
+    font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+    font-stretch: 100%;
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0;
+    word-spacing: 0;
+    line-height: 1.35;
+  }
+  /* Labels are full sentences, so they stay in the text sans (the mono pin allows 6 words). */
+  span {
+    color: var(--muted);
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+  @media (min-width: 56rem) {
+    .strip { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>

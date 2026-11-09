@@ -1,31 +1,129 @@
 ---
 import Txt from '../Txt.astro';
-import type { LandingCopy } from '../../i18n/types';
+import PhotoCredit from '../PhotoCredit.astro';
+import { Image } from 'astro:assets';
+import madrid from '../../assets/photos/madrid.jpg';
+import valencia from '../../assets/photos/valencia.jpg';
+import bilbao from '../../assets/photos/bilbao.jpg';
+import santBenet from '../../assets/photos/sant-benet.jpg';
+import penedes from '../../assets/photos/penedes.jpg';
+import type { LandingCopy, PhotoSlug } from '../../i18n/types';
 
 interface Props {
   copy: LandingCopy['destinations'];
+  photos: LandingCopy['photos'];
 }
 
-const { copy } = Astro.props;
+const { copy, photos } = Astro.props;
+const spainPhotos: { slug: PhotoSlug; src: ImageMetadata }[] = [
+  { slug: 'madrid', src: madrid },
+  { slug: 'valencia', src: valencia },
+  { slug: 'bilbao', src: bilbao },
+];
+const cataloniaPhotos: { slug: PhotoSlug; src: ImageMetadata }[] = [
+  { slug: 'sant-benet', src: santBenet },
+  { slug: 'penedes', src: penedes },
+];
+const body = copy.catalonia.body.charAt(0).toUpperCase() + copy.catalonia.body.slice(1);
 ---
 
-<section id="destinations">
-  <div class="wrap">
-    <h2>{copy.h2}</h2>
-    <p><Txt text={copy.intro} /></p>
-    <h3>{copy.spainLabel}</h3>
-    <ul class="inline-list">
-      {copy.spain.map((city) => <li>{city}</li>)}
-    </ul>
-    <p><strong><Txt text={copy.catalonia.title} /></strong>: <Txt text={copy.catalonia.body} /></p>
-    <h3>{copy.beyondLabel}</h3>
-    <ul class="inline-list">
-      {copy.beyond.map((city) => <li>{city}</li>)}
-    </ul>
-    <p class="micro">
-      <Txt text={copy.stat.text} /> (<a href={copy.stat.source.href}>{copy.stat.source.label}</a>).{' '}
-      <Txt text={copy.stat.check} />
-    </p>
-    <p><a class="button" href={copy.cta.href}>{copy.cta.label}</a></p>
+<section id="destinations" class="hall">
+  <div class="wrap board-grid hall-grid">
+    <div class="hall-head">
+      <h2>{copy.h2}</h2>
+    </div>
+    <div class="hall-body">
+      <p><Txt text={copy.intro} /></p>
+      <ul class="gates">
+        {copy.spain.map((city, i) => (
+          <li class="board-grid hall-row display">
+            {i === 0 ? <h3 class="label">{copy.spainLabel}</h3> : null}
+            <span class="hall-rest">{city}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="board-grid hall-row photo-row">
+        <div class="photos hall-rest">
+          {spainPhotos.map((p) => (
+            <figure>
+              <Image src={p.src} alt={photos.items[p.slug].alt} width={600} height={400} widths={[400, 600, 900]} sizes="(min-width: 56rem) 196px, 45vw" />
+              <figcaption>
+                <span class="place">{photos.items[p.slug].place}</span>
+                <PhotoCredit slug={p.slug} label={photos.credit} />
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+      <div class="board-grid hall-row">
+        <h3 class="label"><Txt text={copy.catalonia.title} /></h3>
+        <p class="hall-rest"><Txt text={body} /></p>
+      </div>
+      <div class="board-grid hall-row photo-row">
+        <div class="photos hall-rest">
+          {cataloniaPhotos.map((p) => (
+            <figure>
+              <Image src={p.src} alt={photos.items[p.slug].alt} width={600} height={400} widths={[400, 600, 900]} sizes="(min-width: 56rem) 196px, 45vw" />
+              <figcaption>
+                <span class="place">{photos.items[p.slug].place}</span>
+                <PhotoCredit slug={p.slug} label={photos.credit} />
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+      <ul class="gates">
+        {copy.beyond.map((city, i) => (
+          <li class="board-grid hall-row display">
+            {i === 0 ? <h3 class="label">{copy.beyondLabel}</h3> : null}
+            <span class="hall-rest">{city}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="stat">
+        <Txt text={copy.stat.text} /> (<a href={copy.stat.source.href}>{copy.stat.source.label}</a>).{' '}
+        <Txt text={copy.stat.check} />
+      </p>
+      <p><a class="hall-action" href={copy.cta.href}>{copy.cta.label}</a></p>
+    </div>
   </div>
 </section>
+
+<style>
+  /* The row key is a label, not a heading-size line: it must fit a quarter-width column. */
+  .hall-row h3 { font-size: var(--step--1); }
+  /* One gate per hairline-separated row in the content columns, in the display lettering. */
+  .gates {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .gates li { font-size: var(--step-1); line-height: 1.1; padding-block: var(--space-3); }
+  .photo-row { border-top: 0; padding-top: 0; }
+  .hall-body > .gates { margin-top: 0; }
+  .hall-row > h3.label { overflow-wrap: anywhere; }
+  .photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-3);
+  }
+  .photos figure { margin: 0; min-width: 0; }
+  .photos img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 2px;
+  }
+  .photos figcaption { margin-top: var(--space-2); overflow-wrap: anywhere; }
+  .place { display: block; font-weight: 700; color: var(--ink); }
+  @media (min-width: 56rem) {
+    .photos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .stat {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+</style>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>National Map sketch</title>
+<style>
+:root{--paper:#f5f6f2;--ink:#20281c;--contour:#a8642e;--water:#3a7fb8;--live:#e85830}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;height:900px;overflow:hidden;background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Arial,sans-serif;position:relative}
+svg{position:absolute;inset:0}
+.cart{position:absolute;left:48px;top:40px;width:640px;background:var(--paper);border:2px solid var(--ink);padding:22px 26px}
+.cart .logo{font-weight:900;font-size:26px}.cart .logo b{color:var(--live)}
+.cart h1{font-size:54px;line-height:1;font-weight:900;font-stretch:condensed;letter-spacing:-1px;margin-top:14px}
+.cart p{font-size:15px;margin-top:12px}
+.lbl{position:absolute;font-weight:800;letter-spacing:3px;text-transform:uppercase;font-size:24px}
+.lbl.s{font-size:15px;letter-spacing:2px;font-weight:700}
+.lbl i{display:inline-block;width:12px;height:12px;border:3px solid var(--live);border-radius:50%;margin-right:8px}
+.legend{position:absolute;right:48px;bottom:40px;width:380px;border:2px solid var(--ink);background:var(--paper);padding:18px 20px;font-size:14px;line-height:1.6}
+.legend .cta{display:block;margin-top:14px;background:var(--live);color:#fff;text-align:center;font-weight:800;font-size:24px;padding:16px}
+.grid{position:absolute;top:0;bottom:0;width:1px;background:#20281c22}
+</style></head><body>
+<svg width="1440" height="900" viewBox="0 0 1440 900">
+<g fill="none" stroke="#a8642e" stroke-width="1.4" opacity=".7">
+<path d="M700 120 C820 160 900 120 1010 190 S1200 260 1260 210"/><path d="M660 180 C800 230 900 190 1020 260 S1220 330 1300 280"/>
+<path d="M640 250 C780 300 900 270 1030 330 S1240 400 1340 360"/><path d="M600 330 C760 380 880 350 1010 410 S1210 480 1330 450"/>
+<path d="M560 420 C720 470 860 430 980 490 S1180 560 1290 530"/><path d="M760 520 C880 560 940 600 1000 680"/>
+<path d="M300 600 C420 560 520 620 640 600 S820 640 900 720"/><path d="M260 680 C400 640 520 700 660 690 S840 730 920 800"/>
+</g>
+<path d="M1180 900 C1160 800 1230 720 1300 650 S1400 520 1440 470" fill="none" stroke="#3a7fb8" stroke-width="5"/>
+<path d="M900 260 C950 360 1000 470 1130 640" fill="none" stroke="#e85830" stroke-width="3" stroke-dasharray="10 8"/>
+</svg>
+<div class="grid" style="left:360px"></div><div class="grid" style="left:720px"></div><div class="grid" style="left:1080px"></div>
+<div class="cart"><div class="logo">CUTT<b>/</b>events</div><h1>DMC Spain: Corporate Events &amp; Incentive Travel, Crafted with Local Soul</h1><p>Boutique destination management company based in Barcelona.</p></div>
+<div class="lbl" style="left:1120px;top:650px"><i></i>Barcelona</div>
+<div class="lbl s" style="left:880px;top:230px"><i></i>Sant Benet</div>
+<div class="lbl s" style="left:780px;top:440px"><i></i>Montserrat</div>
+<div class="lbl s" style="left:820px;top:640px"><i></i>Penedès</div>
+<div class="lbl s" style="left:1230px;top:120px"><i></i>Girona</div>
+<div class="legend">Legend · Sheet 11/2026<br>— Routes we run · ○ Venues we know<span class="cta">Request a proposal</span></div>
+</body></html>

@@ -9,13 +9,37 @@ interface Props {
 const { copy } = Astro.props;
 ---
 
-<section id="resources">
-  <div class="wrap">
-    <h2>{copy.h2}</h2>
-    <p><Txt text={copy.intro} /></p>
-    <ul>
-      {copy.guides.map((guide) => <li>{guide}</li>)}
-    </ul>
-    <p><Txt text={copy.download} /></p>
+<section id="resources" class="hall">
+  <div class="wrap board-grid hall-grid">
+    <div class="hall-head">
+      <h2>{copy.h2}</h2>
+    </div>
+    <div class="hall-body">
+      <p><Txt text={copy.intro} /></p>
+      <ul class="guides">
+        {copy.guides.map((guide) => <li><span class="text">{guide}</span></li>)}
+      </ul>
+      <p class="download"><span class="text"><Txt text={copy.download} /></span></p>
+    </div>
   </div>
 </section>
+<style>
+  .guides {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    border-top: var(--hairline);
+    padding-block: var(--space-4);
+  }
+  .text { display: block; max-width: 70ch; }
+  .download {
+    max-width: none;
+    border-top: var(--hairline);
+    border-bottom: var(--hairline);
+    margin: 0;
+    padding-block: var(--space-4);
+    font-weight: 700;
+  }
+</style>

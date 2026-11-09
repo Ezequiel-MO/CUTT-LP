@@ -1,7 +1,8 @@
 ---
-import Txt from '../Txt.astro';
+import { Image } from 'astro:assets';
 import type { LandingCopy, Lang } from '../../i18n/types';
 import { contact, locales } from '../../data/site';
+import logo from '../../assets/brand/cutt-logo-landscape-negative-400.png';
 
 interface Props {
   copy: LandingCopy['header'];
@@ -13,38 +14,174 @@ const home = locales.find((l) => l.code === lang)!.href;
 ---
 
 <header class="site-header">
-  <div class="wrap header-row">
-    <a class="logo" href={home}>CUTT/events</a>
-    <nav>
-      <ul class="nav">
+  <div class="bar">
+    <a class="logo" href={home}><Image src={logo} alt="CUTT/events" height={30} width={194} loading="eager" /></a>
+
+    <nav class="nav nav--bar" aria-label={copy.navLabel}>
+      <ul>
         {copy.nav.map((link) => (
           <li>
-            <a href={link.href}>{link.label}</a>
+            <a class="label" href={link.href}>{link.label}</a>
           </li>
         ))}
       </ul>
     </nav>
-    <div class="header-actions">
-      <a href={contact.phoneHref}>{contact.phone}</a>{' '}
-      <span>WhatsApp <Txt text={contact.whatsapp} /></span>
-      <nav aria-label={copy.languageLabel}>
-        <ul class="langs">
-          {locales.map((l) => (
-            <li>
-              <a
-                href={l.href}
-                hreflang={l.code}
-                lang={l.code}
-                aria-label={l.name}
-                aria-current={l.code === lang ? 'page' : undefined}
-              >
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <a class="button" href={copy.cta.href}>{copy.cta.label}</a>
+
+    <div class="tools tools--bar">
+      <ul class="langs" aria-label={copy.languageLabel}>
+        {locales.map((l) => (
+          <li>
+            <a
+              class="label"
+              href={l.href}
+              hreflang={l.code}
+              lang={l.code}
+              aria-label={l.name}
+              aria-current={l.code === lang ? 'page' : undefined}
+            >{l.label}</a>
+          </li>
+        ))}
+      </ul>
+      <a class="label phone" href={contact.phoneHref}>{contact.phone}</a>
     </div>
+
+    <a class="cta cta--bar label" href={copy.cta.href}>{copy.cta.label}</a>
+
+    <details class="menu">
+      <summary class="label"><span class="sr">{copy.menuLabel}</span></summary>
+      <div class="menu-panel">
+        <nav class="nav" aria-label={copy.navLabel}>
+          <ul>
+            {copy.nav.map((link) => (
+              <li>
+                <a class="label" href={link.href}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <a class="cta cta--menu label" href={copy.cta.href}>{copy.cta.label}</a>
+        <div class="tools">
+          <ul class="langs" aria-label={copy.languageLabel}>
+            {locales.map((l) => (
+              <li>
+                <a
+                  class="label"
+                  href={l.href}
+                  hreflang={l.code}
+                  lang={l.code}
+                  aria-label={l.name}
+                  aria-current={l.code === lang ? 'page' : undefined}
+                >{l.label}</a>
+              </li>
+            ))}
+          </ul>
+          <a class="label phone" href={contact.phoneHref}>{contact.phone}</a>
+        </div>
+      </div>
+    </details>
   </div>
 </header>
+
+<style>
+  .site-header {
+    --muted: var(--steel-light);
+    position: relative;
+    background: var(--slate);
+    color: var(--hall);
+    border-bottom: var(--hairline);
+  }
+  .bar {
+    width: var(--wrap);
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    min-height: 4rem;
+  }
+  .logo { display: block; line-height: 0; margin-right: auto; flex-shrink: 0; }
+  .logo img { height: 30px; width: auto; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-5); }
+  a { text-decoration: none; }
+  .nav a, .phone { color: var(--hall); padding-block: var(--space-3); display: inline-block; white-space: nowrap; }
+  .nav a:hover, .phone:hover, .langs a:hover { text-decoration: underline; }
+  .langs a { color: var(--muted); padding: var(--space-3) var(--space-1); display: inline-block; }
+  .langs a[aria-current='page'] { color: var(--hall); }
+  .tools { display: flex; align-items: center; gap: var(--space-5); }
+  .cta {
+    background: var(--alert);
+    color: var(--slate);
+    font-weight: 500;
+    padding: var(--space-3) var(--space-4);
+    border-radius: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .cta:hover { text-decoration: underline; }
+  .cta:focus-visible { outline-color: var(--hall); outline-offset: 2px; }
+  .cta--menu { display: none; text-align: center; }
+
+  .nav--bar, .tools--bar { display: none; }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .menu summary {
+    cursor: pointer;
+    color: var(--hall);
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border: var(--hairline);
+    border-radius: 2px;
+    list-style: none;
+    background:
+      linear-gradient(currentColor, currentColor) center 35% / 1.25rem 2px no-repeat,
+      linear-gradient(currentColor, currentColor) center 50% / 1.25rem 2px no-repeat,
+      linear-gradient(currentColor, currentColor) center 65% / 1.25rem 2px no-repeat;
+  }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu-panel {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    background: var(--slate);
+    border-bottom: var(--hairline);
+    padding: var(--space-3) max(1rem, calc((100% - 78rem) / 2));
+    display: grid;
+    gap: var(--space-3);
+    z-index: 10;
+  }
+  .menu:not([open]) .menu-panel { display: none; }
+  .menu-panel ul { flex-direction: column; gap: 0; }
+  .menu-panel .tools { justify-content: space-between; border-top: var(--hairline); padding-top: var(--space-2); }
+  .menu-panel .langs { flex-direction: row; gap: var(--space-3); }
+
+  @media (max-width: 71.99rem) {
+    .bar { gap: var(--space-3); }
+    .cta { padding: var(--space-2) var(--space-3); font-size: 0.75rem; letter-spacing: 0.04em; }
+  }
+  @media (max-width: 47.99rem) {
+    .bar { gap: var(--space-2); }
+    .logo img { height: 24px; }
+    .cta { font-size: 0.6875rem; letter-spacing: 0; padding-inline: 0.375rem; }
+  }
+  /* 360-383px: logo + one-line CTA + menu button only fit with a 20px logo. */
+  @media (max-width: 23.99rem) {
+    .logo img { height: 20px; }
+  }
+  /* Below 360px even that does not fit: the CTA moves into the menu panel. */
+  @media (max-width: 22.49rem) {
+    .cta--bar { display: none; }
+    .cta--menu { display: block; }
+  }
+  @media (min-width: 72rem) {
+    .menu { display: none; }
+    .nav--bar, .tools--bar { display: flex; }
+    .logo { margin-right: 0; }
+    .nav--bar { margin-right: auto; margin-left: var(--space-5); }
+  }
+</style>

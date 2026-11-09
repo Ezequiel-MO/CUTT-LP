@@ -1,0 +1,168 @@
+/* Reset, base type and the shared board vocabulary. Safe on both dark (slate) and light (hall, paper) grounds. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: var(--space-8);
+}
+body {
+  margin: 0;
+  background: var(--hall);
+  color: var(--ink);
+  font-family: var(--font-text, system-ui), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: var(--step-0);
+  line-height: 1.55;
+}
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-display, 'Arial Narrow'), 'Arial Narrow', sans-serif;
+  font-stretch: 62%;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  word-spacing: 0.1em;
+  text-wrap: balance;
+  margin: 0 0 var(--space-4);
+}
+h1 { font-size: var(--step-4); }
+h2 { font-size: var(--step-3); }
+h3 { font-size: var(--step-2); }
+p { max-width: 70ch; }
+a { color: inherit; text-underline-offset: 0.2em; }
+img, svg { max-width: 100%; }
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--ink);
+  color: var(--hall);
+}
+:root {
+  caret-color: var(--ink);
+  accent-color: var(--ink);
+  scrollbar-color: var(--steel) var(--hall);
+}
+
+/* Page gutter: sections wrap their content in .wrap. */
+.wrap { width: var(--wrap); margin-inline: auto; }
+
+/* Placeholder remark: marked, never hidden. */
+mark.todo {
+  background: var(--todo-bg);
+  color: var(--ink);
+  outline: 1px dashed var(--todo-line);
+  outline-offset: 0;
+  padding: 0 0.25em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Board primitives */
+.label {
+  font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+.data {
+  font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.status {
+  font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* Alert text: slate grounds only. Text on an alert fill is --slate, never white. */
+.status--now {
+  color: var(--alert);
+}
+.status--departed {
+  color: var(--muted);
+}
+.rule {
+  display: block;
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-top: var(--hairline);
+}
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+  column-gap: var(--space-4);
+  align-items: baseline;
+}
+
+/* Hall sections (light ground): a section is a .board-grid with the heading in the first column and the content to its right.
+   Markup: <section class="hall"><div class="wrap board-grid hall-grid"><div class="hall-head"><h2>…</h2></div><div class="hall-body">…</div></div></section>
+   Type scale inside a hall section: the h2 (step-3 stacked, step-2 in the quarter column from 56rem) is at least 1.25x any other line; row h3s (.hall-row h3) and closing lines are step-1 or smaller.
+   Inside .hall-body, a .board-grid.hall-row is a hairline-topped board row; its last cell may take .hall-rest to span the remaining columns. */
+.hall {
+  --muted: var(--steel-dark);
+  padding-block: var(--space-8) var(--space-7);
+}
+.hall + .hall { border-top: var(--hairline); }
+.hall-grid {
+  --cols: 1;
+  align-items: start;
+  row-gap: var(--space-5);
+}
+.hall-head h2 {
+  font-size: var(--step-3);
+  margin: 0;
+}
+.hall-body > * + * { margin-top: var(--space-5); }
+.hall-body > .hall-row { margin-top: 0; }
+.hall-row {
+  --cols: 1;
+  row-gap: var(--space-2);
+  border-top: var(--hairline);
+  padding-block: var(--space-4) var(--space-5);
+}
+.hall-row h3 {
+  font-size: var(--step-1);
+  margin: 0;
+}
+.hall-row p { margin: 0; }
+.hall-action {
+  display: inline-block;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  padding: var(--space-3) var(--space-4);
+  font-weight: 700;
+  text-decoration: none;
+}
+.hall-action:hover { background: var(--ink); color: var(--hall); }
+.hall-action:focus-visible { outline-color: var(--ink); }
+@media (min-width: 56rem) {
+  .hall-grid { --cols: 4; }
+  .hall-head { grid-column: 1; }
+  .hall-head h2 { font-size: var(--step-2); }
+  .hall-body { grid-column: 2 / -1; }
+  .hall-row { --cols: 3; }
+  .hall-full { grid-column: 1 / -1; }
+  .hall-rest { grid-column: 2 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

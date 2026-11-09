@@ -7,24 +7,59 @@ interface Props {
 }
 
 const { copy } = Astro.props;
+
+// Only confirmed copy shows; with nothing confirmed the block renders nothing at all.
+const pending = (text: string) => text.includes('[DATO A CONFIRMAR');
+const showQuote = !pending(copy.testimonial.quote) && !pending(copy.testimonial.author);
+const items = copy.items.filter((item) => !pending(item.label) && !pending(item.value));
+const show = showQuote || items.length > 0;
 ---
 
-<section id="trust">
-  <div class="wrap">
-    <h2>{copy.h2}</h2>
-    <figure>
-      <blockquote>
-        <p><Txt text={copy.testimonial.quote} /></p>
-      </blockquote>
-      <figcaption>— <Txt text={copy.testimonial.author} /></figcaption>
-    </figure>
-    <dl>
-      {copy.items.map((item) => (
-        <>
-          <dt><strong>{item.label}</strong></dt>
-          <dd><Txt text={item.value} /></dd>
-        </>
-      ))}
-    </dl>
+{show && (
+<section id="trust" class="hall">
+  <div class="wrap board-grid hall-grid">
+    <div class="hall-head">
+      <h2>{copy.h2}</h2>
+    </div>
+    <div class="hall-body">
+      {showQuote && (
+      <figure class="quote">
+        <blockquote>
+          <p><Txt text={copy.testimonial.quote} /></p>
+        </blockquote>
+        <figcaption>— <Txt text={copy.testimonial.author} /></figcaption>
+      </figure>
+      )}
+      {items.length > 0 && (
+      <dl class="facts">
+        {items.map((item) => (
+          <div class="board-grid hall-row">
+            <dt class="label">{item.label}</dt>
+            <dd class="hall-rest"><Txt text={item.value} /></dd>
+          </div>
+        ))}
+      </dl>
+      )}
+    </div>
   </div>
 </section>
+)}
+
+<style>
+  .quote { margin: 0; }
+  .quote blockquote { margin: 0; font-size: var(--step-1); }
+  .quote blockquote p { margin: 0; }
+  .quote figcaption {
+    margin-top: var(--space-3);
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .facts {
+    margin: 0;
+    padding: 0;
+  }
+  .quote + .facts { margin-top: var(--space-5); }
+  .facts > :last-child { border-bottom: var(--hairline); }
+  .facts dd { margin: 0; }
+  .facts dt { color: var(--muted); }
+</style>

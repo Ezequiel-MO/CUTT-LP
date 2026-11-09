@@ -48,17 +48,15 @@ export const en: LandingCopy = {
   },
   header: {
     nav: [
-      { label: 'Incentive travel', href: href.incentive },
-      { label: 'Meetings & congresses', href: href.meetings },
-      { label: 'Team building', href: href.teamBuilding },
-      { label: 'Special events', href: href.specialEvents },
-      { label: 'Destinations', href: href.destinations },
-      { label: 'Case studies', href: href.cases },
-      { label: 'About', href: href.about },
-      { label: 'Contact', href: href.contact },
+      { label: 'Programmes', href: '#services' },
+      { label: 'Destinations', href: '#destinations' },
+      { label: 'Work', href: '#work' },
+      { label: 'Team', href: '#team' },
     ],
     cta: { label: 'Request a proposal', href: '#brief' },
     languageLabel: 'Language',
+    menuLabel: 'Menu',
+    navLabel: 'Sections',
   },
   hero: {
     h1: 'DMC Spain: Corporate Events & Incentive Travel, Crafted with Local Soul',
@@ -67,6 +65,79 @@ export const en: LandingCopy = {
     secondary: { label: 'See our work', href: '#work' },
     micro:
       'Dates, group size and city are enough to start. [DATO A CONFIRMAR: nombre de quien responde] replies within [DATO A CONFIRMAR: plazo de respuesta]. Prefer to chat? WhatsApp us.',
+  },
+  board: {
+    label: 'Sample board',
+    choose: 'Choose',
+    columns: {
+      time: 'Time',
+      destination: 'Destination',
+      programme: 'Programme',
+      group: 'Group',
+      remark: 'Remarks',
+      status: 'Status',
+    },
+    rows: [
+      {
+        time: '09:30',
+        destination: 'Barcelona',
+        option: 'Barcelona',
+        programme: 'Incentive travel',
+        group: '150–300',
+        remark: '[DATO A CONFIRMAR: consejo local para Barcelona]',
+        status: 'now',
+        statusLabel: 'Now boarding',
+      },
+      {
+        time: '10:45',
+        destination: 'Madrid',
+        option: 'Madrid',
+        programme: 'Meetings & congresses',
+        group: '—',
+        remark: '[DATO A CONFIRMAR: consejo local para Madrid]',
+        status: 'on-time',
+        statusLabel: 'On time',
+      },
+      {
+        time: '12:20',
+        destination: 'Bilbao',
+        option: 'Bilbao',
+        programme: 'Incentive travel',
+        group: '150–300',
+        remark: '[DATO A CONFIRMAR: consejo local para Bilbao]',
+        status: 'on-time',
+        statusLabel: 'On time',
+      },
+      {
+        time: '14:05',
+        destination: 'Catalonia beyond Barcelona',
+        option: 'Catalonia beyond Barcelona',
+        programme: 'Special events & gala dinners',
+        group: '—',
+        remark: '[DATO A CONFIRMAR: consejo local para Cataluña]',
+        status: 'on-time',
+        statusLabel: 'On time',
+      },
+      {
+        time: '15:40',
+        destination: 'Seville',
+        option: 'Seville',
+        programme: 'Team building',
+        group: '—',
+        remark: '[DATO A CONFIRMAR: consejo local para Sevilla]',
+        status: 'on-time',
+        statusLabel: 'On time',
+      },
+    ],
+  },
+  pass: {
+    label: 'Boarding pass',
+    segments: {
+      who: { label: 'Who', value: 'Your company' },
+      where: { label: 'Where', value: 'Destination' },
+      when: { label: 'When', value: 'Dates' },
+      count: { label: 'How many', value: 'Participants' },
+    },
   },
   proof: [
     { figure: '2007', label: 'Founded in Valencia; Barcelona office open since around 2010' },
@@ -96,7 +167,7 @@ export const en: LandingCopy = {
         body: 'From executive board meetings to international conferences, with event websites, registration and hybrid formats when you need them.',
       },
     ],
-    link: { label: 'See how we work with agencies', href: '#how-we-work' },
+    link: { label: 'See how we work with agencies', href: '#process' },
   },
   services: {
     h2: 'Four ways we bring your event to life in Spain',
@@ -154,6 +225,7 @@ export const en: LandingCopy = {
         body: 'From team building with a CSR component to a full-day gala at the Monastery of Sant Benet, we design programmes with an authentic local essence and a positive impact.',
       },
     ],
+    code: 'Gate',
     line: 'Originality, authenticity and a strong local essence in everything we deliver.',
   },
   process: {
@@ -179,29 +251,40 @@ export const en: LandingCopy = {
     h2: 'Recent work',
     intro:
       'A selection of projects we have delivered. Ask us for incentive references [DATO A CONFIRMAR: ¿se pueden compartir referencias de incentivo bajo petición?].',
+    caption: 'Projects delivered',
+    columns: { date: 'Date', place: 'City', event: 'Project', status: 'Status' },
     cases: [
       {
-        title: 'XVI Congress of Myasthenia, Madrid, February 2023',
+        event: 'XVI Congress of Myasthenia',
+        place: 'Madrid',
+        date: 'February 2023',
         body: 'Event website, registration, YouTube live stream and a hybrid general assembly with Zoom voting. Participants: [DATO A CONFIRMAR: nº de participantes]. Quote: [DATO A CONFIRMAR: cita del cliente]',
       },
       {
-        title: 'Professional Gardening Forum with Gremi de Jardiners, Mollerussa, 18–19 March 2024',
+        event: 'Professional Gardening Forum with Gremi de Jardiners',
+        place: 'Mollerussa',
+        date: '18–19 March 2024',
         body: 'Registration website, sponsor engagement, stand layout, photocalls, welcome packs and four staff members on site. Participants: [DATO A CONFIRMAR: nº de participantes]',
       },
       {
-        title: 'ASEM Congress 2024, Madrid, Hotel Exe Convention Plaza',
+        event: 'ASEM Congress',
+        place: 'Madrid, Hotel Exe Convention Plaza',
+        date: '2024',
         body: 'Registration and accreditation, event website and photocalls. Participants: [DATO A CONFIRMAR: nº de participantes]',
       },
       {
-        title: 'Viles Florides Gala 2025, Sant Fruitós de Bages',
+        event: 'Viles Florides Gala',
+        place: 'Sant Fruitós de Bages',
+        date: '2025',
         body: 'A full-day programme with a gymkhana, a visit to the Monastery of Sant Benet, dinner with an a cappella performance and a live cooking show. Participants: [DATO A CONFIRMAR: nº de participantes]',
       },
       {
-        title:
+        event:
           '[DATO A CONFIRMAR: caso de incentivo de 150 a 300 participantes, anonimizado si es necesario: destino, año, nº de participantes, programa]',
         body: '',
       },
     ],
+    departed: 'Departed',
     link: { label: 'See all case studies', href: href.cases },
   },
   // Before launch: show only confirmed items; with nothing confirmed, hide the block.
@@ -247,7 +330,8 @@ export const en: LandingCopy = {
       { name: 'Cristina Peula', role: 'On-site operations.' },
       { name: 'Adriana Martínez', role: 'Pre-event planning and confirmations.' },
     ],
-    languagesLabel: 'Languages:',
+    caption: 'Team',
+    columns: { name: 'Name', role: 'Role', languages: 'Languages' },
     pending: '[DATO A CONFIRMAR: fotos y biografías actualizadas]',
     link: { label: 'Meet the whole team', href: href.about },
   },
@@ -302,6 +386,37 @@ export const en: LandingCopy = {
         a: '[DATO A CONFIRMAR: lista de idiomas]',
       },
     ],
+    show: 'Show',
+    hide: 'Hide',
+  },
+  photos: {
+    credit: 'Photo',
+    items: {
+      barcelona: {
+        place: 'Barcelona',
+        alt: 'Barcelona seen from Parc Güell on a hazy morning: the Eixample grid of rooftops, cranes at the Sagrada Família and the sea on the horizon.',
+      },
+      madrid: {
+        place: 'Madrid',
+        alt: 'Rooftops in central Madrid in daylight, with an ornate stone building and a clock on its colonnade and a flag in the foreground, and a tall tower in the distance.',
+      },
+      valencia: {
+        place: 'Valencia',
+        alt: 'The City of Arts and Sciences in Valencia at dusk, with its long white buildings beside a turquoise pool.',
+      },
+      bilbao: {
+        place: 'Bilbao',
+        alt: 'The Nervión river in Bilbao on an overcast day, with the Ribera market and the riverside housing.',
+      },
+      'sant-benet': {
+        place: 'Sant Benet de Bages',
+        alt: 'The Monastery of Sant Benet de Bages seen across open ground under a blue sky, with its stone walls, round apse and bell towers.',
+      },
+      penedes: {
+        place: 'Penedès',
+        alt: 'Rows of vines in the Penedès wine country, with a rust-coloured track and low hills under a pale sky.',
+      },
+    },
   },
   brief: {
     h2: 'Tell us about your event',

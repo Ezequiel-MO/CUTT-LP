@@ -1,0 +1,30 @@
+---
+// The muted credit line shown beside every place photo: "Photo: <author>, <licence>, Wikimedia Commons".
+import manifest from '../assets/photos/manifest.json';
+import type { PhotoSlug } from '../i18n/types';
+
+interface Props {
+  slug: PhotoSlug;
+  label: string;
+}
+
+const { slug, label } = Astro.props;
+const entry = manifest.find((e) => e.file === `${slug}.jpg`);
+if (!entry) throw new Error(`No manifest entry for photo "${slug}"`);
+---
+
+<p class="photo-credit">
+  {label}:{' '}<a href={entry.sourceUrl} rel="noopener">{entry.author}</a>{', '}<a href={entry.licenceUrl} rel="noopener">{entry.licence}</a>{', Wikimedia Commons'}
+</p>
+
+<style>
+  .photo-credit {
+    margin: 0;
+    font-size: var(--step--1);
+    line-height: 1.35;
+    color: var(--muted, var(--steel-dark));
+  }
+  .photo-credit a { color: inherit; text-underline-offset: 0.15em; }
+  .photo-credit a:nth-of-type(2) { white-space: nowrap; }
+  .photo-credit a:hover { text-decoration-thickness: 2px; }
+</style>

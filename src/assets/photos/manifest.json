@@ -1,0 +1,68 @@
+[
+  {
+    "file": "barcelona.jpg",
+    "place": "Barcelona",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Barcelona_Skyline_as_seen_from_Parc_G%C3%BCell.jpg",
+    "author": "Chris Koerner",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "attribution": "\"Barcelona Skyline as seen from Parc Güell\" by Chris Koerner, CC BY 2.0, via Wikimedia Commons. Resized.",
+    "width": 3000,
+    "height": 1199
+  },
+  {
+    "file": "madrid.jpg",
+    "place": "Madrid",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Madrid_Skyline_(28895537773).jpg",
+    "author": "Nan Palmero",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "attribution": "\"Madrid Skyline\" by Nan Palmero, CC BY 2.0, via Wikimedia Commons. Resized.",
+    "width": 3000,
+    "height": 2000
+  },
+  {
+    "file": "valencia.jpg",
+    "place": "Valencia",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ciudad_de_las_Artes_y_las_Ciencias,_Valencia,_Espa%C3%B1a,_2014-06-29,_DD_39.JPG",
+    "author": "Diego Delso",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "attribution": "\"Ciudad de las Artes y las Ciencias, Valencia, España, 2014-06-29, DD 39\" by Diego Delso, CC BY-SA 3.0, via Wikimedia Commons. Resized.",
+    "width": 3000,
+    "height": 1782
+  },
+  {
+    "file": "bilbao.jpg",
+    "place": "Bilbao",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:La_r%C3%ADa_de_Bilbao_(rio_Nervi%C3%B3n).jpg",
+    "author": "Itxabel sestao",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "\"La ría de Bilbao (rio Nervión)\" by Itxabel sestao, CC BY-SA 4.0, via Wikimedia Commons. Resized.",
+    "width": 3000,
+    "height": 1689
+  },
+  {
+    "file": "sant-benet.jpg",
+    "place": "Monastery of Sant Benet de Bages (Món Sant Benet), Sant Fruitós de Bages",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Monasterio_de_Sant_Benet_de_Bages_-_002.jpg",
+    "author": "Mutari",
+    "licence": "Public domain",
+    "licenceUrl": "https://commons.wikimedia.org/wiki/File:Monasterio_de_Sant_Benet_de_Bages_-_002.jpg",
+    "attribution": "\"Monasterio de Sant Benet de Bages - 002\" by Mutari, public domain (PD-self), via Wikimedia Commons. No attribution required.",
+    "width": 2500,
+    "height": 1366
+  },
+  {
+    "file": "penedes.jpg",
+    "place": "Penedès wine country (Pacs del Penedès)",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pacs_del_Pened%C3%A8s,_Barcelona,_Spain_-_panoramio.jpg",
+    "author": "Mika Auramo",
+    "licence": "CC BY 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution": "\"Pacs del Penedès, Barcelona, Spain\" by Mika Auramo, CC BY 3.0, via Wikimedia Commons.",
+    "width": 3000,
+    "height": 1687
+  }
+]

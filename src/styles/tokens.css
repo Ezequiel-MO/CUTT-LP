@@ -1,0 +1,43 @@
+/* Design tokens. --font-display, --font-text and --font-mono are defined by the Astro Fonts API (astro.config.mjs). */
+:root {
+  /* Colour. --alert is for change and action only: the primary CTA, the NOW row, a changed pass segment. */
+  --hall: #e9ebe8;
+  --paper: #ffffff;
+  --ink: #20281c;
+  --slate: #1a1f1d;
+  --steel: #6b7178;
+  --alert: #e85830;
+
+  /* Steel tints for small secondary text (same hue): -dark on --hall, -light on --slate. */
+  --steel-dark: #5e6369;
+  --steel-light: #888e95;
+  /* Secondary text colour. Defaults to the hall ground; a slate ground sets --muted: var(--steel-light). */
+  --muted: var(--steel-dark);
+
+  /* Marked placeholder: neither alert nor decoration, legible on slate and on light grounds. */
+  --todo-bg: #f2d572;
+  --todo-line: #7a5f00;
+
+  /* Space (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+
+  /* Type scale (display tops out at 6rem) */
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --step-3: clamp(2rem, 1.4rem + 2vw, 3rem);
+  --step-4: clamp(2.75rem, 1.6rem + 4vw, 4.5rem);
+  --step-5: clamp(3.5rem, 2rem + 5.5vw, 6rem);
+
+  --wrap: min(78rem, 100% - 2rem);
+  --hairline: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}

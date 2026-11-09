@@ -5,98 +5,127 @@ import { contact } from '../../data/site';
 
 interface Props {
   copy: LandingCopy['brief'];
+  pass: LandingCopy['pass'];
 }
 
-const { copy } = Astro.props;
+const { copy, pass } = Astro.props;
 const f = copy.fields;
+const seg = pass.segments;
 ---
 
-<section id="brief">
-  <div class="wrap">
-    <h2>{copy.h2}</h2>
-    <p><Txt text={copy.sub} /></p>
-    <div class="brief-layout">
+<section id="brief" class="hall">
+  <div class="wrap board-grid hall-grid">
+    <div class="hall-head"><h2>{copy.h2}</h2></div>
+    <div class="hall-body">
+      <p class="brief-sub"><Txt text={copy.sub} /></p>
       {/* Where the form sends to (email or CRM) is still to decide (P-26), so it has no action yet. */}
-      <form method="post" enctype="multipart/form-data">
-        <p class="help required-note">{copy.requiredNote}</p>
-        <div class="field">
-          <label for="brief-name">{f.name} <span aria-hidden="true">*</span></label>
-          <input id="brief-name" name="name" type="text" autocomplete="name" required />
+      <form class="brief-pass" method="post" enctype="multipart/form-data">
+        <p class="help required-note brief-note">{copy.requiredNote}</p>
+        <div class="brief-segs">
+          <div class="brief-seg who" role="group" aria-labelledby="brief-seg-who">
+            <p id="brief-seg-who" class="brief-seg-label">{seg.who.label}</p>
+            <div class="brief-fields">
+              <div class="field brief-field">
+                <label for="brief-name">{f.name} <span aria-hidden="true">*</span></label>
+                <input id="brief-name" name="name" type="text" autocomplete="name" required />
+              </div>
+              <div class="field brief-field">
+                <label for="brief-email">{f.email} <span aria-hidden="true">*</span></label>
+                <input id="brief-email" name="email" type="email" autocomplete="work email" required />
+              </div>
+              <div class="field brief-field">
+                <label for="brief-company">{f.company} <span aria-hidden="true">*</span></label>
+                <input id="brief-company" name="company" type="text" autocomplete="organization" required />
+              </div>
+              <div class="field brief-field">
+                <label for="brief-role">{f.role.label}</label>
+                <select id="brief-role" name="role">
+                  <option value="">—</option>
+                  {f.role.options.map((option) => <option>{option}</option>)}
+                </select>
+              </div>
+              <div class="field brief-field">
+                <label for="brief-phone">{f.phone}</label>
+                <input id="brief-phone" name="phone" type="tel" autocomplete="tel" />
+              </div>
+            </div>
+          </div>
+          <div class="brief-seg third" role="group" aria-labelledby="brief-seg-where">
+            <p id="brief-seg-where" class="brief-seg-label">{seg.where.label}</p>
+            <div class="field brief-field">
+              <label for="brief-destination">{f.destination.label} <span aria-hidden="true">*</span></label>
+              <select id="brief-destination" name="destination" required>
+                <option value="">—</option>
+                {f.destination.options.map((option) => <option>{option}</option>)}
+              </select>
+            </div>
+          </div>
+          <div class="brief-seg third" role="group" aria-labelledby="brief-seg-when">
+            <p id="brief-seg-when" class="brief-seg-label">{seg.when.label}</p>
+            <div class="field brief-field">
+              <label for="brief-dates">{f.dates.label} <span aria-hidden="true">*</span></label>
+              <input id="brief-dates" name="dates" type="text" aria-describedby="brief-dates-help" required />
+              <p id="brief-dates-help" class="help">{f.dates.help}</p>
+            </div>
+          </div>
+          <div class="brief-seg third" role="group" aria-labelledby="brief-seg-count">
+            <p id="brief-seg-count" class="brief-seg-label">{seg.count.label}</p>
+            <div class="field brief-field">
+              <label for="brief-participants">{f.participants} <span aria-hidden="true">*</span></label>
+              {/* Text, not number: planners often give a range such as "150–200". */}
+              <input id="brief-participants" name="participants" type="text" required />
+            </div>
+          </div>
+          <div class="brief-seg">
+            <div class="brief-fields">
+              <div class="field brief-field">
+                <label for="brief-programme">{f.programme.label}</label>
+                <select id="brief-programme" name="programme">
+                  <option value="">—</option>
+                  {f.programme.options.map((option) => <option>{option}</option>)}
+                </select>
+              </div>
+              <div class="field brief-field">
+                <label for="brief-budget">{f.budget.label} <Txt text={f.budget.ranges} /></label>
+                <select id="brief-budget" name="budget" aria-describedby="brief-budget-help">
+                  <option value="">—</option>
+                </select>
+                <p id="brief-budget-help" class="help">{f.budget.help}</p>
+              </div>
+            </div>
+          </div>
+          <div class="brief-seg msg">
+            <div class="brief-fields">
+              <div class="field brief-field brief-wide">
+                <label for="brief-message">{f.message}</label>
+                <textarea id="brief-message" name="message" rows="5"></textarea>
+              </div>
+              <div class="field brief-field brief-wide">
+                <label for="brief-attachment">{f.attachment.label}</label>
+                <input
+                  id="brief-attachment"
+                  name="attachment"
+                  type="file"
+                  accept=".pdf,.doc,.docx"
+                  aria-describedby="brief-attachment-help"
+                />
+                <p id="brief-attachment-help" class="help">{f.attachment.help}</p>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="field">
-          <label for="brief-email">{f.email} <span aria-hidden="true">*</span></label>
-          <input id="brief-email" name="email" type="email" autocomplete="work email" required />
-        </div>
-        <div class="field">
-          <label for="brief-company">{f.company} <span aria-hidden="true">*</span></label>
-          <input id="brief-company" name="company" type="text" autocomplete="organization" required />
-        </div>
-        <div class="field">
-          <label for="brief-destination">{f.destination.label} <span aria-hidden="true">*</span></label>
-          <select id="brief-destination" name="destination" required>
-            <option value="">—</option>
-            {f.destination.options.map((option) => <option>{option}</option>)}
-          </select>
-        </div>
-        <div class="field">
-          <label for="brief-participants">{f.participants} <span aria-hidden="true">*</span></label>
-          {/* Text, not number: planners often give a range such as "150–200". */}
-          <input id="brief-participants" name="participants" type="text" required />
-        </div>
-        <div class="field">
-          <label for="brief-dates">{f.dates.label} <span aria-hidden="true">*</span></label>
-          <input id="brief-dates" name="dates" type="text" aria-describedby="brief-dates-help" required />
-          <p id="brief-dates-help" class="help">{f.dates.help}</p>
-        </div>
-        <div class="field">
-          <label for="brief-role">{f.role.label}</label>
-          <select id="brief-role" name="role">
-            <option value="">—</option>
-            {f.role.options.map((option) => <option>{option}</option>)}
-          </select>
-        </div>
-        <div class="field">
-          <label for="brief-programme">{f.programme.label}</label>
-          <select id="brief-programme" name="programme">
-            <option value="">—</option>
-            {f.programme.options.map((option) => <option>{option}</option>)}
-          </select>
-        </div>
-        <div class="field">
-          <label for="brief-budget">{f.budget.label} <Txt text={f.budget.ranges} /></label>
-          <select id="brief-budget" name="budget" aria-describedby="brief-budget-help">
-            <option value="">—</option>
-          </select>
-          <p id="brief-budget-help" class="help">{f.budget.help}</p>
-        </div>
-        <div class="field">
-          <label for="brief-phone">{f.phone}</label>
-          <input id="brief-phone" name="phone" type="tel" autocomplete="tel" />
-        </div>
-        <div class="field">
-          <label for="brief-message">{f.message}</label>
-          <textarea id="brief-message" name="message" rows="5"></textarea>
-        </div>
-        <div class="field">
-          <label for="brief-attachment">{f.attachment.label}</label>
-          <input
-            id="brief-attachment"
-            name="attachment"
-            type="file"
-            accept=".pdf,.doc,.docx"
-            aria-describedby="brief-attachment-help"
-          />
-          <p id="brief-attachment-help" class="help">{f.attachment.help}</p>
-        </div>
-        <div class="field consent">
+        <div class="field consent brief-consent">
           <input id="brief-consent" name="consent" type="checkbox" required />
           <label for="brief-consent">{copy.consent.text}</label>{' '}
           <a href={copy.consent.privacy.href}>{copy.consent.privacy.label}</a>
         </div>
-        <button class="button" type="submit">{copy.button}</button>
-        <p class="micro"><Txt text={copy.pending} /></p>
+        <div class="brief-foot">
+          <button class="brief-submit" type="submit">{copy.button}</button>
+          <p class="brief-micro"><Txt text={copy.pending} /></p>
+          <span class="brief-code" aria-hidden="true"></span>
+        </div>
       </form>
-      <aside>
+      <aside class="brief-aside">
         <p>{copy.alternatives.email} <a href={`mailto:${contact.email}`}>{contact.email}</a></p>
         <p>{copy.alternatives.call} <a href={contact.phoneHref}>{contact.phone}</a></p>
         <p>{copy.alternatives.whatsapp} <Txt text={contact.whatsapp} /></p>
@@ -104,3 +133,214 @@ const f = copy.fields;
     </div>
   </div>
 </section>
+
+<style>
+  .brief-sub { margin: 0; color: var(--ink); }
+  .brief-pass {
+    background: var(--paper);
+    color: var(--ink);
+    --muted: var(--steel-dark);
+    border-radius: 2px;
+    margin-top: var(--space-5);
+  }
+  .brief-note {
+    margin: 0;
+    max-width: none;
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px dashed var(--steel);
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .brief-segs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .brief-seg {
+    min-width: 0;
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    border-bottom: 1px dashed var(--steel);
+  }
+  .brief-seg-label {
+    margin: 0 0 var(--space-3);
+    color: var(--ink);
+    font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.3;
+  }
+  .brief-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  .brief-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+  .brief-field > label {
+    color: var(--muted);
+    font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.3;
+  }
+  .brief-field input:not([type='checkbox']),
+  .brief-field select,
+  .brief-field textarea {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--steel);
+    border-radius: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--step-0);
+  }
+  .brief-field textarea { resize: vertical; min-height: 7rem; }
+  /* Selects: the browser chevron is replaced by a CSS-drawn ink arrow (two triangles meeting in a V). */
+  .brief-field select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: calc(var(--space-3) + 1.75rem);
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+      linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+    background-position: calc(100% - 1.25rem) 50%, calc(100% - 0.875rem) 50%;
+    background-size: 0.4375rem 0.4375rem, 0.4375rem 0.4375rem;
+    background-repeat: no-repeat;
+  }
+  .brief-field input[type='file'] {
+    padding: var(--space-2);
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  /* The file button is a square ink-hairline control in the board's mono label style. */
+  .brief-field input[type='file']::file-selector-button {
+    margin-right: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .brief-field input[type='file']::file-selector-button:hover { background: var(--ink); color: var(--paper); }
+  .brief-field :is(input, select, textarea):focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 1px;
+  }
+  .brief-field .help {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--step--1);
+    line-height: 1.35;
+  }
+  .brief-consent {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-3);
+    align-items: start;
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+  .brief-consent > label {
+    color: var(--ink);
+    font-family: inherit;
+    font-size: var(--step-0);
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .brief-consent input[type='checkbox'] {
+    appearance: none;
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    padding: 4px;
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    background-color: var(--paper);
+    background-clip: content-box;
+  }
+  /* Checked is ink, never the alert colour: the mark is an ink square inside the ink hairline box. */
+  .brief-consent input[type='checkbox']:checked { background-color: var(--ink); }
+  .brief-consent input[type='checkbox']:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  /* Forced colours (Windows High Contrast) drops backgrounds: use the native checkbox and select arrow. */
+  @media (forced-colors: active) {
+    .brief-consent input[type='checkbox'],
+    .brief-field select {
+      appearance: auto;
+      -webkit-appearance: auto;
+      background-image: none;
+    }
+  }
+  .brief-consent > a { grid-column: 2; }
+  .brief-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+    padding: var(--space-4);
+    border-top: 1px dashed var(--steel);
+  }
+  .brief-submit {
+    min-height: 3.25rem;
+    padding: var(--space-3) var(--space-5);
+    border: 1px solid transparent; /* paints as ButtonText in forced colours */
+    border-radius: 0;
+    background: var(--alert);
+    color: var(--slate);
+    font: inherit;
+    font-size: var(--step-1);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .brief-submit:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .brief-submit:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .brief-micro {
+    margin: 0;
+    max-width: none;
+    color: var(--muted);
+    font-size: var(--step--1);
+    line-height: 1.35;
+  }
+  .brief-code {
+    display: none;
+    width: 9rem;
+    height: 1.5rem;
+    background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 13px);
+  }
+  .brief-aside {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .brief-aside p { margin: 0; }
+  @media (min-width: 40rem) {
+    .brief-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .brief-fields > .brief-wide { grid-column: 1 / -1; }
+  }
+  @media (min-width: 64rem) {
+    .brief-segs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .brief-seg { grid-column: 1 / -1; }
+    .brief-seg.third { grid-column: span 2; }
+    .brief-seg.third:not(:nth-child(4)) { border-right: 1px dashed var(--steel); }
+    .brief-seg.who .brief-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .brief-seg.msg .brief-fields { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+    .brief-seg.msg .brief-fields > .brief-wide { grid-column: auto; }
+    .brief-foot { grid-template-columns: auto minmax(0, 1fr) 9rem; gap: var(--space-5); }
+    .brief-code { display: block; }
+  }
+</style>

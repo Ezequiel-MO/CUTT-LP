@@ -1,0 +1,434 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-08T08:51:37.062Z",
+  "title": "Design System: CUTT/events landing (Departures Board)",
+  "extensions": {
+    "colorMeta": {
+      "hall-ground": {
+        "role": "neutral",
+        "displayName": "Daylit Hall Grey",
+        "canonical": "#e9ebe8",
+        "oklch": "oklch(93.8% 0.005 135)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#212220",
+          "#3a3b39",
+          "#545653",
+          "#797b78",
+          "#a4a5a3",
+          "#cdcecc",
+          "#eeefee"
+        ]
+      },
+      "paper-surface": {
+        "role": "neutral",
+        "displayName": "Pass Paper White",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#222222",
+          "#3a3a3a",
+          "#555555",
+          "#7a7a7a",
+          "#a4a4a4",
+          "#cecece",
+          "#eeeeee"
+        ]
+      },
+      "logo-ink": {
+        "role": "neutral",
+        "displayName": "Logo Ink",
+        "canonical": "#20281c",
+        "oklch": "oklch(26.5% 0.025 135)",
+        "tonalRamp": [
+          "#090c07",
+          "#1e241b",
+          "#363d32",
+          "#50584c",
+          "#757e70",
+          "#a0a79c",
+          "#cad0c7",
+          "#ecf0eb"
+        ]
+      },
+      "board-slate": {
+        "role": "neutral",
+        "displayName": "Backlit Board Slate",
+        "canonical": "#1a1f1d",
+        "oklch": "oklch(23.3% 0.008 170)",
+        "tonalRamp": [
+          "#090c0b",
+          "#1f2321",
+          "#373c3a",
+          "#515754",
+          "#767c79",
+          "#a1a6a4",
+          "#cbcfcd",
+          "#edefee"
+        ]
+      },
+      "steel": {
+        "role": "neutral",
+        "displayName": "Steel Grey",
+        "canonical": "#6b7178",
+        "oklch": "oklch(54.6% 0.013 252)",
+        "tonalRamp": [
+          "#090b0e",
+          "#1e2226",
+          "#363b40",
+          "#50565c",
+          "#757b81",
+          "#a0a5ab",
+          "#caced2",
+          "#eceff1"
+        ]
+      },
+      "steel-on-hall": {
+        "role": "neutral",
+        "displayName": "Hall Steel",
+        "canonical": "#5e6369",
+        "oklch": "oklch(49.7% 0.011 253)",
+        "tonalRamp": [
+          "#090b0e",
+          "#1f2225",
+          "#373b3f",
+          "#51565b",
+          "#767b80",
+          "#a1a5aa",
+          "#cbced2",
+          "#edeff1"
+        ]
+      },
+      "steel-on-slate": {
+        "role": "neutral",
+        "displayName": "Board Steel",
+        "canonical": "#888e95",
+        "oklch": "oklch(64.4% 0.013 252)",
+        "tonalRamp": [
+          "#090b0e",
+          "#1f2226",
+          "#373b40",
+          "#51565c",
+          "#767b81",
+          "#a0a5aa",
+          "#cbced2",
+          "#edeff1"
+        ]
+      },
+      "alert": {
+        "role": "primary",
+        "displayName": "Departure Red-Orange",
+        "canonical": "#e85830",
+        "oklch": "oklch(64.5% 0.187 36)",
+        "tonalRamp": [
+          "#290000",
+          "#4f0000",
+          "#770000",
+          "#a01500",
+          "#cb4a26",
+          "#ee8265",
+          "#ffb69f",
+          "#ffe1d4"
+        ]
+      },
+      "marker-yellow": {
+        "role": "utility",
+        "displayName": "Marker Yellow",
+        "canonical": "#f2d572",
+        "oklch": "oklch(87.7% 0.123 93)",
+        "tonalRamp": [
+          "#150800",
+          "#301f00",
+          "#4d3700",
+          "#6b5200",
+          "#917814",
+          "#b8a45f",
+          "#dcce9c",
+          "#f7efd2"
+        ]
+      },
+      "marker-brown": {
+        "role": "utility",
+        "displayName": "Marker Brown",
+        "canonical": "#7a5f00",
+        "oklch": "oklch(49.9% 0.102 89)",
+        "tonalRamp": [
+          "#140900",
+          "#2f1f00",
+          "#4c3700",
+          "#6b5200",
+          "#907732",
+          "#b8a36c",
+          "#dccda5",
+          "#f7eed7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The H1 in the board header row; Archivo at its condensed width, 800."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section H2s; step-3 stacked, step-2 in the quarter-width head column from 56rem."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Board destinations, one per row."
+      },
+      "gate": {
+        "displayName": "Gate",
+        "purpose": "Proof figures and board lettering; figures and codes only."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All sentences; 70ch measure."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Remarks, notes, captions, credits and help text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase mono column heads, captions, segment labels, programme names, statuses, nav; six words at most."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Times, dates, group sizes and codes in tabular, slashed-zero mono."
+      }
+    },
+    "typeScale": [
+      {
+        "name": "step--1",
+        "value": "0.8125rem"
+      },
+      {
+        "name": "step-0",
+        "value": "1rem"
+      },
+      {
+        "name": "step-1",
+        "value": "1.25rem"
+      },
+      {
+        "name": "step-2",
+        "value": "clamp(1.5rem, 1.2rem + 1vw, 2rem)"
+      },
+      {
+        "name": "step-3",
+        "value": "clamp(2rem, 1.4rem + 2vw, 3rem)"
+      },
+      {
+        "name": "step-4",
+        "value": "clamp(2.75rem, 1.6rem + 4vw, 4.5rem)"
+      }
+    ],
+    "shadows": [],
+    "elevation": "Flat. No shadows or blur. Depth is the dark board against the light hall, the white pass against the grey hall, hairlines (1px, currentColor at 22%) and dashed 1px steel perforations.",
+    "motion": [
+      {
+        "name": "row-settle",
+        "value": "360ms cubic-bezier(0.22, 1, 0.36, 1), 70ms stagger per row; opacity and a translateY(8px) rise",
+        "purpose": "Board rows settle into rank on first paint."
+      },
+      {
+        "name": "pass-flash",
+        "value": "450ms ease-out; opacity of a paper overlay from 1 to 0",
+        "purpose": "The changed pass segment flashes once, then holds red-orange."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation: none; transition: none; scroll-behavior: auto",
+        "purpose": "All movement removed; the changed segment keeps its red-orange fill."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-narrow",
+        "value": "22.5rem (360px): bar action moves into the menu panel"
+      },
+      {
+        "name": "phone",
+        "value": "40rem (640px): tables restack below; board single column of three areas"
+      },
+      {
+        "name": "board-photo",
+        "value": "48rem (768px): NOW-row photo band shows under the destination; pass code block shows"
+      },
+      {
+        "name": "hall-grid",
+        "value": "56rem (896px): hall sections go to four columns; Proof figures four across"
+      },
+      {
+        "name": "pass-row",
+        "value": "64rem (1024px): pass is one row of four segments plus the action; brief goes to six tracks"
+      },
+      {
+        "name": "board-full",
+        "value": "66rem (1056px): board shows all six columns; below it restacks"
+      },
+      {
+        "name": "bar-full",
+        "value": "72rem (1152px): top bar shows anchors, language, phone and action"
+      },
+      {
+        "name": "process-row",
+        "value": "80rem (1280px): process strip is four across"
+      }
+    ],
+    "spacingNote": "4px base: 4, 8, 12, 16, 24, 32, 48, 72. Content width min(78rem, 100% - 2rem)."
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Top-bar form of the red-orange action: mono label at 500, uppercase; text is slate, never white. The pass and the brief use a 20px text-sans form (see Boarding pass).",
+      "html": "<a class=\"ds-cta\" href=\"#brief\">Request a proposal</a>",
+      "css": ".ds-cta { font-family: var(--font-mono, ui-monospace), ui-monospace, monospace; font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.3; display: inline-block; background: var(--alert, #e85830); color: var(--slate, #1a1f1d); padding: 12px 16px; border-radius: 2px; text-decoration: none; white-space: nowrap; } .ds-cta:hover { text-decoration: underline; } .ds-cta:focus-visible { outline: 2px solid #e9ebe8; outline-offset: 2px; }"
+    },
+    {
+      "name": "Link button",
+      "kind": "button",
+      "refersTo": "link-action",
+      "description": "Non-primary link to the brief: ink outline, fills ink on hover.",
+      "html": "<a class=\"ds-action\" href=\"#brief\">Tell us your destination</a>",
+      "css": ".ds-action { display: inline-block; border: 1px solid var(--ink, #20281c); border-radius: 2px; padding: 12px 16px; font-weight: 700; color: var(--ink, #20281c); text-decoration: none; } .ds-action:hover { background: var(--ink, #20281c); color: var(--hall, #e9ebe8); } .ds-action:focus-visible { outline: 2px solid var(--ink, #20281c); outline-offset: 3px; }"
+    },
+    {
+      "name": "Board",
+      "kind": "custom",
+      "refersTo": "board",
+      "description": "Dark departures table: time, destination in display lettering, programme, status text marks; one NOW row in red-orange.",
+      "html": "<div class=\"ds-board\"><div class=\"ds-row\"><span class=\"ds-time\">09:30</span><a class=\"ds-dest\" href=\"#brief\">Barcelona</a><span class=\"ds-prog\">Incentive travel</span><span class=\"ds-status\">Now boarding</span></div><div class=\"ds-row\"><span class=\"ds-time\">10:45</span><a class=\"ds-dest\" href=\"#brief\">Madrid</a><span class=\"ds-prog\">Meetings &amp; congresses</span><span class=\"ds-status\">On time</span></div></div>",
+      "css": ".ds-board { background: var(--slate, #1a1f1d); color: var(--hall, #e9ebe8); padding: 16px; } .ds-row { display: grid; grid-template-columns: 4.75rem 1fr 8rem 9rem; align-items: center; gap: 0 16px; padding: 12px 0; border-bottom: 1px solid rgba(233,235,232,0.22); } .ds-now { color: var(--alert, #e85830); } .ds-time { font-family: var(--font-mono, ui-monospace), ui-monospace, monospace; font-size: 1.25rem; font-variant-numeric: tabular-nums slashed-zero; } .ds-dest { font-family: var(--font-display, 'Arial Narrow'), 'Arial Narrow', sans-serif; font-stretch: 62%; font-weight: 800; font-size: 2rem; line-height: 1; text-decoration: none; color: inherit; } .ds-dest:hover { text-decoration: underline; text-decoration-thickness: 2px; } .ds-prog, .ds-status { font-family: var(--font-mono, ui-monospace), ui-monospace, monospace; font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.3; } .ds-status { white-space: nowrap; }"
+    },
+    {
+      "name": "Boarding pass",
+      "kind": "card",
+      "refersTo": "pass",
+      "description": "The one paper object: dashed perforations, mono segment labels, one changed (red-orange) segment, primary action.",
+      "html": "<div class=\"ds-pass\"><div class=\"ds-seg\"><div class=\"ds-l\">Who</div><div class=\"ds-v\">Your company</div></div><div class=\"ds-seg ds-changed\"><div class=\"ds-l\">Where</div><div class=\"ds-v\">Barcelona</div></div><div class=\"ds-seg\"><div class=\"ds-l\">When</div><div class=\"ds-v\">Dates</div></div><div class=\"ds-seg\"><div class=\"ds-l\">How many</div><div class=\"ds-v\">Participants</div></div><a class=\"ds-go\" href=\"#brief\">Request a proposal</a></div>",
+      "css": ".ds-pass { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--paper, #fff); color: var(--ink, #20281c); border-radius: 2px; } .ds-seg { padding: 12px 16px; border-bottom: 1px dashed var(--steel, #6b7178); } .ds-seg:nth-child(odd) { border-right: 1px dashed var(--steel, #6b7178); } .ds-l { font-family: var(--font-mono, ui-monospace), ui-monospace, monospace; font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.3; color: var(--steel-dark, #5e6369); } .ds-v { font-size: 1.25rem; font-weight: 600; line-height: 1.15; } .ds-changed { background: var(--alert, #e85830); color: var(--slate, #1a1f1d); } .ds-changed .ds-l { color: var(--slate, #1a1f1d); } .ds-go { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; min-height: 3.25rem; background: var(--alert, #e85830); color: var(--slate, #1a1f1d); font-weight: 700; font-size: 1.25rem; text-decoration: none; } .ds-go:hover { text-decoration: underline; text-decoration-thickness: 2px; } .ds-go:focus-visible { outline: 3px solid var(--slate, #1a1f1d); outline-offset: -6px; }"
+    },
+    {
+      "name": "Hall row",
+      "kind": "custom",
+      "refersTo": "body",
+      "description": "Hairline-topped content row on the hall ground: small heading, sentence, ink link.",
+      "html": "<div class=\"ds-hall\"><div class=\"ds-hrow\"><h3>Incentive travel</h3><p>Motivate, reward, inspire. Tailor-made itineraries, exclusive experiences, brand integration and on-site coordination, from the first idea to the farewell dinner.</p><a href=\"#services\">Explore incentive travel</a></div></div>",
+      "css": ".ds-hall { background: var(--hall, #e9ebe8); color: var(--ink, #20281c); padding: 16px; } .ds-hrow { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 16px; align-items: baseline; border-top: 1px solid rgba(32,40,28,0.22); padding: 16px 0 24px; } .ds-hrow h3 { margin: 0; font-family: var(--font-display, 'Arial Narrow'), 'Arial Narrow', sans-serif; font-stretch: 62%; font-weight: 800; font-size: 1.25rem; line-height: 1.05; } .ds-hrow p { margin: 0; } .ds-hrow a { font-weight: 700; color: inherit; text-underline-offset: 0.2em; } .ds-hrow a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }"
+    },
+    {
+      "name": "Form field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Pass-segment field: mono uppercase label, white square input with a steel outline, heavy ink focus ring.",
+      "html": "<div class=\"ds-field\"><label for=\"ds-e\">Work email</label><input id=\"ds-e\" type=\"email\"></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 4px; background: var(--paper, #fff); padding: 16px; } .ds-field label { font-family: var(--font-mono, ui-monospace), ui-monospace, monospace; font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.3; color: var(--steel-dark, #5e6369); } .ds-field input { min-height: 2.75rem; padding: 8px 12px; border: 1px solid var(--steel, #6b7178); border-radius: 0; background: var(--paper, #fff); color: var(--ink, #20281c); font: inherit; } .ds-field input:focus-visible { outline: 3px solid var(--ink, #20281c); outline-offset: 1px; }"
+    },
+    {
+      "name": "Top bar",
+      "kind": "nav",
+      "refersTo": "board",
+      "description": "Slate bar: white-on-dark logo, four mono anchors, language switch, phone and the primary action.",
+      "html": "<div class=\"ds-bar\"><span class=\"ds-logo\">CUTT/events</span><nav><a href=\"#services\">Programmes</a><a href=\"#destinations\">Destinations</a><a href=\"#work\">Work</a><a href=\"#team\">Team</a></nav><a class=\"ds-lang\" href=\"/es/\">ES</a><a class=\"ds-cta2\" href=\"#brief\">Request a proposal</a></div>",
+      "css": ".ds-bar { display: flex; align-items: center; gap: 24px; background: var(--slate, #1a1f1d); color: var(--hall, #e9ebe8); padding: 0 16px; min-height: 4rem; border-bottom: 1px solid rgba(233,235,232,0.22); } .ds-logo { font-weight: 800; margin-right: auto; } .ds-bar nav { display: flex; gap: 24px; } .ds-bar a { font-family: var(--font-mono, ui-monospace), ui-monospace, monospace; font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.3; color: var(--hall, #e9ebe8); text-decoration: none; padding: 12px 0; } .ds-bar a:hover { text-decoration: underline; } .ds-bar a:focus-visible { outline: 2px solid var(--hall, #e9ebe8); outline-offset: 3px; } .ds-bar .ds-lang { color: var(--steel-light, #888e95); } .ds-bar .ds-cta2 { background: var(--alert, #e85830); color: var(--slate, #1a1f1d); padding: 12px 16px; border-radius: 2px; }"
+    },
+    {
+      "name": "Placeholder remark",
+      "kind": "chip",
+      "refersTo": "placeholder-mark",
+      "description": "Marked unconfirmed fact: yellow fill, dashed brown outline. Stays visible until the owner confirms.",
+      "html": "<span class=\"ds-todo\">[DATO A CONFIRMAR: plazo de respuesta]</span>",
+      "css": ".ds-todo { background: var(--todo-bg, #f2d572); color: var(--ink, #20281c); outline: 1px dashed var(--todo-line, #7a5f00); padding: 0 0.25em; font-family: var(--font-mono, ui-monospace), ui-monospace, monospace; font-size: 0.8125rem; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Backlit Board in a Bright Hall",
+    "overview": "A planner reads this page in a daylit office, between calls. So the page is light, and one thing on it glows: a dark departures board that holds the first screen. Everything below the board is a pale hall panel that speaks the board's grammar in daylight: fixed columns, hairline rules, uppercase mono labels, tabular figures and text-mark statuses. The one paper object is the boarding pass, which carries the page's action. Nothing is boxed, shadowed or rounded beyond a 2px edge.\n\nThe page is built to be read like transport signage, not like a brochure. Destinations are set in a tall, narrow grotesk at board scale. Everything that is data (times, dates, group sizes, codes) is mono with tabular figures. Prose stays in a plain text sans. Colour does almost nothing: five quiet neutrals carry the whole page, and a single red-orange appears only where something changes or something asks to be pressed.\n\nThe tone is honest and plain. Where the owner has not yet confirmed a fact, the page shows a yellow marker remark in place, and it stays visible. The system never dresses up a gap to look finished.",
+    "keyCharacteristics": [
+      "One dark object (the board) on an otherwise light page; the header sits on the same slate.",
+      "One paper object (the pass), which returns in the brief form as the full pass.",
+      "One red-orange, reserved for action and change.",
+      "Hairlines and column grids instead of cards and shadows.",
+      "Display lettering for destinations and figures, mono for labels and data, sans for sentences.",
+      "Marked placeholders are part of the visual system, not an error state to hide."
+    ],
+    "rules": [
+      {
+        "name": "The Change-And-Action Rule",
+        "body": "Red-orange marks change or asks for action, and nothing else. In a hall section a repeated primary action may take it once, never more than once per section. Any other link is ink or muted.",
+        "section": "colors"
+      },
+      {
+        "name": "The Slate-Text Rule",
+        "body": "Text on a red-orange fill is slate, never white. Red-orange as small text is allowed on slate only. It does not clear contrast on the hall ground (about 3.0:1).",
+        "section": "colors"
+      },
+      {
+        "name": "The Paired Muted Rule",
+        "body": "A ground sets `--muted` for its own secondary text: Hall Steel on hall and paper, Board Steel on slate. Do not borrow the tint of another ground.",
+        "section": "colors"
+      },
+      {
+        "name": "The Marked Gap Rule",
+        "body": "A fact that is not confirmed is shown as a yellow marker remark, in place, and never filled with plausible-looking content or hidden behind a clean layout. A block with nothing confirmed in it renders nothing at all, with no empty band or orphaned rule.",
+        "section": "colors"
+      },
+      {
+        "name": "The Short-Mono Rule",
+        "body": "Mono carries short labels and figures only: no mono element holds more than six words. A full-sentence label goes in the text sans in the muted colour. Placeholder remarks are exempt, because they are the owner's own words.",
+        "section": "typography"
+      },
+      {
+        "name": "The Narrow-Face Rule",
+        "body": "Destinations, gates, headings and figures take the condensed display face. Never set a sentence in it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Any figure that sits in a column (times, dates, counts, codes) is mono with tabular figures, so columns align down the page.",
+        "section": "typography"
+      },
+      {
+        "name": "The Column-Line Rule",
+        "body": "A cell in a hall section starts on a column line of the shared grid. A new layout that needs off-grid placement is a new row, not a new grid.",
+        "section": "layout"
+      },
+      {
+        "name": "The No-Orphan Rule",
+        "body": "Removing a block (Trust today) or a figure must leave no empty band, doubled hairline or gap.",
+        "section": "layout"
+      },
+      {
+        "name": "The Hairline-Not-Shadow Rule",
+        "body": "Separation is a hairline or a ground change. If a surface seems to need a shadow, it needs a rule.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep `alert` to three jobs: the primary action, the NOW row, a changed pass segment.",
+      "Do set text on an alert fill in `board-slate`.",
+      "Do use hairlines and ground changes to separate content, and column lines to place it.",
+      "Do put destinations, gates and figures in the condensed display face, labels and data in mono, sentences in the sans.",
+      "Do write board and pass labels in both locales at equal quality, and check that Spanish lengths (for example \"Reuniones y congresos\") fit without clipping at 1440 and 390 wide.",
+      "Do give every board row a keyboard-reachable control with an accessible name, and keep it a plain anchor to the brief so it works with no script.",
+      "Do keep content visible with no animation running, and keep reduced-motion users' changed segment red-orange.",
+      "Do keep a credit line beside every photograph and a place-only caption."
+    ],
+    "donts": [
+      "Don't add shadows, blurs, rounded corners beyond 2px, pills or cards. The pass is the one paper object.",
+      "Don't use the alert colour as a section ground, border, icon, divider or hover tint.",
+      "Don't put white text on a red-orange fill, or red-orange small text on the hall ground.",
+      "Don't set sentences in mono, or sentences in the display face.",
+      "Don't fill an unconfirmed fact with plausible content: no invented totals, logos, ratings, testimonials or local tips.",
+      "Don't hide a placeholder or round it off; a mark that was visible in a draft stays visible until the owner supplies the fact.",
+      "Don't use stock photography with a caption that implies a CUTT event.",
+      "Don't animate anything but `transform` and `opacity`, and never `transition: all`.",
+      "Don't copy the page's skeleton from the category (photo hero, service-card grid, logo wall)."
+    ]
+  }
+}

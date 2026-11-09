@@ -28,11 +28,11 @@ const { copy } = Astro.props;
 <Base copy={copy}>
   <Header copy={copy.header} lang={copy.lang} />
   <main>
-    <Hero copy={copy.hero} />
+    <Hero copy={copy.hero} board={copy.board} pass={copy.pass} photos={copy.photos} />
     <Proof copy={copy.proof} />
     <Audience copy={copy.audience} />
     <Services copy={copy.services} />
-    <Destinations copy={copy.destinations} />
+    <Destinations copy={copy.destinations} photos={copy.photos} />
     <Why copy={copy.why} />
     <Process copy={copy.process} />
     <Work copy={copy.work} />
@@ -40,7 +40,7 @@ const { copy } = Astro.props;
     <Team copy={copy.team} />
     <Resources copy={copy.resources} />
     <Faq copy={copy.faq} />
-    <Brief copy={copy.brief} />
+    <Brief copy={copy.brief} pass={copy.pass} />
   </main>
   <Footer copy={copy.footer} />
 </Base>

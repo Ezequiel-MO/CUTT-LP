@@ -9,17 +9,57 @@ interface Props {
 const { copy } = Astro.props;
 ---
 
-<section id="why">
-  <div class="wrap">
-    <h2>{copy.h2}</h2>
-    <div class="grid">
-      {copy.pillars.map((pillar) => (
-        <article class="card">
-          <h3><Txt text={pillar.title} /></h3>
-          <p><Txt text={pillar.body} /></p>
-        </article>
-      ))}
+<section id="why" class="hall">
+  <div class="wrap board-grid hall-grid">
+    <div class="hall-head">
+      <h2>{copy.h2}</h2>
     </div>
-    <p class="lead">{copy.line}</p>
+    <div class="hall-body">
+      <ol class="panels">
+        {copy.pillars.map((pillar, i) => (
+          <li>
+            <span class="data label num">{copy.code} {String(i + 1).padStart(2, '0')}</span>
+            <h3><Txt text={pillar.title} /></h3>
+            <p><Txt text={pillar.body} /></p>
+          </li>
+        ))}
+      </ol>
+      <p class="line display">{copy.line}</p>
+    </div>
   </div>
 </section>
+
+<style>
+  .panels {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 var(--space-6);
+  }
+  li {
+    border-top: var(--hairline);
+    padding-block: var(--space-4) var(--space-5);
+  }
+  .num {
+    display: block;
+    color: var(--muted);
+    margin-bottom: var(--space-2);
+  }
+  h3 {
+    font-size: var(--step-1);
+    margin: 0 0 var(--space-2);
+  }
+  li p { margin: 0; }
+  .line {
+    border-top: var(--hairline);
+    padding-top: var(--space-4);
+    font-size: var(--step-1);
+    max-width: 36ch;
+    margin-bottom: 0;
+  }
+  @media (min-width: 40rem) {
+    .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

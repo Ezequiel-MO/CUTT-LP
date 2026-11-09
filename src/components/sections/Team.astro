@@ -9,24 +9,92 @@ interface Props {
 const { copy } = Astro.props;
 ---
 
-<section id="team">
-  <div class="wrap">
-    <h2>{copy.h2}</h2>
-    <p><Txt text={copy.intro} /></p>
-    <div class="grid">
-      {copy.people.map((person) => (
-        <article class="card">
-          <h3>{person.name}</h3>
-          <p><Txt text={person.role} /></p>
-          {person.languages && (
-            <p>
-              {copy.languagesLabel} <Txt text={person.languages} />
-            </p>
-          )}
-        </article>
-      ))}
+<section id="team" class="hall">
+  <div class="wrap board-grid hall-grid">
+    <div class="hall-head">
+      <h2>{copy.h2}</h2>
     </div>
-    <p class="micro"><Txt text={copy.pending} /></p>
-    <p><a href={copy.link.href}>{copy.link.label}</a></p>
+    <div class="hall-body">
+      <p><Txt text={copy.intro} /></p>
+      <table class="manifest">
+        <caption class="sr-only">{copy.caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="label c-name">{copy.columns.name}</th>
+            <th scope="col" class="label c-role">{copy.columns.role}</th>
+            <th scope="col" class="label c-lang">{copy.columns.languages}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {copy.people.map((person) => (
+            <tr>
+              <td class="c-name"><h3>{person.name}</h3></td>
+              <td class="c-role"><Txt text={person.role} /></td>
+              <td class="c-lang" data-label={copy.columns.languages}>{person.languages && <Txt text={person.languages} />}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="note"><Txt text={copy.pending} /></p>
+      <p><a href={copy.link.href}>{copy.link.label}</a></p>
+    </div>
   </div>
 </section>
+<style>
+  .manifest {
+    width: 100%;
+    margin-top: var(--space-5);
+    border-collapse: collapse;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  thead tr { border-top: var(--hairline); border-bottom: var(--hairline); }
+  tbody tr { border-bottom: var(--hairline); }
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: var(--space-4) var(--space-4) var(--space-4) 0;
+  }
+  thead th {
+    color: var(--muted);
+    font-weight: 500;
+    padding-block: var(--space-2);
+  }
+  .c-name { width: 28%; }
+  .c-lang { width: 22%; padding-right: 0; }
+  h3 { font-size: var(--step-1); margin: 0; }
+  .note {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  /* Below 40rem each person restacks (name, role, languages); the header row stays in the DOM, visually hidden. */
+  @media (max-width: 39.99rem) {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    table, tbody { display: block; }
+    thead tr { border: 0; }
+    tbody tr:first-child { border-top: var(--hairline); }
+    tbody tr { display: block; padding-block: var(--space-4); }
+    tbody td { display: block; width: auto; padding: 0; }
+    td.c-role { margin-top: var(--space-2); }
+    td.c-lang { margin-top: var(--space-2); }
+    td.c-lang:empty { display: none; }
+    td.c-lang::before {
+      content: attr(data-label) ': ';
+      font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+      font-size: var(--step--1);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+  }
+</style>

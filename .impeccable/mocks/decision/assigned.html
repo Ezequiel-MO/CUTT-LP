@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Running Order sketch</title>
+<style>
+:root{--paper:#f3f4f0;--ink:#20281c;--live:#e85830;--rule:#c5c9bf;--dim:#9aa093}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;height:900px;overflow:hidden;background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Arial,sans-serif}
+.sheet{display:grid;grid-template-columns:120px 1fr 1fr 1fr 360px;column-gap:0;height:100%}
+header{grid-column:1/-1;display:flex;align-items:center;gap:32px;padding:18px 40px;border-bottom:2px solid var(--ink);font-size:14px}
+.logo{font-weight:900;font-size:28px;letter-spacing:-.5px}.logo b{color:var(--live)}
+header nav{display:flex;gap:22px;margin-left:auto}
+.cta{background:var(--live);color:#fff;padding:12px 20px;font-weight:700;font-size:15px}
+.meta{grid-column:1/-1;display:flex;gap:40px;padding:10px 40px;border-bottom:1px solid var(--rule);font-size:13px;text-transform:uppercase;letter-spacing:1px}
+h1{grid-column:1/5;padding:26px 40px 22px;font-size:66px;line-height:.98;font-weight:900;font-stretch:condensed;letter-spacing:-1.5px;border-bottom:1px solid var(--rule)}
+.side{grid-column:5;grid-row:3/5;border-left:1px solid var(--rule);padding:26px 28px;font-size:15px;line-height:1.5}
+.side .cta{display:block;margin-top:22px;text-align:center;font-size:24px;padding:18px}
+.ro{grid-column:1/5;display:grid;grid-template-columns:120px 1fr 1fr 1fr}
+.row{display:contents}
+.row>div{padding:12px 16px;border-bottom:1px solid var(--rule);font-size:15px}
+.t{font-variant-numeric:tabular-nums;font-weight:700;padding-left:40px!important}
+.done>div{color:var(--dim);text-decoration:line-through}
+.live>div{border-bottom:2px solid var(--ink)}
+.live .t{color:var(--live);font-size:30px;border-left:8px solid var(--live)}
+.live .cue{font-size:30px;font-weight:900;font-stretch:condensed;line-height:1}
+.photo{grid-column:span 2;height:250px;background:#5d6555;position:relative}
+.photo span{position:absolute;left:12px;bottom:10px;color:#e7e9e2;font-size:12px}
+.next .cue{font-size:24px;font-weight:800}
+.next .t{color:var(--live)}
+</style></head><body>
+<div class="sheet">
+<header><div class="logo">CUTT<b>/</b>events</div><nav><span>Services</span><span>Destinations</span><span>Work</span><span>Team</span><span>EN · ES</span></nav><span class="cta">Request a proposal</span></header>
+<div class="meta"><span>Running order</span><span>Sample programme · Barcelona &amp; Catalonia</span><span>Rev. 11/2026</span><span>Since 2007</span></div>
+<h1>DMC Spain: Corporate Events &amp; Incentive Travel, Crafted with Local Soul</h1>
+<aside class="side">Boutique destination management company based in Barcelona. The partners who plan your programme run it on the day.<span class="cta">Request a proposal</span></aside>
+<div class="ro">
+<div class="row done"><div class="t">09:30</div><div>Group arrives BCN T1</div><div>Coaches · 2 × 55 seats</div><div>Meet at exit B</div></div>
+<div class="row done"><div class="t">13:00</div><div>Lunch, Penedès cellar</div><div>Private barrel room</div><div>Vegetarian count to kitchen</div></div>
+<div class="row live"><div class="t">18:40</div><div class="cue">Gala dinner · Monastery of Sant Benet</div><div class="photo"><span>Stock stand-in: cloister at dusk</span></div></div>
+<div class="row next"><div class="t">22:30</div><div class="cue">Return to Barcelona</div><div>Lower road after 22:00</div><div>Next cue: your brief</div></div>
+</div>
+</div>
+</body></html>

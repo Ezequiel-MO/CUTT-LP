@@ -2,11 +2,15 @@
 // Run after `npm run build`:  npm run check:dist
 // For a launch build (ALLOW_INDEXING=true) it also fails while any
 // "[DATO A CONFIRMAR" placeholder is left on a page.
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+// CHECK_DIST_DIR points the checks at another directory (a scratch copy of dist/ with a fix reverted).
+const dist = process.env.CHECK_DIST_DIR
+  ? resolve(process.env.CHECK_DIST_DIR).replace(/\/?$/, '/')
+  : fileURLToPath(new URL('../dist/', import.meta.url));
+if (process.env.CHECK_DIST_DIR) console.log(`check:dist directory: ${dist}`);
 const launch = process.env.ALLOW_INDEXING === 'true';
 const NOINDEX = '<meta name="robots" content="noindex, nofollow">';
 
@@ -29,8 +33,18 @@ const spacingRules = [
   ['inline element glued to the next word', new RegExp(`</${inline}>[\\p{L}\\p{N}]`, 'gu')],
 ];
 
+function cssFilesIn(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return cssFilesIn(path);
+    return entry.name.endsWith('.css') ? [path] : [];
+  });
+}
+
 const failures = [];
+const boardRowCounts = {};
 const files = htmlFiles(dist);
+const cssFiles = cssFilesIn(dist);
 if (files.length === 0) failures.push('dist/ has no HTML pages: run `npm run build` first.');
 
 for (const file of files) {
@@ -55,9 +69,475 @@ for (const file of files) {
     failures.push(`${name}: required-field asterisks without a visible "* Required" note`);
   }
 
+  // Rule (a): fonts are self-hosted; nothing may reference Google's font hosts.
+  if (/fonts\.(?:googleapis|gstatic)\.com/.test(html)) {
+    failures.push(`${name}: rule (a) page references fonts.googleapis.com or fonts.gstatic.com`);
+  }
+  // Rule (b), HTML half: the alert hex lives only in the token definition (CSS).
+  if (/#e85830/i.test(html)) {
+    failures.push(`${name}: rule (b) alert hex #e85830 in HTML; use var(--alert)`);
+  }
+  // Rule (c): every placeholder is rendered as a marked remark.
+  for (const match of html.matchAll(/\[DATO A CONFIRMAR/g)) {
+    if (!html.slice(0, match.index).endsWith('<mark class="todo">')) {
+      const context = html.slice(Math.max(0, match.index - 40), match.index + 40).replace(/\s+/g, ' ');
+      failures.push(`${name}: rule (c) placeholder not inside <mark class="todo">: …${context}…`);
+    }
+  }
+
+  // Rule (d): every in-page link has a target id, and the header nav is exactly the four anchors.
+  {
+    const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+    for (const m of html.matchAll(/\shref="#([^"]+)"/g)) {
+      if (!ids.has(m[1])) failures.push(`${name}: rule (d) href="#${m[1]}" has no matching id`);
+    }
+    if (/\shref="#"/.test(html)) failures.push(`${name}: rule (d) bare href="#" found`);
+    const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
+    const want = ['#services', '#destinations', '#work', '#team'];
+    const navs = [...header.matchAll(/<nav\b[\s\S]*?<\/nav>/g)].map((m) => m[0]);
+    if (navs.length === 0) failures.push(`${name}: rule (d) no <nav> in <header>`);
+    for (const nav of navs) {
+      const got = [...nav.matchAll(/<a\b[^>]*\shref="(#[^"]*)"/g)].map((m) => m[1]);
+      if (got.join(',') !== want.join(',')) {
+        failures.push(`${name}: rule (d) header nav anchors are [${got.join(', ')}], expected [${want.join(', ')}]`);
+      }
+    }
+  }
+
+  // Rules (e), (f), (g): the departures board.
+  {
+    const board = html.match(/<table\b[^>]*\sid="board"[\s\S]*?<\/table>/)?.[0];
+    if (!board) {
+      failures.push(`${name}: rule (e) no <table id="board">`);
+    } else {
+      const rows = [...board.matchAll(/<tr\b[^>]*\sdata-board-row[^>]*>/g)].map((m) => m[0]);
+      boardRowCounts[name] = rows.length;
+      const now = rows.filter((r) => /\sdata-status="now"/.test(r)).length;
+      if (rows.length < 5 || rows.length > 7) failures.push(`${name}: rule (e) board has ${rows.length} rows, expected 5-7`);
+      if (now !== 1) failures.push(`${name}: rule (e) board has ${now} rows with data-status="now", expected exactly 1`);
+
+      const decode = (t) => t.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+      const select = html.match(/<select\b[^>]*\sid="brief-destination"[\s\S]*?<\/select>/)?.[0] ?? '';
+      const options = new Set([...select.matchAll(/<option\b[^>]*>([^<]*)<\/option>/g)].map((m) => decode(m[1])));
+      for (const row of rows) {
+        const dest = row.match(/\sdata-destination="([^"]*)"/)?.[1];
+        if (dest === undefined || !options.has(decode(dest))) {
+          failures.push(`${name}: rule (f) board row destination "${dest}" is not an option of #brief-destination`);
+        }
+      }
+
+      if (!/<caption\b[^>]*>\s*[^<\s]/.test(board)) failures.push(`${name}: rule (g) #board has no non-empty <caption>`);
+      const thead = board.match(/<thead\b[\s\S]*?<\/thead>/)?.[0] ?? '';
+      if (!thead || !/<th\b/.test(thead)) failures.push(`${name}: rule (g) #board has no <thead> with a <th>`);
+      for (const th of thead.matchAll(/<th\b[^>]*>/g)) {
+        if (!/\sscope="col"/.test(th[0])) failures.push(`${name}: rule (g) header cell without scope="col": ${th[0]}`);
+      }
+      const tbody = board.match(/<tbody\b[\s\S]*?<\/tbody>/)?.[0] ?? '';
+      for (const th of tbody.matchAll(/<th\b[^>]*>/g)) {
+        if (!/\sscope="row"/.test(th[0])) failures.push(`${name}: rule (g) body header cell without scope="row": ${th[0]}`);
+      }
+      // M6: the NOW row's destination is the place named in the band image's alt (the Hero hard-wires the Barcelona photo, R15).
+      {
+        const nowRow = rows.find((r) => /\sdata-status="now"/.test(r));
+        const nowDest = nowRow ? decode(nowRow.match(/\sdata-destination="([^"]*)"/)?.[1] ?? '') : '';
+        const bandAt = board.search(/class="band"/);
+        const bandAlt = bandAt < 0 ? '' : decode(board.slice(bandAt).match(/<img\b[^>]*\salt="([^"]*)"/)?.[1] ?? '');
+        if (!nowDest || !bandAlt.includes(nowDest)) failures.push(`${name}: rule (g) M6 NOW row destination "${nowDest}" is not named in the band image alt "${bandAlt.slice(0, 40)}"`);
+      }
+      const chooses = [...board.matchAll(/<a\b[^>]*\sdata-choose[^>]*>/g)].map((m) => m[0]);
+      if (chooses.length !== rows.length) failures.push(`${name}: rule (g) ${chooses.length} [data-choose] controls for ${rows.length} rows`);
+      for (const a of chooses) {
+        if (!/\shref="#brief"/.test(a)) failures.push(`${name}: rule (g) [data-choose] without href="#brief": ${a}`);
+        if (!/\saria-label="[^"]+"/.test(a)) failures.push(`${name}: rule (g) [data-choose] without a non-empty aria-label: ${a}`);
+      }
+    }
+  }
+
   if (launch) {
     const pending = html.match(/\[DATO A CONFIRMAR/g)?.length ?? 0;
     if (pending > 0) failures.push(`${name}: ${pending} "[DATO A CONFIRMAR" placeholder(s) left in a launch build`);
+  }
+}
+
+// Rule (e): EN and ES boards have the same number of rows.
+if (new Set(Object.values(boardRowCounts)).size > 1) {
+  failures.push(`rule (e) boards differ in row count between pages: ${JSON.stringify(boardRowCounts)}`);
+}
+
+// Rule (b), CSS half: exactly one #e85830 across built CSS (the token definition).
+let alertHexCount = 0;
+for (const file of cssFiles) {
+  const css = readFileSync(file, 'utf8');
+  alertHexCount += css.match(/#e85830/gi)?.length ?? 0;
+  if (/fonts\.(?:googleapis|gstatic)\.com/.test(css)) {
+    failures.push(`${relative(dist, file)}: rule (a) CSS references fonts.googleapis.com or fonts.gstatic.com`);
+  }
+}
+if (alertHexCount !== 1) {
+  failures.push(`rule (b) #e85830 appears ${alertHexCount} time(s) in dist CSS; expected exactly 1 (the --alert token)`);
+}
+
+// Rule (l): text/ground colour pairs from the built tokens reach WCAG AA (4.5:1).
+{
+  const css = cssFiles.map((f) => readFileSync(f, 'utf8')).join('\n');
+  const token = (n) => {
+    let hex = css.match(new RegExp(`--${n}:\\s*#([0-9a-f]{3,6})\\b`, 'i'))?.[1];
+    if (hex?.length === 3) hex = [...hex].map((c) => c + c).join('');
+    return hex;
+  };
+  const lum = (hex) =>
+    [0, 2, 4]
+      .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const pairs = [
+    ['ink', 'hall'], ['ink', 'paper'], ['steel', 'paper'], ['steel-dark', 'hall'], ['steel-light', 'slate'],
+    ['hall', 'slate'], ['paper', 'slate'], ['alert', 'slate'], ['slate', 'alert'],
+  ];
+  for (const [fg, bg] of pairs) {
+    const [a, b] = [token(fg), token(bg)];
+    if (!a || !b) {
+      failures.push(`rule (l) contrast: token --${a ? bg : fg} not found in built CSS`);
+      continue;
+    }
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    const ratio = (hi + 0.05) / (lo + 0.05);
+    if (ratio < 4.5) failures.push(`rule (l) contrast: ${fg} on ${bg} is ${ratio.toFixed(2)}:1, needs 4.5:1`);
+  }
+}
+
+// Rule (m): the menu button's accessible text is localised (differs between the EN and ES pages).
+{
+  const summaryText = (f) => {
+    const m = readFileSync(join(dist, f), 'utf8').match(/<summary\b[^>]*>([\s\S]*?)<\/summary>/);
+    return m ? m[1].replace(/<[^>]*>/g, '').trim() : '';
+  };
+  try {
+    const [en, es] = [summaryText('index.html'), summaryText('es/index.html')];
+    if (!en || !es) failures.push('rule (m) menu <summary> has no accessible text on index.html or es/index.html');
+    else if (en === es) failures.push(`rule (m) menu <summary> text "${en}" is identical on EN and ES pages`);
+  } catch (e) {
+    failures.push(`rule (m) cannot read pages: ${e.message}`);
+  }
+}
+
+// Rule (h): each page has #pass with exactly four [data-pass-segment] elements, and its CTA links to #brief.
+for (const file of files) {
+  const name = relative(dist, file);
+  const html = readFileSync(file, 'utf8');
+  const start = html.search(/<[a-z]+\b[^>]*\bid="pass"/);
+  if (start < 0) { failures.push(`rule (h) ${name}: no #pass element`); continue; }
+  const rest = html.slice(start);
+  const end = rest.indexOf('</section>');
+  const pass = end < 0 ? rest : rest.slice(0, end);
+  const segs = [...pass.matchAll(/data-pass-segment="(who|where|when|count)"/g)].map((x) => x[1]);
+  if (segs.join(',') !== 'who,where,when,count') failures.push(`rule (h) ${name}: #pass segments are [${segs.join(',')}], expected who,where,when,count`);
+  {
+    const whereAt = pass.search(/data-pass-segment="where"/);
+    const whereEnd = pass.search(/data-pass-segment="when"/);
+    const where = whereAt < 0 ? '' : pass.slice(whereAt, whereEnd < 0 ? undefined : whereEnd);
+    const values = [...where.matchAll(/<[a-z]+\b[^>]*\bdata-pass-value\b[^>]*>/g)].map((m) => m[0]);
+    const live = values.filter((v) => /\saria-live="polite"/.test(v)).length;
+    if (values.length !== 1 || live !== 1) failures.push(`rule (h) ${name}: WHERE segment has ${values.length} [data-pass-value] (${live} with aria-live="polite"), expected exactly 1 with aria-live="polite"`);
+  }
+  if (!/<a\b[^>]*\bdata-pass-cta\b[^>]*\bhref="#brief"|<a\b[^>]*\bhref="#brief"[^>]*\bdata-pass-cta\b/.test(pass)) failures.push(`rule (h) ${name}: #pass CTA with href="#brief" not found`);
+}
+
+// Rule (i): the CSS has a prefers-reduced-motion: reduce query and never uses `transition: all`.
+{
+  const css = cssFiles.map((f) => readFileSync(f, 'utf8')).join('\n');
+  if (!/prefers-reduced-motion:\s*reduce/i.test(css)) failures.push('rule (i) no prefers-reduced-motion: reduce query in dist CSS');
+  if (/transition:\s*all/i.test(css)) failures.push('rule (i) dist CSS uses `transition: all`');
+}
+
+// Rule (n): no .hall-row cell starts with a lowercase letter (a copy join that dropped its lead-in leaves a fragment).
+for (const file of files) {
+  const name = relative(dist, file);
+  const html = readFileSync(file, 'utf8');
+  const voids = new Set(['br', 'img', 'input', 'hr', 'meta', 'link', 'source', 'wbr']);
+  for (const open of html.matchAll(/<div\b[^>]*\sclass="[^"]*\bhall-row\b[^"]*"[^>]*>/g)) {
+    let depth = 1;
+    let cell = null;
+    const cells = [];
+    for (const tag of html.slice(open.index + open[0].length).matchAll(/<(\/?)([a-z][a-z0-9]*)\b[^>]*>|([^<]+)/g)) {
+      if (tag[3] !== undefined) { if (cell !== null) cell += tag[3]; continue; }
+      const [, closing, tagName] = tag;
+      if (closing) {
+        depth--;
+        if (depth === 0) break;
+        if (depth === 1 && cell !== null) { cells.push(cell); cell = null; }
+      } else if (!voids.has(tagName)) {
+        depth++;
+        if (depth === 2) cell = '';
+      }
+    }
+    for (const text of cells) {
+      const t = text.replace(/&amp;/g, '&').trim();
+      if (/^\p{Ll}/u.test(t)) failures.push(`${name}: rule (n) .hall-row cell starts with a lowercase letter: "${t.slice(0, 40)}"`);
+    }
+  }
+}
+
+// Rule (j): every input, select and textarea in #brief (hidden inputs excepted) has a <label for> matching its id.
+for (const file of files) {
+  const name = relative(dist, file);
+  const html = readFileSync(file, 'utf8');
+  const start = html.search(/<section\b[^>]*\bid="brief"/);
+  if (start < 0) { failures.push(`rule (j) ${name}: no #brief section`); continue; }
+  const rest = html.slice(start);
+  const end = rest.indexOf('</section>');
+  const brief = end < 0 ? rest : rest.slice(0, end);
+  const labelled = new Set([...brief.matchAll(/<label\b[^>]*\sfor="([^"]*)"/g)].map((m) => m[1]));
+  for (const control of brief.matchAll(/<(input|select|textarea)\b[^>]*>/g)) {
+    if (/\stype="hidden"/.test(control[0])) continue;
+    const id = control[0].match(/\sid="([^"]*)"/);
+    if (!id) failures.push(`${name}: rule (j) ${control[1]} in #brief has no id: ${control[0].slice(0, 60)}`);
+    else if (!labelled.has(id[1])) failures.push(`${name}: rule (j) ${control[1]}#${id[1]} in #brief has no <label for="${id[1]}">`);
+  }
+}
+
+// Rule (o): when a page has #trust, its section holds no placeholder (a revert of the "only confirmed copy shows" gate) and at least one dd or blockquote.
+for (const file of files) {
+  const name = relative(dist, file);
+  const html = readFileSync(file, 'utf8');
+  const start = html.search(/<section\b[^>]*\bid="trust"/);
+  if (start < 0) continue;
+  const rest = html.slice(start);
+  const end = rest.indexOf('</section>');
+  const trust = end < 0 ? rest : rest.slice(0, end);
+  if (/\[DATO A CONFIRMAR|<mark\b[^>]*\bclass="todo"/.test(trust)) failures.push(`${name}: rule (o) #trust contains a placeholder; Trust shows confirmed copy only`);
+  if (!/<(dd|blockquote)\b/.test(trust)) failures.push(`${name}: rule (o) #trust has no <dd> or <blockquote>`);
+}
+
+// Rule (k): photos. Every <img> has alt, width and height and a local src; every file in src/assets/photos has a complete manifest entry
+// (sourceUrl, licence, licenceUrl, author, attribution) and every entry's file exists; no alt, caption or manifest text implies a CUTT event.
+const photosDir = fileURLToPath(new URL('../src/assets/photos/', import.meta.url));
+const implyEvent = /\b(cutt|events?|eventos?|gala|incentives?|incentivos?|congress(?:es)?|congresos?)\b/i;
+for (const file of files) {
+  const name = relative(dist, file);
+  const html = readFileSync(file, 'utf8');
+  for (const m of html.matchAll(/<img\b[^>]*>/g)) {
+    const tag = m[0];
+    const brief = tag.slice(0, 90);
+    if (!/\salt="/.test(tag)) failures.push(`${name}: rule (k) <img> without alt: ${brief}`);
+    if (!/\swidth="\d+/.test(tag)) failures.push(`${name}: rule (k) <img> without width: ${brief}`);
+    if (!/\sheight="\d+/.test(tag)) failures.push(`${name}: rule (k) <img> without height: ${brief}`);
+    const src = tag.match(/\ssrc="([^"]*)"/);
+    if (!src) failures.push(`${name}: rule (k) <img> without src: ${brief}`);
+    else if (/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(src[1])) failures.push(`${name}: rule (k) <img> with an external src ${src[1]}`);
+    const alt = tag.match(/\salt="([^"]*)"/);
+    if (alt && alt[1] !== 'CUTT/events' && implyEvent.test(alt[1])) failures.push(`${name}: rule (k) <img> alt implies a CUTT event: "${alt[1].slice(0, 60)}"`);
+  }
+  for (const m of html.matchAll(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/g)) {
+    const text = m[1].replace(/<[^>]+>/g, ' ').trim();
+    if (implyEvent.test(text)) failures.push(`${name}: rule (k) <figcaption> implies a CUTT event: "${text.slice(0, 60)}"`);
+  }
+}
+try {
+  const manifest = JSON.parse(readFileSync(join(photosDir, 'manifest.json'), 'utf8'));
+  const byFile = new Map(manifest.map((e) => [e.file, e]));
+  for (const f of readdirSync(photosDir)) {
+    if (f === 'manifest.json') continue;
+    const e = byFile.get(f);
+    if (!e) { failures.push(`rule (k) photo ${f} has no manifest entry`); continue; }
+    for (const key of ['sourceUrl', 'licence']) {
+      if (typeof e[key] !== 'string' || !e[key].trim()) failures.push(`rule (k) manifest entry ${f} has an empty ${key}`);
+    }
+  }
+  for (const e of manifest) {
+    for (const key of ['licenceUrl', 'author', 'attribution', 'place']) {
+      if (typeof e[key] !== 'string' || !e[key].trim()) failures.push(`rule (k) manifest entry ${e.file} has an empty ${key}`);
+    }
+    if (!existsSync(join(photosDir, String(e.file)))) failures.push(`rule (k) manifest entry ${e.file} has no file in src/assets/photos`);
+    if (implyEvent.test(`${e.place} ${e.attribution}`)) failures.push(`rule (k) manifest entry ${e.file} text implies a CUTT event`);
+  }
+} catch (e) {
+  failures.push(`rule (k) cannot read src/assets/photos/manifest.json: ${e.message}`);
+}
+
+// Rule (p): visible credit (R40). Every rendered photo <img> from src/assets/photos links, on the same page, to its manifest sourceUrl and
+// licenceUrl; inside #destinations every <img> sits in a <figure> whose <figcaption> starts with the photo's place name for the page locale.
+try {
+  const manifestP = JSON.parse(readFileSync(join(photosDir, 'manifest.json'), 'utf8'));
+  const places = {};
+  for (const [loc, f] of [['en', 'en.ts'], ['es', 'es.ts']]) {
+    const src = readFileSync(fileURLToPath(new URL(`../src/i18n/${f}`, import.meta.url)), 'utf8');
+    const block = src.slice(src.search(/\bphotos:\s*\{/));
+    places[loc] = {};
+    for (const m of block.matchAll(/'?([a-z-]+)'?:\s*\{\s*place:\s*(['"])(.*?)\2/gs)) places[loc][m[1]] = m[3];
+  }
+  const decode = (t) => t.replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ');
+  for (const file of files) {
+    const name = relative(dist, file);
+    const html = readFileSync(file, 'utf8');
+    const loc = name.startsWith('es') ? 'es' : 'en';
+    const hrefs = new Set([...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1])));
+    const ds = html.search(/<section\b[^>]*\bid="destinations"/);
+    const dEnd = ds < 0 ? -1 : ds + html.slice(ds).indexOf('</section>');
+    for (const m of html.matchAll(/<img\b[^>]*>/g)) {
+      const srcM = m[0].match(/\ssrc="([^"]*)"/);
+      if (!srcM) continue;
+      const base = srcM[1].split('/').pop();
+      const entry = manifestP.find((e) => base.startsWith(`${e.file.replace(/\.jpg$/, '')}.`));
+      if (!entry) continue;
+      if (!hrefs.has(entry.sourceUrl)) failures.push(`${name}: rule (p) photo ${entry.file} has no link to its sourceUrl on the page`);
+      if (!hrefs.has(entry.licenceUrl)) failures.push(`${name}: rule (p) photo ${entry.file} has no link to its licenceUrl on the page`);
+      if (ds >= 0 && m.index > ds && m.index < dEnd) {
+        const slug = entry.file.replace(/\.jpg$/, '');
+        const before = html.slice(ds, m.index);
+        const figOpen = before.lastIndexOf('<figure');
+        if (figOpen < 0 || before.slice(figOpen).includes('</figure>')) { failures.push(`${name}: rule (p) #destinations <img> ${entry.file} is not inside a <figure>`); continue; }
+        const cap = html.slice(m.index).match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/);
+        const figEnd = html.indexOf('</figure>', m.index);
+        if (!cap || cap.index + m.index > figEnd) { failures.push(`${name}: rule (p) #destinations <img> ${entry.file} has no <figcaption> in its figure`); continue; }
+        const text = decode(cap[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+        const place = places[loc][slug];
+        if (!place) failures.push(`rule (p) no ${loc} place name found in i18n for ${slug}`);
+        else if (!text.startsWith(place)) failures.push(`${name}: rule (p) #destinations figcaption for ${entry.file} must start with "${place}", got "${text.slice(0, 40)}"`);
+      }
+    }
+  }
+} catch (e) {
+  failures.push(`rule (p) cannot run: ${e.message}`);
+}
+
+// Rules (q)-(t): finish fix round 1 pins, both pages. Fix numbers are those of finish/fix-round-1.md.
+{
+  const sectionOf = (html, id) => {
+    const start = html.search(new RegExp(`<section\\b[^>]*\\bid="${id}"`));
+    if (start < 0) return null;
+    const rest = html.slice(start);
+    const end = rest.indexOf('</section>');
+    return end < 0 ? rest : rest.slice(0, end);
+  };
+  const text = (t) => t.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const headers = (table) => [...(table.match(/<thead\b[\s\S]*?<\/thead>/)?.[0] ?? '').matchAll(/<th\b([^>]*)>([\s\S]*?)<\/th>/g)];
+  const want = {
+    en: { work: ['Date', 'City', 'Project', 'Status'], team: ['Name', 'Role', 'Languages'], faq: ['Show', 'Hide'], gate: 'Gate', lang: 'Languages:' },
+    es: { work: ['Fecha', 'Ciudad', 'Proyecto', 'Estado'], team: ['Nombre', 'Cargo', 'Idiomas'], faq: ['Ver', 'Ocultar'], gate: 'Puerta', lang: 'Idiomas:' },
+  };
+  const allCss = cssFiles.map((f) => readFileSync(f, 'utf8')).join('\n');
+
+  if (/line-through/.test(allCss)) failures.push('rule (q) M3 dist CSS contains `line-through` (R65: DEPARTED is not struck through)');
+
+  // Rule (u), M9: no literal `undefined` in either page (a missing i18n key), and EN and ES have the same opening-tag sequence.
+  {
+    const seqs = {};
+    for (const file of files) {
+      const name = relative(dist, file);
+      const html = readFileSync(file, 'utf8');
+      const visible = html.replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/<style\b[\s\S]*?<\/style>/g, '');
+      for (const m of visible.matchAll(/undefined/g)) failures.push(`${name}: rule (u) M9 literal "undefined" in HTML: …${visible.slice(Math.max(0, m.index - 40), m.index + 30).replace(/\s+/g, ' ')}…`);
+      seqs[name.startsWith('es') ? 'es' : 'en'] = [...html.matchAll(/<([a-z][a-z0-9-]*)\b/g)].map((m) => m[1]);
+    }
+    if (seqs.en && seqs.es) {
+      const [e, o] = [seqs.en, seqs.es];
+      const i = e.findIndex((t, k) => t !== o[k]);
+      if (i >= 0 || e.length !== o.length) {
+        const k = i >= 0 ? i : Math.min(e.length, o.length);
+        failures.push(`rule (u) M9 EN and ES opening-tag sequences differ at tag ${k + 1}: EN <${e[k]}> (of ${e.length}), ES <${o[k]}> (of ${o.length})`);
+      }
+    }
+  }
+
+  for (const file of files) {
+    const name = relative(dist, file);
+    const loc = name.startsWith('es') ? 'es' : 'en';
+    const w = want[loc];
+    const html = readFileSync(file, 'utf8');
+    const at = (n) => `${n} [${loc.toUpperCase()}]`;
+
+    // Rule (v), M4/R79: no heading element inside a <th>.
+    for (const th of html.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)) {
+      if (/<h[1-6]\b/i.test(th[1])) failures.push(`${name}: rule (v) M4 heading inside <th>: ${th[0].slice(0, 70).replace(/\s+/g, ' ')}`);
+    }
+
+    // Rule (q), fix 2: the Departed board is a real table.
+    {
+      const work = sectionOf(html, 'work');
+      const table = work?.match(/<table\b[\s\S]*?<\/table>/)?.[0];
+      if (!table) failures.push(`${name}: rule (q) fix 2 ${at('#work')} holds no <table>`);
+      else {
+        if (!/<caption\b[^>]*>\s*[^<\s]/.test(table)) failures.push(`${name}: rule (q) fix 2 ${at('#work')} table has no non-empty <caption>`);
+        const ths = headers(table);
+        const scoped = ths.filter((m) => /\sscope="col"/.test(m[1])).map((m) => text(m[2]));
+        if (ths.length !== 4 || scoped.join('|') !== w.work.join('|')) {
+          failures.push(`${name}: rule (q) fix 2 ${at('#work')} header row is [${scoped.join(', ')}] (${ths.length} th), expected th scope="col" [${w.work.join(', ')}]`);
+        }
+        const rows = [...(table.match(/<tbody\b[\s\S]*?<\/tbody>/)?.[0] ?? '').matchAll(/<tr\b[\s\S]*?<\/tr>/g)].map((m) => m[0]);
+        if (rows.length === 0) failures.push(`${name}: rule (q) fix 2 ${at('#work')} table has no body rows`);
+        rows.forEach((row, i) => {
+          const date = row.match(/<td\b[^>]*\sclass="[^"]*\bc-date\b[^"]*"[^>]*>([\s\S]*?)<\/td>/);
+          // The placeholder row holds its single [DATO A CONFIRMAR] in the event cell (fix 2 report), so its date cell is empty by design.
+          const placeholder = /<mark\b[^>]*\bclass="todo"/.test(row.replace(/<td\b[^>]*c-status[\s\S]*$/, '')) && !date?.[1].trim() && !/c-place[^>]*>[^<]/.test(row);
+          if (!date || (!text(date[1]) && !placeholder)) failures.push(`${name}: rule (q) fix 2 ${at('#work')} body row ${i + 1} has no date cell (td.c-date) with a date`);
+        });
+        const dated = rows.filter((r) => /c-date[^>]*>[^<\s]/.test(r)).length;
+        if (rows.length > 0 && dated < rows.length - 1) failures.push(`${name}: rule (q) fix 2 ${at('#work')} only ${dated} of ${rows.length} rows carry a date`);
+      }
+      if (work && /<(?:s|del|strike)\b/i.test(work)) failures.push(`${name}: rule (q) fix 2 ${at('#work')} contains <s>, <del> or <strike>`);
+    }
+
+    // Rule (r), fix 3 crew: the team is a Name / Role / Languages table with no inline label.
+    {
+      const team = sectionOf(html, 'team');
+      const table = team?.match(/<table\b[\s\S]*?<\/table>/)?.[0];
+      if (!table) failures.push(`${name}: rule (r) fix 3 crew ${at('#team')} holds no <table>`);
+      else {
+        const ths = headers(table);
+        const scoped = ths.filter((m) => /\sscope="col"/.test(m[1])).map((m) => text(m[2]));
+        if (ths.length !== 3 || scoped.join('|') !== w.team.join('|')) {
+          failures.push(`${name}: rule (r) fix 3 crew ${at('#team')} header row is [${scoped.join(', ')}] (${ths.length} th), expected th scope="col" [${w.team.join(', ')}]`);
+        }
+      }
+      if (team && text(team).includes(w.lang)) failures.push(`${name}: rule (r) fix 3 crew ${at('#team')} still shows an inline "${w.lang}" label`);
+    }
+
+    // Rule (s), fix 3 gate list: each city is its own hall row; the Catalonia title is a label-column heading.
+    {
+      const dest = sectionOf(html, 'destinations');
+      const ul = dest?.match(/<ul\b[^>]*\bclass="[^"]*\bgates\b[^"]*"[^>]*>([\s\S]*?)<\/ul>/);
+      if (!ul) failures.push(`${name}: rule (s) fix 3 gates ${at('#destinations')} has no ul.gates`);
+      else {
+        const lis = [...ul[1].matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/g)];
+        if (lis.length < 5) failures.push(`${name}: rule (s) fix 3 gates ${at('#destinations')} gate list has ${lis.length} li, expected one per city (5 or more)`);
+        lis.forEach((li, i) => {
+          if (!/\bclass="[^"]*\bhall-row\b/.test(li[1]) || !/\bclass="[^"]*\bhall-rest\b/.test(li[2])) {
+            failures.push(`${name}: rule (s) fix 3 gates ${at('#destinations')} li ${i + 1} is not a hall row with a .hall-rest city cell`);
+          }
+        });
+        if (!/<h3\b[^>]*\bclass="[^"]*\blabel\b/.test(lis[0]?.[2] ?? '')) failures.push(`${name}: rule (s) fix 3 gates ${at('#destinations')} first row has no h3.label in the label column`);
+      }
+      const cat = dest ? [...dest.matchAll(/<h3\b[^>]*\bclass="[^"]*\blabel\b[^"]*"[^>]*>([\s\S]*?)<\/h3>/g)].find((m) => /Catalon|Catalu/.test(m[1])) : null;
+      if (!cat) failures.push(`${name}: rule (s) fix 3 gates ${at('#destinations')} Catalonia title is not an h3.label heading`);
+      else {
+        const before = dest.slice(0, cat.index);
+        if (before.lastIndexOf('<p') > before.lastIndexOf('</p>')) failures.push(`${name}: rule (s) fix 3 gates ${at('#destinations')} Catalonia title sits inside a body paragraph`);
+        if (!/^\s*<p\b[^>]*\bclass="[^"]*\bhall-rest\b/.test(dest.slice(cat.index + cat[0].length))) failures.push(`${name}: rule (s) fix 3 gates ${at('#destinations')} Catalonia body is not a p.hall-rest right after its title`);
+      }
+    }
+
+    // Rule (t), fix 6: FAQ text marks and numbered Why gate codes.
+    {
+      const faq = sectionOf(html, 'faq');
+      const sums = faq ? [...faq.matchAll(/<summary\b[^>]*>([\s\S]*?)<\/summary>/g)] : [];
+      if (sums.length === 0) failures.push(`${name}: rule (t) fix 6 ${at('#faq')} has no <summary>`);
+      sums.forEach((s, i) => {
+        const mark = s[1].match(/<span\b[^>]*\saria-hidden="true"[^>]*>([\s\S]*)<\/span>/);
+        const t = mark ? text(mark[1]) : '';
+        if (!mark || t !== w.faq.join(' ')) failures.push(`${name}: rule (t) fix 6 ${at('#faq')} summary ${i + 1} has no aria-hidden="true" mark reading "${w.faq.join(' ')}" (got "${t}")`);
+      });
+      const why = sectionOf(html, 'why');
+      const codes = why ? [...why.matchAll(/<span\b[^>]*\bclass="[^"]*\bnum\b[^"]*"[^>]*>([^<]*)<\/span>/g)].map((m) => m[1].trim()) : [];
+      const wantCodes = [1, 2, 3, 4].map((n) => `${w.gate} 0${n}`);
+      if (codes.join('|') !== wantCodes.join('|')) failures.push(`${name}: rule (t) fix 6 ${at('#why')} gate codes are [${codes.join(', ')}], expected [${wantCodes.join(', ')}]`);
+    }
+  }
+
+  // Rule (t), fix 6, CSS half: no summary pseudo-element draws a "+" or minus glyph.
+  for (const m of allCss.matchAll(/([^{}]*summary[^{}]*)\{([^}]*)\}/g)) {
+    const glyph = m[2].match(/content:\s*["'](\+|−|-|\\2212|\\2B|\\002B)["']/i);
+    if (glyph) failures.push(`rule (t) fix 6 (EN and ES) dist CSS gives \`${m[1].trim().slice(0, 50)}\` content: "${glyph[1]}"`);
   }
 }
 

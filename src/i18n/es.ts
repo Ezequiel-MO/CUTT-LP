@@ -48,17 +48,15 @@ export const es: LandingCopy = {
   },
   header: {
     nav: [
-      { label: 'Viajes de incentivo', href: href.incentive },
-      { label: 'Reuniones y congresos', href: href.meetings },
-      { label: 'Team building', href: href.teamBuilding },
-      { label: 'Eventos especiales', href: href.specialEvents },
-      { label: 'Destinos', href: href.destinations },
-      { label: 'Casos', href: href.cases },
-      { label: 'Nosotros', href: href.about },
-      { label: 'Contacto', href: href.contact },
+      { label: 'Programas', href: '#services' },
+      { label: 'Destinos', href: '#destinations' },
+      { label: 'Proyectos', href: '#work' },
+      { label: 'Equipo', href: '#team' },
     ],
     cta: { label: 'Pedir propuesta', href: '#brief' },
     languageLabel: 'Idioma',
+    menuLabel: 'Menú',
+    navLabel: 'Secciones',
   },
   hero: {
     h1: 'DMC España: eventos corporativos e incentivos con esencia local',
@@ -67,6 +65,79 @@ export const es: LandingCopy = {
     secondary: { label: 'Ver proyectos', href: '#work' },
     micro:
       'Con fechas, número de personas y ciudad ya podemos empezar. [DATO A CONFIRMAR: nombre de quien responde] responde en [DATO A CONFIRMAR: plazo de respuesta]. ¿Prefieres escribirnos? Habla con nosotros por WhatsApp.',
+  },
+  board: {
+    label: 'Tablero de muestra',
+    choose: 'Elegir',
+    columns: {
+      time: 'Hora',
+      destination: 'Destino',
+      programme: 'Programa',
+      group: 'Grupo',
+      remark: 'Observaciones',
+      status: 'Estado',
+    },
+    rows: [
+      {
+        time: '09:30',
+        destination: 'Barcelona',
+        option: 'Barcelona',
+        programme: 'Viajes de incentivo',
+        group: '150–300',
+        remark: '[DATO A CONFIRMAR: consejo local para Barcelona]',
+        status: 'now',
+        statusLabel: 'Embarcando',
+      },
+      {
+        time: '10:45',
+        destination: 'Madrid',
+        option: 'Madrid',
+        programme: 'Reuniones y congresos',
+        group: '—',
+        remark: '[DATO A CONFIRMAR: consejo local para Madrid]',
+        status: 'on-time',
+        statusLabel: 'En hora',
+      },
+      {
+        time: '12:20',
+        destination: 'Bilbao',
+        option: 'Bilbao',
+        programme: 'Viajes de incentivo',
+        group: '150–300',
+        remark: '[DATO A CONFIRMAR: consejo local para Bilbao]',
+        status: 'on-time',
+        statusLabel: 'En hora',
+      },
+      {
+        time: '14:05',
+        destination: 'Cataluña más allá de Barcelona',
+        option: 'Cataluña más allá de Barcelona',
+        programme: 'Eventos especiales y cenas de gala',
+        group: '—',
+        remark: '[DATO A CONFIRMAR: consejo local para Cataluña]',
+        status: 'on-time',
+        statusLabel: 'En hora',
+      },
+      {
+        time: '15:40',
+        destination: 'Sevilla',
+        option: 'Sevilla',
+        programme: 'Team building',
+        group: '—',
+        remark: '[DATO A CONFIRMAR: consejo local para Sevilla]',
+        status: 'on-time',
+        statusLabel: 'En hora',
+      },
+    ],
+  },
+  pass: {
+    label: 'Tarjeta de embarque',
+    segments: {
+      who: { label: 'Quién', value: 'Tu empresa' },
+      where: { label: 'Dónde', value: 'Destino' },
+      when: { label: 'Cuándo', value: 'Fechas' },
+      count: { label: 'Cuántos', value: 'Participantes' },
+    },
   },
   proof: [
     { figure: '2007', label: 'Fundada en Valencia; oficina en Barcelona desde alrededor de 2010' },
@@ -96,7 +167,7 @@ export const es: LandingCopy = {
         body: 'Desde consejos de dirección hasta conferencias internacionales, con web del evento, registro y formatos híbridos cuando los necesites.',
       },
     ],
-    link: { label: 'Cómo trabajamos con agencias', href: '#how-we-work' },
+    link: { label: 'Cómo trabajamos con agencias', href: '#process' },
   },
   services: {
     h2: 'Cuatro formas de dar vida a tu evento en España',
@@ -154,6 +225,7 @@ export const es: LandingCopy = {
         body: 'Desde team building con componente de RSC hasta una jornada de gala completa en el Monasterio de Sant Benet, diseñamos programas de esencia local auténtica y con impacto positivo.',
       },
     ],
+    code: 'Puerta',
     line: 'Originalidad, autenticidad y una fuerte esencia local en todo lo que hacemos.',
   },
   process: {
@@ -182,29 +254,40 @@ export const es: LandingCopy = {
     h2: 'Proyectos recientes',
     intro:
       'Una selección de proyectos que hemos ejecutado. Pídenos referencias de incentivos [DATO A CONFIRMAR: ¿se pueden compartir referencias de incentivo bajo petición?].',
+    caption: 'Proyectos ejecutados',
+    columns: { date: 'Fecha', place: 'Ciudad', event: 'Proyecto', status: 'Estado' },
     cases: [
       {
-        title: 'XVI Congreso de Miastenia, Madrid, febrero de 2023',
+        event: 'XVI Congreso de Miastenia',
+        place: 'Madrid',
+        date: 'febrero de 2023',
         body: 'Web del evento, registro, retransmisión en directo por YouTube y asamblea general híbrida con votación por Zoom. Participantes: [DATO A CONFIRMAR: nº de participantes]. Cita: [DATO A CONFIRMAR: cita del cliente]',
       },
       {
-        title: 'Fòrum de Jardineria Professional con el Gremi de Jardiners, Mollerussa, 18 y 19 de marzo de 2024',
+        event: 'Fòrum de Jardineria Professional con el Gremi de Jardiners',
+        place: 'Mollerussa',
+        date: '18–19 de marzo de 2024',
         body: 'Web de inscripción, captación de patrocinadores, distribución de stands, photocalls, welcome packs y cuatro personas de nuestro equipo en el evento. Participantes: [DATO A CONFIRMAR: nº de participantes]',
       },
       {
-        title: 'Congreso ASEM 2024, Madrid, Hotel Exe Convention Plaza',
+        event: 'Congreso ASEM',
+        place: 'Madrid, Hotel Exe Convention Plaza',
+        date: '2024',
         body: 'Registro y acreditación, web del evento y photocalls. Participantes: [DATO A CONFIRMAR: nº de participantes]',
       },
       {
-        title: 'Gala Viles Florides 2025, Sant Fruitós de Bages',
+        event: 'Gala Viles Florides',
+        place: 'Sant Fruitós de Bages',
+        date: '2025',
         body: 'Jornada completa con gymkhana, visita al Monasterio de Sant Benet, cena con actuación a cappella y showcooking. Participantes: [DATO A CONFIRMAR: nº de participantes]',
       },
       {
-        title:
+        event:
           '[DATO A CONFIRMAR: caso de incentivo de 150 a 300 participantes, anonimizado si es necesario: destino, año, nº de participantes, programa]',
         body: '',
       },
     ],
+    departed: 'Despegado',
     link: { label: 'Ver todos los casos', href: href.cases },
   },
   // Antes de publicar: mostrar solo lo confirmado; sin nada confirmado, ocultar el bloque.
@@ -250,7 +333,8 @@ export const es: LandingCopy = {
       { name: 'Cristina Peula', role: 'Operaciones en destino.' },
       { name: 'Adriana Martínez', role: 'Planificación previa y confirmaciones.' },
     ],
-    languagesLabel: 'Idiomas:',
+    caption: 'Equipo',
+    columns: { name: 'Nombre', role: 'Cargo', languages: 'Idiomas' },
     pending: '[DATO A CONFIRMAR: fotos y biografías actualizadas]',
     link: { label: 'Conoce al equipo completo', href: href.about },
   },
@@ -305,6 +389,37 @@ export const es: LandingCopy = {
         a: '[DATO A CONFIRMAR: lista de idiomas]',
       },
     ],
+    show: 'Ver',
+    hide: 'Ocultar',
+  },
+  photos: {
+    credit: 'Foto',
+    items: {
+      barcelona: {
+        place: 'Barcelona',
+        alt: 'Barcelona vista desde el Park Güell en una mañana con bruma: la cuadrícula del Eixample, las grúas de la Sagrada Família y el mar en el horizonte.',
+      },
+      madrid: {
+        place: 'Madrid',
+        alt: 'Tejados del centro de Madrid a la luz del día, con un edificio de piedra ornamentado con un reloj en su columnata y una bandera en primer plano, y una torre alta al fondo.',
+      },
+      valencia: {
+        place: 'Valencia',
+        alt: 'La Ciudad de las Artes y las Ciencias de Valencia al atardecer, con sus edificios blancos y alargados junto a una lámina de agua turquesa.',
+      },
+      bilbao: {
+        place: 'Bilbao',
+        alt: 'La ría del Nervión en Bilbao en un día nublado, con el mercado de la Ribera y las casas junto al agua.',
+      },
+      'sant-benet': {
+        place: 'Sant Benet de Bages',
+        alt: 'El monasterio de Sant Benet de Bages visto a través de un campo abierto bajo un cielo azul, con sus muros de piedra, el ábside redondo y los campanarios.',
+      },
+      penedes: {
+        place: 'Penedès',
+        alt: 'Filas de viñas en la zona vinícola del Penedès, con un camino rojizo y colinas bajas bajo un cielo pálido.',
+      },
+    },
   },
   brief: {
     h2: 'Cuéntanos tu evento',

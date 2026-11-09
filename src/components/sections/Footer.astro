@@ -12,16 +12,16 @@ const { copy } = Astro.props;
 
 <footer class="site-footer">
   <div class="wrap">
-    <p class="lead">{copy.tagline}</p>
-    <p>
+    <p class="lead display">{copy.tagline}</p>
+    <p class="contact">
       CUTT/events · <Txt text={copy.address} /> · <a href={contact.phoneHref}>{contact.phone}</a> ·{' '}
       <a href={`mailto:${contact.email}`}>{contact.email}</a> · WhatsApp <Txt text={contact.whatsapp} /> ·{' '}
       {copy.hoursLabel} <Txt text={copy.hours} />
     </p>
-    <div class="grid">
+    <div class="cols">
       {copy.columns.map((column) => (
         <div>
-          <p class="footer-heading">{column.heading}</p>
+          <p class="footer-heading label">{column.heading}</p>
           <ul>
             {column.items.map((item) => (
               <li>{typeof item === 'string' ? item : <a href={item.href}>{item.label}</a>}</li>
@@ -30,8 +30,50 @@ const { copy } = Astro.props;
         </div>
       ))}
     </div>
-    <p><Txt text={copy.memberships} /></p>
-    <p><Txt text={copy.social} /></p>
-    <p><Txt text={copy.legal} /></p>
+    <div class="fine">
+      <p><Txt text={copy.memberships} /></p>
+      <p><Txt text={copy.social} /></p>
+      <p><Txt text={copy.legal} /></p>
+    </div>
   </div>
 </footer>
+
+<style>
+  .site-footer {
+    border-top: 3px solid var(--ink);
+    padding-block: var(--space-7) var(--space-6);
+  }
+  .lead {
+    font-size: var(--step-2);
+    margin: 0 0 var(--space-4);
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-4);
+    margin-block: var(--space-5);
+    border-top: var(--hairline);
+    padding-top: var(--space-5);
+  }
+  @media (min-width: 56rem) {
+    .cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .footer-heading {
+    color: var(--muted);
+    margin: 0 0 var(--space-3);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li + li { margin-top: var(--space-2); }
+  .fine {
+    border-top: var(--hairline);
+    padding-top: var(--space-4);
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .fine p { margin: 0; }
+  .fine p + p { margin-top: var(--space-2); }
+</style>
