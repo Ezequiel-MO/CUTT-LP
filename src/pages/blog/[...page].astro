@@ -1,0 +1,48 @@
+---
+// Blog index: category links, a grid of posts and pagination (/blog/, /blog/2/, …).
+import { getEntry, render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import PageLayout from '../../layouts/PageLayout.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import PageSection from '../../components/page/PageSection.astro';
+import PostList from '../../components/page/PostList.astro';
+import LinkList from '../../components/page/LinkList.astro';
+import CtaBand from '../../components/page/CtaBand.astro';
+import { listableEntries, blogCategories, url } from '../../lib/content';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = (await listableEntries('blog')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  return paginate(posts, { pageSize: 9 });
+}) satisfies GetStaticPaths;
+
+const { page: list } = Astro.props;
+const page = (await getEntry('pages', 'blog'))!;
+const { Content } = await render(page);
+const d = page.data;
+const path = list.currentPage === 1 ? url.blog : `${url.blog}${list.currentPage}/`;
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Blog', href: url.blog }];
+---
+
+<PageLayout title={d.title} description={d.description} path={path} status={d.status}>
+  <PageHero h1={d.h1} crumbs={crumbs} image={d.image}><Content /></PageHero>
+  <PageSection title="Categories">
+    <LinkList items={blogCategories.map((c) => ({ label: c.label, href: url.blogCategory(c.slug) }))} />
+  </PageSection>
+  <PageSection title="Latest articles">
+    <PostList posts={list.data} />
+    {(list.url.prev || list.url.next) && (
+      <nav class="pager label" aria-label="Pagination">
+        {list.url.prev ? <a href={list.url.prev} rel="prev">Newer articles</a> : <span />}
+        <span>Page {list.currentPage} of {list.lastPage}</span>
+        {list.url.next ? <a href={list.url.next} rel="next">Older articles</a> : <span />}
+      </nav>
+    )}
+  </PageSection>
+  <CtaBand title="Plan your event" label="Request a proposal" href={url.request} />
+</PageLayout>
+
+<style>
+  .pager { display: flex; justify-content: space-between; gap: var(--space-4); border-top: var(--hairline); padding-top: var(--space-3); }
+  .pager a { text-decoration: none; }
+  .pager a:hover { text-decoration: underline; }
+</style>

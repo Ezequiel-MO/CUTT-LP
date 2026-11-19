@@ -1,0 +1,27 @@
+---
+// Layout of every interior page (English only for now): the landing's header and footer around the page content.
+// No hreflang here: it only links / and /es/, and interior pages have no Spanish twin.
+import Base from './Base.astro';
+import Header from '../components/sections/Header.astro';
+import Footer from '../components/sections/Footer.astro';
+import { en } from '../i18n/en';
+
+interface Props {
+  title: string;
+  description: string;
+  // Canonical path, e.g. "/programmes/incentive-travel/".
+  path: string;
+  status?: 'draft' | 'published';
+  jsonLd?: object[];
+}
+
+const { title, description, path, status = 'draft', jsonLd = [] } = Astro.props;
+---
+
+<Base copy={en} title={title} description={description} path={path} noindex={status !== 'published'} alternates={false} jsonLd={jsonLd}>
+  <Header copy={en.header} lang="en" />
+  <main id="main">
+    <slot />
+  </main>
+  <Footer copy={en.footer} lang="en" />
+</Base>

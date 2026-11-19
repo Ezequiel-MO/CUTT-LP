@@ -84,7 +84,7 @@ const body = copy.catalonia.body.charAt(0).toUpperCase() + copy.catalonia.body.s
         <Txt text={copy.stat.text} /> (<a href={copy.stat.source.href}>{copy.stat.source.label}</a>).{' '}
         <Txt text={copy.stat.check} />
       </p>
-      <p><a class="hall-action" href={copy.cta.href}>{copy.cta.label}</a></p>
+      <p><a class="hall-action" href={copy.cta.href}>{copy.cta.label}</a>{copy.more && <>{' '}<a class="hall-action" href={copy.more.href}>{copy.more.label}</a></>}</p>
     </div>
   </div>
 </section>

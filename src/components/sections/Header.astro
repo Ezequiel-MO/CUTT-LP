@@ -11,17 +11,26 @@ interface Props {
 
 const { copy, lang } = Astro.props;
 const home = locales.find((l) => l.code === lang)!.href;
+const mailto = `mailto:${contact.email}`;
+const emailName = `${lang === 'es' ? 'Correo' : 'Email'} ${contact.email}`;
 ---
 
 <header class="site-header">
   <div class="bar">
-    <a class="logo" href={home}><Image src={logo} alt="CUTT/events" height={30} width={194} loading="eager" /></a>
+    <a class="logo" href={home}><Image src={logo} alt="CUTT/events" height={40} width={259} loading="eager" /></a>
 
     <nav class="nav nav--bar" aria-label={copy.navLabel}>
       <ul>
         {copy.nav.map((link) => (
-          <li>
+          <li class:list={[link.children && 'has-sub']}>
             <a class="label" href={link.href}>{link.label}</a>
+            {link.children && (
+              <ul class="sub">
+                {link.children.map((child) => (
+                  <li><a class="label" href={child.href}>{child.label}</a></li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ul>
@@ -29,20 +38,22 @@ const home = locales.find((l) => l.code === lang)!.href;
 
     <div class="tools tools--bar">
       <ul class="langs" aria-label={copy.languageLabel}>
-        {locales.map((l) => (
-          <li>
-            <a
-              class="label"
-              href={l.href}
-              hreflang={l.code}
-              lang={l.code}
-              aria-label={l.name}
-              aria-current={l.code === lang ? 'page' : undefined}
-            >{l.label}</a>
-          </li>
+        {locales.map((l, i) => (
+          <>
+            {i > 0 && <li class="sep" aria-hidden="true"></li>}
+            <li>
+              <a
+                class="label"
+                href={l.href}
+                hreflang={l.code}
+                lang={l.code}
+                aria-label={l.name}
+                aria-current={l.code === lang ? 'true' : undefined}
+              >{l.label}</a>
+            </li>
+          </>
         ))}
       </ul>
-      <a class="label phone" href={contact.phoneHref}>{contact.phone}</a>
     </div>
 
     <a class="cta cta--bar label" href={copy.cta.href}>{copy.cta.label}</a>
@@ -54,7 +65,19 @@ const home = locales.find((l) => l.code === lang)!.href;
           <ul>
             {copy.nav.map((link) => (
               <li>
-                <a class="label" href={link.href}>{link.label}</a>
+                {link.children ? (
+                  <details class="acc">
+                    <summary class="label">{link.label}{' '}<span class="mark" aria-hidden="true"><span class="m-show">+</span>{' '}<span class="m-hide">−</span></span></summary>
+                    <ul>
+                      <li><a class="label" href={link.href}>{copy.overview}</a></li>
+                      {link.children.map((child) => (
+                        <li><a class="label" href={child.href}>{child.label}</a></li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : (
+                  <a class="label" href={link.href}>{link.label}</a>
+                )}
               </li>
             ))}
           </ul>
@@ -62,63 +85,170 @@ const home = locales.find((l) => l.code === lang)!.href;
         <a class="cta cta--menu label" href={copy.cta.href}>{copy.cta.label}</a>
         <div class="tools">
           <ul class="langs" aria-label={copy.languageLabel}>
-            {locales.map((l) => (
-              <li>
-                <a
-                  class="label"
-                  href={l.href}
-                  hreflang={l.code}
-                  lang={l.code}
-                  aria-label={l.name}
-                  aria-current={l.code === lang ? 'page' : undefined}
-                >{l.label}</a>
-              </li>
+            {locales.map((l, i) => (
+              <>
+                {i > 0 && <li class="sep" aria-hidden="true"></li>}
+                <li>
+                  <a
+                    class="label"
+                    href={l.href}
+                    hreflang={l.code}
+                    lang={l.code}
+                    aria-label={l.name}
+                    aria-current={l.code === lang ? 'true' : undefined}
+                  >{l.label}</a>
+                </li>
+              </>
             ))}
           </ul>
-          <a class="label phone" href={contact.phoneHref}>{contact.phone}</a>
-        </div>
+          <div class="contact">
+            <a class="label phone" href={contact.phoneHref}>{contact.phone}</a>{' '}
+            <a class="label email" href={mailto} aria-label={emailName}><span class="email-text">{contact.email}</span></a>
+          </div>        </div>
       </div>
     </details>
   </div>
 </header>
 
+<script>
+  // Solid bar once the page is scrolled; the phone menu closes with Escape, on choosing a link and on tapping outside.
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const menu = header?.querySelector<HTMLDetailsElement>('.menu');
+  const SCROLL_AT = 80;
+
+  if (header) {
+    const update = () => header.classList.toggle('is-scrolled', window.scrollY > SCROLL_AT);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+
+  if (header && menu) {
+    // Page scroll stays locked while the menu is open.
+    menu.addEventListener('toggle', () => { document.body.style.overflow = menu.open ? 'hidden' : ''; });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+    menu.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('a')) menu.open = false;
+    });
+    document.addEventListener('click', (event) => {
+      if (menu.open && !header.contains(event.target as Node)) menu.open = false;
+    });
+    // Back to the desktop layout: close the menu and release the scroll lock.
+    window.matchMedia('(min-width: 64rem)').addEventListener('change', (event) => {
+      if (event.matches) menu.open = false;
+    });
+  }
+</script>
+
 <style>
+  /* Fixed on every scroll position. Transparent over the hero; solid, blurred and shadowed once scrolled. */
   .site-header {
     --muted: var(--steel-light);
-    position: relative;
-    background: var(--slate);
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    height: var(--bar-h);
     color: var(--hall);
-    border-bottom: var(--hairline);
+    background: transparent;
+    transition: height 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease, backdrop-filter 0.3s ease;
   }
+  /* Header legibility over the photo: a light top scrim, shown only while the bar is transparent. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 9rem;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 100%);
+    transition: opacity 0.3s ease;
+  }
+  .site-header:global(.is-scrolled) {
+    height: var(--bar-h-scrolled);
+    background: rgba(26, 31, 29, 0.94);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 1px 0 rgba(233, 235, 232, 0.08), 0 8px 24px -16px rgba(0, 0, 0, 0.7);
+  }
+  .site-header:global(.is-scrolled)::before,
+  .site-header:has(.menu[open])::before { opacity: 0; }
+  /* While the phone menu is open the bar takes the solid ground too, so it matches the panel. */
+  .site-header:has(.menu[open]) { background: var(--slate); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
   .bar {
     width: var(--wrap);
+    height: 100%;
     margin-inline: auto;
     display: flex;
     align-items: center;
     gap: var(--space-5);
-    min-height: 4rem;
   }
   .logo { display: block; line-height: 0; margin-right: auto; flex-shrink: 0; }
-  .logo img { height: 30px; width: auto; }
+  .logo img { height: 2.25rem; width: auto; max-width: none; transition: height 0.3s ease; }
+  .site-header:global(.is-scrolled) .logo img { height: 2rem; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-5); }
   a { text-decoration: none; }
-  .nav a, .phone { color: var(--hall); padding-block: var(--space-3); display: inline-block; white-space: nowrap; }
-  .nav a:hover, .phone:hover, .langs a:hover { text-decoration: underline; }
-  .langs a { color: var(--muted); padding: var(--space-3) var(--space-1); display: inline-block; }
-  .langs a[aria-current='page'] { color: var(--hall); }
+
+  /* Nav, language and phone: the condensed caps of the hero, not the board's mono labels. */
+  .nav a, .phone, .email, .langs a, .acc summary {
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 500;
+    font-size: 1.1rem;
+    line-height: 1.1;
+    letter-spacing: 0.07em;
+  }
+  .nav a, .phone, .email { color: var(--hall); padding-block: var(--space-3); display: inline-block; white-space: nowrap; }
+  /* The email is the one label that is not set in capitals: it has to read as an address. */
+  .email { text-transform: none; }
+  .nav--bar > ul > li > a { position: relative; }
+  .nav--bar > ul > li > a::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: 0.4rem;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+  }
+  .nav--bar > ul > li > a:hover::after,
+  .nav--bar > ul > li:focus-within > a::after { transform: scaleX(1); }
+  .phone:hover, .email:hover, .langs a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+  .langs { align-items: center; gap: var(--space-3); }
+  .langs a { font-weight: 600; color: rgba(233, 235, 232, 0.7); padding: var(--space-3) var(--space-1); display: inline-block; }
+  .langs a[aria-current='true'] { color: var(--hall); text-decoration: underline; text-underline-offset: 0.3em; }
   .tools { display: flex; align-items: center; gap: var(--space-5); }
+
+  /* Thin vertical rule between EN | ES: decorative (aria-hidden), 1px x 14px, the text colour at 35%. */
+  .sep { display: block; flex: none; width: 1px; height: 14px; padding: 0; background: rgba(233, 235, 232, 0.35); }
+  /* Phone and email live in the phone menu only. */
+  .contact { display: flex; align-items: center; gap: var(--space-3); }
+
   .cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 6px;
     background: var(--alert);
     color: var(--slate);
-    font-weight: 500;
-    padding: var(--space-3) var(--space-4);
-    border-radius: 2px;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1;
+    letter-spacing: 0.07em;
     white-space: nowrap;
     flex-shrink: 0;
+    transition: background-color 0.2s ease;
   }
-  .cta:hover { text-decoration: underline; }
-  .cta:focus-visible { outline-color: var(--hall); outline-offset: 2px; }
-  .cta--menu { display: none; text-align: center; }
+  .cta:hover { background: color-mix(in srgb, var(--alert) 85%, white); }
+  .cta:focus-visible { outline: 2px solid var(--hall); outline-offset: 2px; }
+  .cta--menu { display: none; width: 100%; min-height: 3rem; font-size: 1.1rem; }
 
   .nav--bar, .tools--bar { display: none; }
   .sr {
@@ -129,56 +259,91 @@ const home = locales.find((l) => l.code === lang)!.href;
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .menu summary {
+
+  /* Desktop dropdown: opens on hover and on keyboard focus inside the item. */
+  .has-sub { position: relative; }
+  .sub {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: calc(var(--space-3) * -1);
+    min-width: 14rem;
+    flex-direction: column;
+    gap: 0;
+    padding: var(--space-2) var(--space-3);
+    background: var(--slate);
+    border: var(--hairline);
+    border-radius: 2px;
+    z-index: 20;
+  }
+  .sub a { display: block; padding-block: var(--space-2); font-size: 1rem; }
+  .sub a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+  .has-sub:hover > .sub,
+  .has-sub:focus-within > .sub { display: flex; }
+
+  /* Phone: the hamburger button opens a full-width panel under the bar. */
+  .menu > summary {
     cursor: pointer;
     color: var(--hall);
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
     flex-shrink: 0;
-    border: var(--hairline);
+    border: 1px solid rgba(233, 235, 232, 0.5);
     border-radius: 2px;
     list-style: none;
     background:
-      linear-gradient(currentColor, currentColor) center 35% / 1.25rem 2px no-repeat,
-      linear-gradient(currentColor, currentColor) center 50% / 1.25rem 2px no-repeat,
-      linear-gradient(currentColor, currentColor) center 65% / 1.25rem 2px no-repeat;
+      linear-gradient(currentColor, currentColor) center 38% / 1.1rem 1.5px no-repeat,
+      linear-gradient(currentColor, currentColor) center 50% / 1.1rem 1.5px no-repeat,
+      linear-gradient(currentColor, currentColor) center 62% / 1.1rem 1.5px no-repeat;
   }
-  .menu summary::-webkit-details-marker { display: none; }
+  .menu > summary::-webkit-details-marker { display: none; }
+  .menu > summary:focus-visible { outline: 2px solid var(--hall); outline-offset: 2px; }
   .menu-panel {
     position: absolute;
     inset-inline: 0;
     top: 100%;
     background: var(--slate);
-    border-bottom: var(--hairline);
-    padding: var(--space-3) max(1rem, calc((100% - 78rem) / 2));
+    padding: var(--space-5) var(--edge) var(--space-6);
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-5);
     z-index: 10;
+    max-height: calc(100dvh - var(--bar-h));
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
+  .site-header:global(.is-scrolled) .menu-panel { max-height: calc(100dvh - var(--bar-h-scrolled)); }
   .menu:not([open]) .menu-panel { display: none; }
   .menu-panel ul { flex-direction: column; gap: 0; }
-  .menu-panel .tools { justify-content: space-between; border-top: var(--hairline); padding-top: var(--space-2); }
+  .menu-panel .nav > ul > li > a,
+  .menu-panel .acc > summary { font-size: 1.6rem; text-transform: uppercase; padding-block: var(--space-2); }
+  .menu-panel .tools { flex-direction: column; align-items: stretch; gap: var(--space-3); border-top: var(--hairline); padding-top: var(--space-3); }
   .menu-panel .langs { flex-direction: row; gap: var(--space-3); }
+  /* Phone and email are big, easy tap targets in the phone menu. */
+  .menu-panel .contact { flex-direction: column; align-items: stretch; gap: 0; }
+  .menu-panel .contact a { display: flex; align-items: center; min-height: 3rem; font-size: 1.25rem; padding-block: var(--space-2); }
 
-  @media (max-width: 71.99rem) {
-    .bar { gap: var(--space-3); }
-    .cta { padding: var(--space-2) var(--space-3); font-size: 0.75rem; letter-spacing: 0.04em; }
+  /* Each submenu is a native <details> accordion: it works with the keyboard and without JavaScript. */
+  .acc summary {
+    cursor: pointer;
+    color: var(--hall);
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    text-transform: uppercase;
   }
-  @media (max-width: 47.99rem) {
-    .bar { gap: var(--space-2); }
-    .logo img { height: 24px; }
-    .cta { font-size: 0.6875rem; letter-spacing: 0; padding-inline: 0.375rem; }
-  }
-  /* 360-383px: logo + one-line CTA + menu button only fit with a 20px logo. */
-  @media (max-width: 23.99rem) {
-    .logo img { height: 20px; }
-  }
-  /* Below 360px even that does not fit: the CTA moves into the menu panel. */
-  @media (max-width: 22.49rem) {
+  .acc summary::-webkit-details-marker { display: none; }
+  /* The + / − mark is real text in an aria-hidden span (like the FAQ marks), shown while closed / while open. */
+  .m-hide { display: none; }
+  .acc[open] .m-show { display: none; }
+  .acc[open] .m-hide { display: inline; }
+  .acc ul { padding-left: var(--space-4); padding-bottom: var(--space-2); }
+  .acc ul a { padding-block: var(--space-2); font-size: 1.1rem; text-transform: uppercase; }
+
+  @media (max-width: 63.99rem) {
     .cta--bar { display: none; }
-    .cta--menu { display: block; }
+    .cta--menu { display: inline-flex; }
   }
-  @media (min-width: 72rem) {
+  @media (min-width: 64rem) {
     .menu { display: none; }
     .nav--bar, .tools--bar { display: flex; }
     .logo { margin-right: 0; }

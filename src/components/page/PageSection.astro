@@ -1,0 +1,20 @@
+---
+// One section of an interior page: the existing "hall" pattern, heading left, content right.
+interface Props {
+  title: string;
+  id?: string;
+}
+
+const { title, id } = Astro.props;
+---
+
+<section class="hall" id={id}>
+  <div class="wrap board-grid hall-grid">
+    <div class="hall-head">
+      <h2>{title}</h2>
+    </div>
+    <div class="hall-body">
+      <slot />
+    </div>
+  </div>
+</section>

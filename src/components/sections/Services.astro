@@ -22,6 +22,7 @@ const { copy } = Astro.props;
           <p class="go"><a href={item.link.href}>{item.link.label}</a></p>
         </div>
       ))}
+      {copy.more && <p><a class="hall-action" href={copy.more.href}>{copy.more.label}</a></p>}
     </div>
   </div>
 </section>

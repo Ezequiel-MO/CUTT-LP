@@ -1,0 +1,28 @@
+---
+// "Where we deliver it": the one place for this text and its city links, shared by the programme pages.
+// A city is linked only when its destination page exists.
+import PageSection from './PageSection.astro';
+import { allEntries, url } from '../../lib/content';
+
+const destinationIds = new Set((await allEntries('destinations')).map((e) => e.id));
+const city = (label: string, id: string) => ({ label, href: destinationIds.has(id) ? url.destination(id) : undefined });
+const spain = [
+  city('Barcelona', 'spain/barcelona'),
+  city('Madrid', 'spain/madrid'),
+  city('Valencia', 'spain/valencia'),
+  city('Mallorca', 'spain/mallorca'),
+  city('Málaga', 'spain/malaga'),
+];
+const abroad = [city('Lisbon', 'portugal/lisbon'), city('Milan', 'italy/milan'), city('Prague', 'czech-republic/prague')];
+---
+
+<PageSection title="Where we deliver it">
+  <p>
+    Spain is our home: from {spain.map((c, i) => (<>{i > 0 && (i === spain.length - 1 ? ' and ' : ', ')}{c.href ? <a href={c.href}>{c.label}</a> : c.label}</>))} to many other destinations across the country.
+    Beyond Spain, we create programmes in {abroad.map((c, i) => (<>{i > 0 && ', '}{c.href ? <a href={c.href}>{c.label}</a> : c.label}</>))} and other European cities.
+  </p>
+</PageSection>
+
+<style>
+  p :global(a) { font-weight: 700; }
+</style>

@@ -1,0 +1,39 @@
+---
+// Blog posts as hairline-topped cards: category, title, date and reading time.
+import type { CollectionEntry } from 'astro:content';
+import Txt from '../Txt.astro';
+import { blogCategories, url } from '../../lib/content';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+
+const { posts } = Astro.props;
+const label = (slug: string) => blogCategories.find((c) => c.slug === slug)?.label ?? slug;
+const when = (date: Date) => date.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+{posts.length === 0 ? (
+  <p><Txt text="[PENDIENTE: artículos del blog]" /></p>
+) : (
+  <ul class="posts">
+    {posts.map((post) => (
+      <li>
+        <p class="label meta">{label(post.data.category)}</p>
+        <h3><a href={url.blogPost(post.id)}><Txt text={post.data.h1} /></a></h3>
+        <p class="label meta"><time datetime={post.data.date.toISOString().slice(0, 10)}>{when(post.data.date)}</time> · <Txt text={post.data.readingTime} /></p>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .posts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--space-6); }
+  li { border-top: var(--hairline); padding-block: var(--space-4) var(--space-5); }
+  h3 { font-size: var(--step-1); margin: var(--space-2) 0; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { text-decoration: underline; }
+  .meta { color: var(--muted); margin: 0; }
+  @media (min-width: 40rem) { .posts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .posts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

@@ -1,0 +1,16 @@
+---
+// Closing call to action of an interior page: a hall section with one button.
+import PageSection from './PageSection.astro';
+
+interface Props {
+  title: string;
+  label: string;
+  href: string;
+}
+
+const { title, label, href } = Astro.props;
+---
+
+<PageSection title={title} id="cta">
+  <a class="hall-action" href={href}>{label}</a>
+</PageSection>

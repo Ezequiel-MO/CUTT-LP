@@ -1,0 +1,17 @@
+---
+// Label + value rows, on the existing "hall-row" board pattern (practical info, case facts).
+import Txt from '../Txt.astro';
+
+interface Props {
+  items: { label: string; value: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+{items.map((item) => (
+  <div class="board-grid hall-row">
+    <h3 class="label">{item.label}</h3>
+    <p class="hall-rest"><Txt text={item.value} /></p>
+  </div>
+))}

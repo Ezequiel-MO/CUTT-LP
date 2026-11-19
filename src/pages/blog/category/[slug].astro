@@ -1,0 +1,35 @@
+---
+// One page per blog category (/blog/category/destination-guides/ …).
+import PageLayout from '../../../layouts/PageLayout.astro';
+import PageHero from '../../../components/page/PageHero.astro';
+import PageSection from '../../../components/page/PageSection.astro';
+import PostList from '../../../components/page/PostList.astro';
+import LinkList from '../../../components/page/LinkList.astro';
+import CtaBand from '../../../components/page/CtaBand.astro';
+import { listableEntries, blogCategories, url } from '../../../lib/content';
+
+export function getStaticPaths() {
+  return blogCategories.map((category) => ({ params: { slug: category.slug }, props: { category } }));
+}
+
+const { category } = Astro.props;
+const posts = (await listableEntries('blog'))
+  .filter((p) => p.data.category === category.slug)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const path = url.blogCategory(category.slug);
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Blog', href: url.blog },
+  { label: category.label, href: path },
+];
+// Category pages carry no copy of their own yet: noindex until the team writes the description.
+---
+
+<PageLayout title={`${category.label} | Blog | CUTT/events`} description="[PENDIENTE: 150-160 caracteres]" path={path} status="draft">
+  <PageHero h1={category.label} crumbs={crumbs} />
+  <PageSection title="Articles"><PostList posts={posts} /></PageSection>
+  <PageSection title="Other categories">
+    <LinkList items={blogCategories.filter((c) => c.slug !== category.slug).map((c) => ({ label: c.label, href: url.blogCategory(c.slug) }))} />
+  </PageSection>
+  <CtaBand title="Plan your event" label="Request a proposal" href={url.request} />
+</PageLayout>

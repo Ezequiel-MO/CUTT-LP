@@ -17,7 +17,7 @@ const { copy } = Astro.props;
     <div class="hall-body desk">
       {copy.items.map((item) => (
         <details>
-          <summary>{item.q}{' '}<span class="mark label" aria-hidden="true"><span class="m-show">{copy.show}</span>{' '}<span class="m-hide">{copy.hide}</span></span></summary>
+          <summary><Txt text={item.q} />{' '}<span class="mark label" aria-hidden="true"><span class="m-show">{copy.show}</span>{' '}<span class="m-hide">{copy.hide}</span></span></summary>
           <p><Txt text={item.a} /></p>
         </details>
       ))}
@@ -46,6 +46,5 @@ const { copy } = Astro.props;
   details[open] .m-hide { display: inline; }
   details p {
     margin: 0 0 var(--space-4);
-    max-width: 62ch;
   }
 </style>

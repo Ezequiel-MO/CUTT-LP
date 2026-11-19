@@ -1,0 +1,131 @@
+---
+// /programmes/meetings-congresses/: this programme has its own page (the generic template is [id].astro, which skips it).
+// Text comes from the brief for this page; the intro, title, description, list and FAQ live in src/content/programmes/meetings-congresses.md.
+// The page never names clients or the white-label brands.
+import { getEntry, render } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import PageSection from '../../components/page/PageSection.astro';
+import LinkList from '../../components/page/LinkList.astro';
+import CaseGrid from '../../components/page/CaseGrid.astro';
+import WhyUs from '../../components/page/WhyUs.astro';
+import WhereWeDeliver from '../../components/page/WhereWeDeliver.astro';
+import Faq from '../../components/sections/Faq.astro';
+import { en } from '../../i18n/en';
+import { url } from '../../lib/content';
+import { publishedCases } from '../../lib/cases';
+import { faqJsonLd } from '../../lib/seo';
+
+const entry = (await getEntry('programmes', 'meetings-congresses'))!;
+const d = entry.data;
+const { Content } = await render(entry);
+// Cases come from the `cases` collection (src/content/cases/), filtered by programme and sub-programme.
+const allCases = await publishedCases('meetings');
+const meetingCases = allCases.filter((c) => c.data.subprogramme === 'meetings');
+const congressCases = allCases.filter((c) => c.data.subprogramme === 'congress-groups');
+const path = url.programme(entry.id);
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Programmes', href: url.programmes },
+  { label: d.shortName, href: path },
+];
+
+// The headline figures of the congress section.
+const congressFigures = [
+  { figure: '15 to 700', label: 'delegates per group' },
+  { figure: '30–35', label: 'dinners organised at the same time, in different restaurants' },
+  { figure: '4 years', label: 'managing groups at ESMO' },
+];
+const congressServices = [
+  { name: 'Accommodation', text: 'We find the right hotels for your group.' },
+  { name: 'Restaurants', text: 'We select the best restaurants that fit the budget you set.' },
+  { name: 'Transfers', text: 'Private transfers and coach transfers, including large arrivals concentrated in a single day.' },
+  { name: 'Hospitality desk', text: "A desk at your group's hotel to welcome and assist your guests." },
+  { name: 'Assistance', text: 'We look after your group throughout the congress.' },
+];
+
+---
+
+<PageLayout title={d.title} description={d.description} path={path} status={d.status} jsonLd={faqJsonLd(d.faq, d.status)}>
+  <PageHero h1={d.h1} crumbs={crumbs} noMedia>
+    <Content />
+    <nav class="jump" aria-label="On this page">
+      <a class="label" href="#meetings">Meetings &amp; congresses we organise</a>
+      <a class="label" href="#congress-groups">Groups attending international congresses</a>
+    </nav>
+    <a class="cta" href={url.request}>Request a proposal</a>
+  </PageHero>
+
+  <PageSection title="Meetings & congresses we organise" id="meetings">
+    <p>We design fully customised meetings and congresses, tailored to each company's objectives and identity. From executive board meetings to international conferences, we manage every detail with precision. Every meeting is tailor-made, so what we include is what you need. Our clients usually ask us to manage things like:</p>
+    <LinkList items={d.included.map((label) => ({ label }))} />
+    <CaseGrid entries={meetingCases} />
+  </PageSection>
+
+  <PageSection title="Groups attending international congresses" id="congress-groups">
+    <p>We are specialists in managing groups of delegates attending international medical congresses such as ESMO, ERS or EHA. We take care of everything around the congress, so your delegates can focus on what they came for.</p>
+    <ul class="figures">
+      {congressFigures.map((item) => (
+        <li><span class="figure">{item.figure}</span><span class="figure-label">{item.label}</span></li>
+      ))}
+    </ul>
+    <ul class="congress">
+      {congressServices.map((service) => (
+        <li>
+          <svg class="tick" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+          <span><strong>{service.name}.</strong> {service.text}</span>
+        </li>
+      ))}
+    </ul>
+    <div class="fine-note"><p>ESMO, ERS, EHA and UEG Week are trademarks of their respective owners. CUTT/events is not affiliated with them.</p></div>
+    <CaseGrid entries={congressCases} />
+  </PageSection>
+
+  <WhyUs />
+
+  <Faq copy={{ h2: 'FAQ', items: d.faq, show: en.faq.show, hide: en.faq.hide }} />
+
+  <WhereWeDeliver />
+
+  <PageSection title="Plan your meeting" id="cta">
+    <p>Tell us about your event and we'll come back with a proposal.</p>
+    <a class="hall-action" href={url.request}>Request a proposal</a>
+  </PageSection>
+</PageLayout>
+
+<style>
+  .cta {
+    display: inline-block;
+    margin-top: var(--space-3);
+    padding: var(--space-3) var(--space-5);
+    background: var(--alert);
+    border: 1px solid var(--alert);
+    border-radius: 2px;
+    color: var(--slate);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .cta:hover { background: color-mix(in srgb, var(--alert) 85%, white); }
+  .cta:focus-visible { outline: 2px solid var(--hall); outline-offset: 3px; }
+  p a { font-weight: 700; }
+  /* In-page links under the intro: small mono, orange on hover. */
+  .jump { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-4) 0 0; }
+  .jump a { color: var(--hall); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, currentColor 40%, transparent); padding-bottom: 2px; transition: color 0.2s ease; }
+  .jump a:hover, .jump a:focus-visible { color: var(--alert); }
+  /* Groups at international congresses: hairline rows with a simple tick; the trademark note is small and soft. */
+  .figures { list-style: none; margin: var(--space-5) 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4) var(--space-5); text-align: left; }
+  .figures li { display: flex; flex-direction: column; gap: var(--space-1); border-top: var(--hairline); padding-top: var(--space-3); }
+  .figure { font-family: var(--font-display, inherit); font-stretch: 62%; font-weight: 800; font-size: var(--step-4); line-height: 1; letter-spacing: 0.01em; }
+  .figure-label { color: var(--muted); }
+  @media (min-width: 40rem) { .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .congress { list-style: none; margin: var(--space-4) 0 0; padding: 0; }
+  .congress li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); align-items: start; border-top: var(--hairline); padding-block: var(--space-3); text-align: left; }
+  .congress li:last-child { border-bottom: var(--hairline); }
+  .tick { color: var(--alert); margin-top: 0.15rem; flex: none; }
+  .fine-note p { margin: var(--space-4) 0 0; max-width: none; font-size: 0.75rem; line-height: 1.5; color: var(--muted); text-align: left; }
+</style>
+
+<style is:global>
+  /* Smooth scroll for the in-page links (this page only; reduced-motion visitors keep the global instant scroll). */
+  html { scroll-behavior: smooth; }
+</style>

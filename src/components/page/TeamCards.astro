@@ -1,0 +1,122 @@
+---
+// People cards: a 4:5 photo (neutral grey until there is one), then name (Barlow Condensed caps), role (small mono) and email.
+// The bio opens over the photo: on hover with a mouse, and with the "More" button for touch and keyboard
+// (aria-expanded; Enter/Space opens, Esc closes). Only one card is open at a time.
+import { Image } from 'astro:assets';
+import Txt from '../Txt.astro';
+
+interface Props {
+  people: { id: string; data: { name: string; role: string; email: string; bio: string; photo?: { src?: ImageMetadata; alt: string } } }[];
+}
+
+const { people } = Astro.props;
+const pending = (value: string) => value.includes('[PENDIENTE');
+---
+
+<ul class="team-cards">
+  {people.map((person) => (
+    <li class="person">
+      <div class="photo">
+        {person.data.photo?.src
+          ? <Image src={person.data.photo.src} alt={person.data.photo.alt} widths={[400, 800]} sizes="(max-width: 40rem) 100vw, 25vw" loading="lazy" />
+          : <div class="ground" aria-hidden="true"></div>}
+        <div class="bio" id={`bio-${person.id}`}><p><Txt text={person.data.bio} /></p></div>
+        <button type="button" class="more label" aria-expanded="false" aria-controls={`bio-${person.id}`}>
+          <span class="sr">About {person.data.name.replace(/ \[PENDIENTE.*$/, '')}: </span>More
+        </button>
+      </div>
+      <h3><Txt text={person.data.name} /></h3>
+      <p class="role label"><Txt text={person.data.role} /></p>
+      <p class="mail">
+        {pending(person.data.email)
+          ? <Txt text={person.data.email} />
+          : <a href={`mailto:${person.data.email}`}>{person.data.email}</a>}
+      </p>
+    </li>
+  ))}
+</ul>
+
+<script>
+  const cards = [...document.querySelectorAll<HTMLElement>('.team-cards .person')];
+  const setOpen = (card: HTMLElement, open: boolean) => {
+    card.classList.toggle('open', open);
+    card.querySelector('.more')?.setAttribute('aria-expanded', String(open));
+  };
+  const closeAll = (except?: HTMLElement) => cards.forEach((card) => { if (card !== except) setOpen(card, false); });
+
+  cards.forEach((card) => {
+    // A native button: Enter and Space already trigger click.
+    card.querySelector<HTMLButtonElement>('.more')?.addEventListener('click', () => {
+      const open = !card.classList.contains('open');
+      closeAll(card);
+      setOpen(card, open);
+    });
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const open = cards.find((card) => card.classList.contains('open'));
+    if (!open) return;
+    setOpen(open, false);
+    // Give the focus back to the button when it was inside the card.
+    if (open.contains(document.activeElement)) open.querySelector<HTMLButtonElement>('.more')?.focus();
+  });
+</script>
+
+<style>
+  .team-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6) var(--space-5); }
+  @media (min-width: 40rem) { .team-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .team-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  .person { min-width: 0; }
+  .photo { position: relative; aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: var(--space-3); border-radius: 2px; }
+  .photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ground { position: absolute; inset: 0; background: color-mix(in srgb, var(--steel) 22%, var(--hall)); }
+  .bio {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: var(--space-4) var(--space-4) calc(var(--space-4) + 2.25rem);
+    background: rgba(26, 31, 29, 0.92);
+    color: var(--hall);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s;
+  }
+  .bio p { margin: 0; }
+  .person.open .bio { opacity: 1; visibility: visible; }
+  /* A mouse reveals the bio on hover; touch and keyboard use the button. */
+  @media (hover: hover) and (pointer: fine) {
+    .photo:hover .bio { opacity: 1; visibility: visible; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bio { transition: none; } }
+
+  .more {
+    position: absolute;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    background: var(--hall);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .more::after { content: ' +'; }
+  .more[aria-expanded='true']::after { content: ' −'; }
+  .more:hover { background: var(--ink); color: var(--hall); }
+  .more:focus-visible { outline: 3px solid var(--alert); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  h3 {
+    margin: 0 0 var(--space-1);
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: var(--step-1);
+    line-height: 1.1;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .role { margin: 0 0 var(--space-2); color: var(--muted); }
+  .mail { margin: 0; overflow-wrap: anywhere; }
+</style>

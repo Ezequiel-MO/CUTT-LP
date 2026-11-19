@@ -1,0 +1,108 @@
+---
+// /programmes/incentive-travel/: this programme has its own page (the generic template is [id].astro, which skips it).
+// Text comes from the brief for this page; the intro, title, description and lists live in src/content/programmes/incentive-travel.md.
+// The page never names the white-label clients.
+import { getEntry, render } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import PageSection from '../../components/page/PageSection.astro';
+import LinkList from '../../components/page/LinkList.astro';
+import CardGrid from '../../components/page/CardGrid.astro';
+import CtaBand from '../../components/page/CtaBand.astro';
+import CaseGrid from '../../components/page/CaseGrid.astro';
+import WhyUs from '../../components/page/WhyUs.astro';
+import WhereWeDeliver from '../../components/page/WhereWeDeliver.astro';
+import { url } from '../../lib/content';
+import { publishedCases } from '../../lib/cases';
+
+const entry = (await getEntry('programmes', 'incentive-travel'))!;
+const d = entry.data;
+const { Content } = await render(entry);
+// Cases come from the `cases` collection (src/content/cases/), filtered by programme.
+const cases = await publishedCases('incentive');
+const path = url.programme(entry.id);
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Programmes', href: url.programmes },
+  { label: d.shortName, href: path },
+];
+
+const steps = [
+  { title: 'Brief.', body: 'We start with your objective (reward, motivation, client loyalty) and who is travelling: profile, interests and expectations.' },
+  { title: 'Destination and concept.', body: 'We choose where and when according to your brand, the season and how easy it is to reach.' },
+  { title: 'Signature moments.', body: 'Private venues, local experts and behind-the-scenes access, balanced between culture, gastronomy, leisure and team connection.' },
+  { title: 'Delivery.', body: 'Our team is with you on site to look after every detail, from the welcome to the farewell dinner.' },
+];
+
+
+{/* CONFIRMAR con Minerva: vuelos y otros servicios incluidos (What's included) */}
+
+const responsible = [
+  { title: 'Suppliers with a sustainability policy.', body: 'When we compare suppliers, we give preference to those who can show it: local, zero-kilometre food, recyclable materials and low-impact choices wherever possible.' },
+  { title: 'Team building with purpose.', body: 'We work with organisations to create CSR team-building activities, for example workshops with mouth and foot painting artists, where your team connects while supporting a social cause.' },
+];
+
+---
+
+<PageLayout title={d.title} description={d.description} path={path} status={d.status}>
+  <PageHero h1={d.h1} crumbs={crumbs} noMedia>
+    <Content />
+    <a class="cta" href={url.request}>Request a proposal</a>
+  </PageHero>
+
+  <PageSection title="What is an incentive programme?">
+    <p>An incentive programme is a trip designed to recognise performance, motivate teams and strengthen the bond with employees, clients or partners. The best ones are not a list of activities: they are a story, built around a destination that means something and moments made for your group.</p>
+  </PageSection>
+
+  <PageSection title="How we design it">
+    <ol class="steps">
+      {steps.map((step, i) => (
+        <li>
+          <span class="num label" aria-hidden="true">{i + 1}</span>
+          <div>
+            <h3>{step.title}</h3>
+            <p>{step.body}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </PageSection>
+
+  <WhyUs />
+
+  <PageSection title="What's included"><LinkList items={d.included.map((label) => ({ label }))} /></PageSection>
+
+  <PageSection title="Programmes we've delivered">
+    <p>Some of the experiences we have created for our clients.</p>
+    <CaseGrid entries={cases} />
+  </PageSection>
+
+  <WhereWeDeliver />
+
+  <PageSection title="Responsible by design"><CardGrid items={responsible} /></PageSection>
+
+  <CtaBand title="Plan your programme" label="Request a proposal" href={url.request} />
+</PageLayout>
+
+<style>
+  .cta {
+    display: inline-block;
+    margin-top: var(--space-3);
+    padding: var(--space-3) var(--space-5);
+    background: var(--alert);
+    border: 1px solid var(--alert);
+    border-radius: 2px;
+    color: var(--slate);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .cta:hover { background: color-mix(in srgb, var(--alert) 85%, white); }
+  .cta:focus-visible { outline: 2px solid var(--hall); outline-offset: 3px; }
+  p a { font-weight: 700; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--space-6); counter-reset: step; }
+  .steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-4); border-top: var(--hairline); padding-block: var(--space-4) var(--space-5); }
+  .num { font-family: var(--font-hero-display), var(--font-display), sans-serif; font-size: var(--step-3); line-height: 1; color: var(--steel-dark); }
+  .steps h3 { font-size: var(--step-1); margin: 0 0 var(--space-2); }
+  .steps p { margin: 0; }
+  @media (min-width: 40rem) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

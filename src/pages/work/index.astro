@@ -1,0 +1,67 @@
+---
+// Case index: every published case, with a filter by programme. The filters are radio buttons and the cards are hidden
+// with CSS :has(), so they work without JavaScript. Cases are written once, in src/content/cases/.
+import { getEntry, render } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import PageSection from '../../components/page/PageSection.astro';
+import CtaBand from '../../components/page/CtaBand.astro';
+import CaseGrid from '../../components/page/CaseGrid.astro';
+import Work from '../../components/sections/Work.astro';
+import { en } from '../../i18n/en';
+import Txt from '../../components/Txt.astro';
+import { programmeKeys, publishedCases } from '../../lib/cases';
+import { url } from '../../lib/content';
+
+const page = (await getEntry('pages', 'work'))!;
+const { Content } = await render(page);
+const d = page.data;
+const cases = await publishedCases();
+
+// One rule per option: with that radio checked, every card that does not match is hidden.
+const rules = programmeKeys
+  .map((p) => `.filters:has(#f-p-${p.key}:checked) ~ .results [data-programmes]:not([data-programmes~="${p.key}"]) { display: none; }`)
+  .join('\n');
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Our work', href: url.work }];
+---
+
+<PageLayout title={d.title} description={d.description} path={url.work} status={d.status}>
+  <PageHero h1={d.h1} crumbs={crumbs} image={d.image}><Content /></PageHero>
+  <PageSection title="Case studies">
+    <style is:inline set:html={rules} />
+    <fieldset class="filters">
+      <legend class="label">Programme</legend>
+      <input type="radio" name="programme" id="f-p-all" checked />
+      <label class="label" for="f-p-all">All</label>
+      {programmeKeys.map((p) => (
+        <>
+          <input type="radio" name="programme" id={`f-p-${p.key}`} />
+          <label class="label" for={`f-p-${p.key}`}>{p.label}</label>
+        </>
+      ))}
+    </fieldset>
+    <div class="results">
+      <CaseGrid entries={cases} />
+    </div>
+    {cases.length === 0 && <p><Txt text="[PENDIENTE: casos publicados]" /></p>}
+  </PageSection>
+  {/* Moved from the landing: "Recent work". */}
+  <Work copy={en.work} />
+  <CtaBand title="Plan your event" label="Request a proposal" href={url.request} />
+</PageLayout>
+
+<style>
+  fieldset { border: 0; padding: 0; margin: 0 0 var(--space-5); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  legend { float: left; margin-right: var(--space-3); padding: 0; color: var(--muted); }
+  /* The radio stays in the page for keyboards and screen readers; its label is the visible control. */
+  input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  label {
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    padding: var(--space-2) var(--space-3);
+    cursor: pointer;
+  }
+  label:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  input:checked + label { background: var(--ink); color: var(--hall); }
+  input:focus-visible + label { outline: 2px solid var(--ink); outline-offset: 2px; }
+</style>

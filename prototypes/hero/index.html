@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DMC Spain &amp; Europe | Corporate Events &amp; Incentive Travel | CUTT/events</title>
+  <meta name="description" content="CUTT/events is a DMC in Spain and Europe for corporate events, incentive travel and meetings. Barcelona, Madrid, Valencia, Mallorca, Lisbon, Milan and more. Request a proposal.">
+  <meta name="theme-color" content="#14110e">
+  <!-- One Google Fonts request: Barlow Condensed (display), Inter (body), Cormorant Garamond italic (accent only). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:ital,wght@0,400;0,500;1,300&family=Cormorant+Garamond:ital,wght@1,500&display=swap">
+  <!-- Preload the desktop hero image: it is the first thing on screen. The mobile file is not preloaded. -->
+  <link rel="preload" as="image" href="assets/img/hero-castells-desktop.webp" type="image/webp" media="(min-width: 769px)" fetchpriority="high">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <!-- Official logo, copied unchanged from src/assets/brand/cutt-logo-landscape-negative-400.png (white version, for dark grounds).
+           PENDING: the colour version of the landscape logo is not in the project. The scrolled bar keeps this white logo until it is added. -->
+      <a class="logo" href="#top">
+        <img src="assets/cutt-logo-landscape-negative-400.png" alt="CUTT/events" width="401" height="62">
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="visually-hidden">Menu</span>
+        <span class="menu-bars" aria-hidden="true"></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="#services">Services</a></li>
+          <li><a href="#destinations">Destinations</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#blog">Blog</a></li>
+        </ul>
+        <div class="nav-tools">
+          <!-- Language targets are placeholders: point ES to the Spanish page and EN to this one when both exist. -->
+          <div class="lang" role="group" aria-label="Language">
+            <a href="#" lang="es" hreflang="es">ES</a>
+            <a href="#" lang="en" hreflang="en" aria-current="page">EN</a>
+          </div>
+          <a class="btn btn-primary btn-small nav-cta" href="#brief">Request a proposal</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+
+      <!-- Placeholder ground, visible only until the image loads or if it is missing (see styles.css, .hero-bg). -->
+      <div class="hero-bg" aria-hidden="true"></div>
+
+      <!-- Background image. Desktop: hero-castells-desktop.webp (.jpg fallback). Mobile (up to 768px): hero-castells-mobile.webp (.jpg fallback). Decorative, so alt is empty. -->
+      <picture class="hero-photo">
+        <source media="(max-width: 768px)" type="image/webp" srcset="assets/img/hero-castells-mobile.webp">
+        <source media="(max-width: 768px)" srcset="assets/img/hero-castells-mobile.jpg">
+        <source type="image/webp" srcset="assets/img/hero-castells-desktop.webp">
+        <img class="hero-img" src="assets/img/hero-castells-desktop.jpg" alt="" fetchpriority="high">
+      </picture>
+
+      <!--
+        BACKGROUND VIDEO (not active yet). To activate it:
+        1. Add assets/hero.mp4 (H.264 MP4, 1920x1080, 8-12 s seamless loop, no audio track, under 6 MB).
+        2. Uncomment this block, and the matching block in main.js.
+        The picture above stays as the fallback and as the poster.
+
+        <video class="hero-video" muted loop playsinline autoplay preload="none"
+               data-poster="assets/img/hero-castells-desktop.jpg"
+               data-poster-mobile="assets/img/hero-castells-mobile.jpg"
+               aria-hidden="true" tabindex="-1">
+          <source data-src="assets/hero.mp4" type="video/mp4">
+        </video>
+      -->
+
+      <!-- The darkening veils are the .hero::after pseudo-element in styles.css (--hero-overlay). -->
+
+      <div class="hero-content">
+        <h1 id="hero-title" style="--i: 0">
+          <span class="eyebrow">DMC Spain &amp; Europe</span>
+          <span class="h1-line">Corporate Events &amp; Incentive Travel,</span>
+          <span class="accent">Crafted with Local Soul</span>
+        </h1>
+
+        <p class="hero-subtitle">We take care of everything else, so you can focus on your guests.</p>
+        <p class="hero-destinations">Barcelona <span aria-hidden="true">·</span> Madrid <span aria-hidden="true">·</span> Valencia <span aria-hidden="true">·</span> Mallorca <span aria-hidden="true">·</span> Lisbon <span aria-hidden="true">·</span> Milan</p>
+
+        <div class="actions" style="--i: 2">
+          <a class="btn btn-primary" href="#brief">Request a proposal</a>
+          <a class="btn btn-outline" href="#projects">See our projects</a>
+        </div>
+      </div>
+
+      <div class="hero-foot" style="--i: 3">
+        <a class="scroll-cue" href="#services" aria-label="Scroll to the next section">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- Why planners choose a boutique DMC. Copy from src/i18n/en.ts (why). Placeholders are marked, never hidden. -->
+    <section id="why" class="why" aria-labelledby="why-title">
+      <div class="why-wrap">
+        <h2 id="why-title">Why planners choose a boutique DMC</h2>
+        <ol class="panels">
+          <li>
+            <span class="num" aria-hidden="true">Gate 01</span>
+            <h3>Local knowledge, not a directory</h3>
+            <p>We started in Valencia in 2007 and have worked from Barcelona since <mark class="todo">[DATO A CONFIRMAR: año exacto de la oficina de Barcelona]</mark>. We know which venue suits which group, because we have worked with the same local suppliers for nearly 20 years.</p>
+          </li>
+          <li>
+            <span class="num" aria-hidden="true">Gate 02</span>
+            <h3>The people who run the company run your event <mark class="todo">[DATO A CONFIRMAR: ¿los socios gestionan directamente cada proyecto?]</mark></h3>
+            <p>Montse, Oliver and Minerva lead the projects, supported by a long-standing network of freelance professionals and an on-site operations team. <mark class="todo">[DATO A CONFIRMAR: confirmar nombres del equipo]</mark></p>
+          </li>
+          <li>
+            <span class="num" aria-hidden="true">Gate 03</span>
+            <h3>A proposal you can follow</h3>
+            <p>Our own software takes each programme from quote to invoice, so you can see how the budget is built and track it. <mark class="todo">[DATO A CONFIRMAR: confirmar que el software es propio]</mark> <mark class="todo">[DATO A CONFIRMAR: ¿se entrega presupuesto desglosado?]</mark></p>
+          </li>
+          <li>
+            <span class="num" aria-hidden="true">Gate 04</span>
+            <h3>Events with purpose</h3>
+            <p>From team building with a CSR component to a full-day gala at the Monastery of Sant Benet <mark class="todo">[DATO A CONFIRMAR: aprobación para nombrar el venue]</mark>, we design programmes with an authentic local essence and a positive impact.</p>
+          </li>
+        </ol>
+        <p class="line">Originality, authenticity and a strong local essence in everything we deliver.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="main.js" defer></script>
+</body>
+</html>

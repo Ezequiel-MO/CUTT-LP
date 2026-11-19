@@ -2,19 +2,36 @@ import type { LandingCopy } from './types';
 
 // Planned page URLs from the site architecture. Pages that do not exist yet return 404.
 const href = {
-  incentive: '/incentive-travel-spain/',
-  meetings: '/meetings-congresses-spain/',
-  teamBuilding: '/team-building-spain/',
-  specialEvents: '/special-events-gala-dinners-spain/',
+  programmes: '/programmes/',
+  incentive: '/programmes/incentive-travel/',
+  meetings: '/programmes/meetings-congresses/',
+  teamBuilding: '/programmes/team-building/',
+  specialEvents: '/programmes/special-events-gala-dinners/',
   destinations: '/destinations/',
-  cases: '/case-studies/',
-  about: '/about/',
+  cases: '/work/',
+  about: '/team/',
+  agencies: '/for-agencies/',
+  request: '/request-a-proposal/',
+  blog: '/blog/',
   contact: '/contact/',
-  resources: '/resources/',
-  privacy: '/privacy/',
-  cookies: '/cookies/',
+  // The landing has a "Guides" block; until it has its own page, guides live in the blog.
+  resources: '/blog/',
+  privacy: '/privacy-policy/',
+  cookies: '/cookies-policy/',
   legal: '/legal-notice/',
 };
+
+// Destination pages, for the menu and the footer.
+const destinationLinks = [
+  { label: 'Spain', href: '/destinations/spain/' },
+  { label: 'Barcelona', href: '/destinations/spain/barcelona/' },
+  { label: 'Madrid', href: '/destinations/spain/madrid/' },
+  { label: 'Valencia', href: '/destinations/spain/valencia/' },
+  { label: 'Mallorca', href: '/destinations/spain/mallorca/' },
+  { label: 'Lisbon', href: '/destinations/portugal/lisbon/' },
+  { label: 'Milan', href: '/destinations/italy/milan/' },
+  { label: 'Prague', href: '/destinations/czech-republic/prague/' },
+];
 
 const services = [
   {
@@ -48,19 +65,42 @@ export const en: LandingCopy = {
   },
   header: {
     nav: [
-      { label: 'Programmes', href: '#services' },
-      { label: 'Destinations', href: '#destinations' },
-      { label: 'Work', href: '#work' },
-      { label: 'Team', href: '#team' },
+      { label: 'Programmes', href: href.programmes, children: services.map((s) => ({ label: s.title, href: s.link.href })) },
+      { label: 'Destinations', href: href.destinations, children: destinationLinks },
+      { label: 'Work', href: href.cases },
+      { label: 'Team', href: href.about },
+      { label: 'Blog', href: href.blog },
     ],
-    cta: { label: 'Request a proposal', href: '#brief' },
+    cta: { label: 'Request a proposal', href: href.request },
+    overview: 'Overview',
     languageLabel: 'Language',
     menuLabel: 'Menu',
     navLabel: 'Sections',
   },
+  heroCastells: {
+    eyebrow: 'DMC Spain & Europe',
+    h1: 'Corporate Events & Incentive Travel,',
+    accent: 'Crafted with Local Soul',
+    subtitle: 'We take care of everything else, so you can focus on your guests.',
+    destinations: ['Barcelona', 'Madrid', 'Valencia', 'Mallorca', 'Lisbon', 'Milan'],
+    primary: { label: 'Request a proposal', href: href.request },
+    secondary: { label: 'See our projects', href: href.cases },
+    scrollLabel: 'Scroll to the next section',
+    legal: {
+      copyright: '© CUTT/events',
+      links: [
+        { label: 'Privacy policy', href: href.privacy },
+        { label: 'Cookies policy', href: href.cookies },
+        { label: 'Legal notice', href: href.legal },
+      ],
+    },
+  },
   hero: {
     h1: 'DMC Spain: Corporate Events & Incentive Travel, Crafted with Local Soul',
+    support: 'We know the destination inside out. You focus on your guests; we take care of everything else.',
     sub: 'CUTT/events is a boutique destination management company based in Barcelona. Since 2007 we have designed and delivered incentive trips, meetings and congresses, team building and gala dinners in Spain and Southern Europe for international agencies, incentive houses and corporate planners.',
+    experience: { figure: 'Nearly 20 years', label: "of experience in Spain's events sector" },
+    media: { label: '[DATO A CONFIRMAR: vídeo o imagen de portada]' },
     primary: { label: 'Request a proposal', href: '#brief' },
     secondary: { label: 'See our work', href: '#work' },
     micro:
@@ -167,11 +207,12 @@ export const en: LandingCopy = {
         body: 'From executive board meetings to international conferences, with event websites, registration and hybrid formats when you need them.',
       },
     ],
-    link: { label: 'See how we work with agencies', href: '#process' },
+    link: { label: 'See how we work with agencies', href: href.agencies },
   },
   services: {
     h2: 'Four ways we bring your event to life in Spain',
     items: services,
+    more: { label: 'All programmes', href: href.programmes },
   },
   destinations: {
     h2: 'Where we deliver',
@@ -203,26 +244,27 @@ export const en: LandingCopy = {
       check: '[DATO A CONFIRMAR: comprobar cifra con la publicación oficial de ICCA]',
     },
     cta: { label: 'Tell us your destination', href: '#brief' },
+    more: { label: 'All destinations', href: href.destinations },
   },
   why: {
     h2: 'Why planners choose a boutique DMC',
     pillars: [
       {
         title: 'Local knowledge, not a directory',
-        body: 'We started in Valencia in 2007 and have worked from Barcelona since around 2010. We know which venue suits which group, because we have worked with the same local suppliers for nearly 20 years.',
+        body: 'We started in Valencia in 2007 and have worked from Barcelona since [DATO A CONFIRMAR: año exacto de la oficina de Barcelona]. We know which venue suits which group, because we have worked with the same local suppliers for nearly 20 years.',
       },
       {
         title:
           'The people who run the company run your event [DATO A CONFIRMAR: ¿los socios gestionan directamente cada proyecto?]',
-        body: 'Montse, Oliver and Minerva lead the projects, supported by a long-standing network of freelance professionals and an on-site operations team.',
+        body: 'Montse, Oliver and Minerva lead the projects, supported by a long-standing network of freelance professionals and an on-site operations team. [DATO A CONFIRMAR: confirmar nombres del equipo]',
       },
       {
         title: 'A proposal you can follow',
-        body: 'Our own software takes each programme from quote to invoice, so you can see how the budget is built and track it. [DATO A CONFIRMAR: ¿se entrega presupuesto desglosado?]',
+        body: 'Our own software takes each programme from quote to invoice, so you can see how the budget is built and track it. [DATO A CONFIRMAR: confirmar que el software es propio] [DATO A CONFIRMAR: ¿se entrega presupuesto desglosado?]',
       },
       {
         title: 'Events with purpose',
-        body: 'From team building with a CSR component to a full-day gala at the Monastery of Sant Benet, we design programmes with an authentic local essence and a positive impact.',
+        body: 'From team building with a CSR component to a full-day gala at the Monastery of Sant Benet [DATO A CONFIRMAR: aprobación para nombrar el venue], we design programmes with an authentic local essence and a positive impact.',
       },
     ],
     code: 'Gate',
@@ -245,7 +287,7 @@ export const en: LandingCopy = {
         body: 'Our team runs the event on site, and invoicing follows from the same quote.',
       },
     ],
-    cta: { label: 'Start with a brief', href: '#brief' },
+    cta: { label: 'Start with a brief', href: href.request },
   },
   work: {
     h2: 'Recent work',
@@ -359,7 +401,7 @@ export const en: LandingCopy = {
       },
       {
         q: 'Which destinations do you cover?',
-        a: 'In Spain: Barcelona, Madrid, Valencia, Málaga, Mallorca, Seville and Bilbao. We also work in Lisbon, Porto, Andorra, Milan, Rome and Vienna on request.',
+        a: 'Mainly Spain (Barcelona, Madrid, Valencia, Mallorca and Málaga, among others), plus Lisbon, Milan, Prague and other European cities.',
       },
       {
         q: 'What group sizes can you handle?',
@@ -476,22 +518,23 @@ export const en: LandingCopy = {
     alternatives: { email: 'Prefer to email?', call: 'Call', whatsapp: 'WhatsApp' },
   },
   footer: {
+    languageLabel: 'Language',
     tagline: 'Corporate events with purpose, style and local soul.',
-    address: '[DATO A CONFIRMAR: dirección de la oficina de Barcelona]',
-    hoursLabel: 'Office hours:',
-    hours: '[DATO A CONFIRMAR: horario y zona horaria]',
+    address: 'Vallsolana Garden Business Park, Camí de Can Camps, 17-19, 08174 Sant Cugat del Vallès, Barcelona',
+    labels: { visit: 'Visit us', call: 'Call us', email: 'Email us', whatsapp: 'WhatsApp', hours: 'Office hours' },
+    hours: 'Monday to Friday, 9:00–18:00 (Spain time)',
+    urgent: 'For urgent matters outside office hours.',
+    cta: { label: 'Request a proposal', href: href.request },
     columns: [
-      { heading: 'Services', items: services.map((s) => ({ label: s.title, href: s.link.href })) },
-      {
-        heading: 'Destinations',
-        items: ['Barcelona', 'Madrid', 'Valencia', 'Málaga', 'Mallorca', 'Seville', 'Bilbao'],
-      },
+      { heading: 'Programmes', items: services.map((s) => ({ label: s.title, href: s.link.href })) },
+      { heading: 'Destinations', items: destinationLinks },
       {
         heading: 'Company',
         items: [
-          { label: 'About', href: href.about },
-          { label: 'Case studies', href: href.cases },
-          { label: 'Guides', href: href.resources },
+          { label: 'Team', href: href.about },
+          { label: 'Work', href: href.cases },
+          { label: 'For agencies', href: href.agencies },
+          { label: 'Blog', href: href.blog },
           { label: 'Contact', href: href.contact },
         ],
       },
@@ -499,13 +542,13 @@ export const en: LandingCopy = {
         heading: 'Legal',
         items: [
           { label: 'Privacy policy', href: href.privacy },
-          { label: 'Cookies', href: href.cookies },
+          { label: 'Cookies policy', href: href.cookies },
           { label: 'Legal notice', href: href.legal },
         ],
       },
     ],
-    memberships: '[DATO A CONFIRMAR: logos y datos legales]',
-    social: 'LinkedIn · Instagram · Facebook ([DATO A CONFIRMAR: perfiles con la marca CUTT/events actualizada])',
-    legal: '© 2026 CUTT/events. [DATO A CONFIRMAR: razón social y CIF; el registro mercantil indica Cutting-edge Events S.L.]',
+    // The legal-details line (the field keeps its original name).
+    memberships: 'CUTTING EDGE EVENTS, S.L. · CIF B97963813 · Registro Mercantil de Barcelona, Volum 46063, Foli 168, Full B 508314, Inscripció 2 · Travel Agency Licence CV-m1210-V',
+    legal: '© 2026 CUTTING EDGE EVENTS, S.L. (CUTT/events). All rights reserved.',
   },
 };

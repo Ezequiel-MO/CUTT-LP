@@ -1,0 +1,45 @@
+---
+// Breadcrumb trail plus its BreadcrumbList JSON-LD. Every crumb has an href; the last one is the current page.
+import Txt from '../Txt.astro';
+
+interface Crumb {
+  label: string;
+  href: string;
+}
+interface Props {
+  items: Crumb[];
+}
+
+const { items } = Astro.props;
+const site = Astro.site!;
+const list = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((crumb, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: crumb.label,
+    item: new URL(crumb.href, site).href,
+  })),
+};
+---
+
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol class="label">
+    {items.map((crumb, i) => (
+      <li>
+        {i < items.length - 1 ? <a href={crumb.href}><Txt text={crumb.label} /></a> : <span aria-current="page"><Txt text={crumb.label} /></span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(list)} />
+
+<style>
+  .crumbs { margin-bottom: var(--space-5); }
+  ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); color: var(--muted); }
+  li + li::before { content: '/'; margin-right: var(--space-2); }
+  a { text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  [aria-current='page'] { color: inherit; }
+</style>

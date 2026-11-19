@@ -1,0 +1,57 @@
+---
+// Programme template: one page for each of the four programmes.
+import { render } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import PageSection from '../../components/page/PageSection.astro';
+import CardGrid from '../../components/page/CardGrid.astro';
+import LinkList from '../../components/page/LinkList.astro';
+import CtaBand from '../../components/page/CtaBand.astro';
+import Faq from '../../components/sections/Faq.astro';
+import { en } from '../../i18n/en';
+import { allEntries, listableEntries, url } from '../../lib/content';
+import CaseGrid from '../../components/page/CaseGrid.astro';
+import { programmeIds, publishedCases } from '../../lib/cases';
+import { faqJsonLd } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  // incentive-travel and meetings-congresses have their own pages (incentive-travel.astro, meetings-congresses.astro).
+  const entries = (await allEntries('programmes')).filter((e) => e.id !== 'incentive-travel' && e.id !== 'meetings-congresses');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const path = url.programme(entry.id);
+
+const destinations = await allEntries('destinations');
+const where = d.destinations.map((id) => destinations.find((e) => e.id === id)).filter((e) => e !== undefined);
+// Cases come from the `cases` collection, filtered by this programme (or listed in `related`).
+const cases = (await publishedCases()).filter((c) => c.data.programme.some((key) => programmeIds[key] === entry.id) || d.related.includes(c.id));
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Programmes', href: url.programmes },
+  { label: d.shortName, href: path },
+];
+---
+
+<PageLayout title={d.title} description={d.description} path={path} status={d.status} jsonLd={faqJsonLd(d.faq, d.status)}>
+  <PageHero h1={d.h1} crumbs={crumbs} image={d.image}><Content /></PageHero>
+  <PageSection title="What's included"><LinkList items={d.included.map((label) => ({ label }))} /></PageSection>
+  <PageSection title="Sample ideas"><CardGrid items={d.ideas} /></PageSection>
+  <PageSection title="Where we deliver it">
+    <LinkList
+      items={where.length
+        ? where.map((e) => ({ label: e.data.name, href: url.destination(e.id) }))
+        : [{ label: '[PENDIENTE: destinos donde se ofrece este programa]' }]}
+    />
+  </PageSection>
+  <PageSection title="Related work">
+    {cases.length
+      ? <CaseGrid entries={cases} />
+      : <CardGrid items={[{ title: '[PENDIENTE: casos relacionados]', body: '[PENDIENTE: se muestran cuando haya casos publicados]' }]} />}
+  </PageSection>
+  <Faq copy={{ h2: 'FAQ', items: d.faq, show: en.faq.show, hide: en.faq.hide }} />
+  <CtaBand title="Plan your programme" label="Request a proposal" href={url.request} />
+</PageLayout>

@@ -10,6 +10,11 @@ export interface Link {
   href: string;
 }
 
+// A menu entry; with `children` it opens a submenu (a hover dropdown on desktop, an accordion on a phone).
+export interface NavLink extends Link {
+  children?: Link[];
+}
+
 export interface TitledText {
   title: string;
   body: string;
@@ -24,18 +29,41 @@ export interface LandingCopy {
     description: string;
   };
   header: {
-    nav: Link[];
+    nav: NavLink[];
     cta: Link;
+    // First row of a submenu in the phone menu, linking to the section's own page: "Overview".
+    overview: string;
     languageLabel: string;
     menuLabel: string;
     navLabel: string;
   };
   hero: {
     h1: string;
+    // The line set directly under the H1.
+    support: string;
     sub: string;
+    // Experience line under the lead: a display figure plus its plain-sentence label.
+    experience: { figure: string; label: string };
+    // Reserved frame for a video or image. Shows the marker until the asset exists.
+    media: { label: string };
     primary: Link;
     secondary: Link;
     micro: string;
+  };
+  // The castells hero from the prototype. When present, the landing shows it instead of the departures-board hero
+  // above (which stays in Hero.astro); the board and the boarding pass below then do not appear.
+  heroCastells?: {
+    eyebrow: string;
+    // First headline line; `accent` is the italic line under it.
+    h1: string;
+    accent: string;
+    subtitle: string;
+    destinations: string[];
+    primary: Link;
+    secondary: Link;
+    scrollLabel: string;
+    // Quiet legal line at the left of the bottom band.
+    legal: { copyright: string; links: Link[] };
   };
   // The sample departures board in the hero. Rows are illustrative.
   board: {
@@ -71,6 +99,8 @@ export interface LandingCopy {
   services: {
     h2: string;
     items: (TitledText & { link: Link })[];
+    // The section is a summary: this links to the full page.
+    more?: Link;
   };
   destinations: {
     h2: string;
@@ -82,6 +112,8 @@ export interface LandingCopy {
     beyond: string[];
     stat: { text: string; source: Link; check: string };
     cta: Link;
+    // The section is a summary: this links to the full page.
+    more?: Link;
   };
   why: {
     h2: string;
@@ -166,13 +198,17 @@ export interface LandingCopy {
     alternatives: { email: string; call: string; whatsapp: string };
   };
   footer: {
+    languageLabel: string;
     tagline: string;
     address: string;
-    hoursLabel: string;
+    // Contact row: the small caps label of each block, the hours text, the note under WhatsApp and the top-right button.
+    labels: { visit: string; call: string; email: string; whatsapp: string; hours: string };
     hours: string;
+    urgent: string;
+    cta: Link;
+    // The last column is "Legal": its links go in the bottom strip, not in a column.
     columns: { heading: string; items: (Link | string)[] }[];
     memberships: string;
-    social: string;
     legal: string;
   };
 }

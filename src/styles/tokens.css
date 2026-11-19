@@ -38,6 +38,15 @@
   --step-4: clamp(2.75rem, 1.6rem + 4vw, 4.5rem);
   --step-5: clamp(3.5rem, 2rem + 5.5vw, 6rem);
 
-  --wrap: min(78rem, 100% - 2rem);
+  /* The header is fixed: this is its height at the top of the page and once scrolled. Heroes pad their top by --bar-h. */
+  --bar-h: 5.5rem;
+  --bar-h-scrolled: 4rem;
+
+  /* The site container: equal side margins, never wider than 1600px, centred. Header, sections, cards, FAQ and footer all use it. */
+  --gutter: clamp(24px, 5vw, 80px);
+  --container-max: 1600px;
+  --wrap: min(var(--container-max), 100% - 2 * var(--gutter));
+  /* Where the container's own left edge sits when the viewport is wider than the container (for full-bleed boxes that pad their content). */
+  --edge: max(var(--gutter), calc((100% - var(--container-max)) / 2));
   --hairline: 1px solid color-mix(in srgb, currentColor 22%, transparent);
 }

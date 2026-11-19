@@ -1,12 +1,12 @@
 ---
-// Renders a copy string as plain text, highlighting "[DATO A CONFIRMAR: …]"
-// placeholders so pending facts are easy to spot in review.
+// Renders a copy string as plain text, highlighting "[DATO A CONFIRMAR: …]" and
+// "[PENDIENTE: …]" placeholders so pending facts are easy to spot in review.
 interface Props {
   text: string;
 }
 
 const { text } = Astro.props;
-const parts = text.split(/(\[DATO A CONFIRMAR[^\]]*\])/);
+const parts = text.split(/(\[(?:DATO A CONFIRMAR|PENDIENTE)[^\]]*\])/);
 ---
 
-{parts.map((part) => (part.startsWith('[DATO A CONFIRMAR') ? <mark class="todo">{part}</mark> : part))}
+{parts.map((part) => (/^\[(?:DATO A CONFIRMAR|PENDIENTE)/.test(part) ? <mark class="todo">{part}</mark> : part))}

@@ -1,0 +1,33 @@
+---
+// A grid of case cards read from the `cases` collection: two columns on desktop, one on a phone.
+// Give it the entries already filtered (by programme, published only). A card links to its page only when that page is enriched.
+import CaseCard from './CaseCard.astro';
+import { caseLabel, isEnriched } from '../../lib/cases';
+import { url } from '../../lib/content';
+
+interface Props {
+  entries: Parameters<typeof isEnriched>[0][];
+}
+
+const { entries } = Astro.props;
+---
+
+<ul class="case-grid">
+  {entries.map((entry) => (
+    <li data-programmes={entry.data.programme.join(' ')}>
+      <CaseCard
+        title={entry.data.title}
+        tag={caseLabel(entry.data)}
+        summary={entry.data.summary}
+        badge={entry.data.badge}
+        photo={entry.data.photo}
+        href={isEnriched(entry) ? url.workCase(entry.id) : undefined}
+      />
+    </li>
+  ))}
+</ul>
+
+<style>
+  .case-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6) var(--space-6); }
+  @media (min-width: 64rem) { .case-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

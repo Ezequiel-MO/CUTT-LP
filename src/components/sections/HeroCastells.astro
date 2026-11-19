@@ -1,0 +1,324 @@
+---
+// Landing hero from the prototype (prototypes/hero): the castells photo with the headline, subtitle and destinations.
+// The earlier "departures board" hero stays in Hero.astro; Landing.astro uses this one when the copy has `heroCastells`.
+import { getImage } from 'astro:assets';
+import Txt from '../Txt.astro';
+import { contact } from '../../data/site';
+import desktop from '../../assets/hero/hero-castells-desktop.jpg';
+import mobile from '../../assets/hero/hero-castells-mobile.jpg';
+import type { LandingCopy } from '../../i18n/types';
+
+interface Props {
+  copy: NonNullable<LandingCopy['heroCastells']>;
+}
+
+const { copy } = Astro.props;
+// Art direction: a tall crop up to 768px, the wide photo above. Both are WebP with real width and height.
+const wide = await getImage({ src: desktop, format: 'webp', width: 1920 });
+const narrow = await getImage({ src: mobile, format: 'webp', width: 800 });
+---
+
+<section class="hero-castells" aria-labelledby="hero-title">
+  <div class="ground" aria-hidden="true"></div>
+
+  <picture class="photo">
+    <source media="(max-width: 768px)" srcset={narrow.src} />
+    <img
+      src={wide.src}
+      width={wide.attributes.width}
+      height={wide.attributes.height}
+      alt=""
+      loading="eager"
+      fetchpriority="high"
+    />
+  </picture>
+
+  <div class="content">
+    <h1 id="hero-title" style="--i: 0">
+      <span class="eyebrow">{copy.eyebrow}</span>{' '}
+      <span class="h1-line"><Txt text={copy.h1} /></span>{' '}
+      <span class="accent">{copy.accent}</span>
+    </h1>
+
+    <p class="subtitle" style="--i: 1">{copy.subtitle}</p>
+    <p class="destinations" style="--i: 1">
+      {copy.destinations.map((city, i) => (
+        <>
+          {i > 0 && <><span aria-hidden="true">·</span>{' '}</>}{city}{' '}
+        </>
+      ))}
+    </p>
+
+    <div class="actions" style="--i: 2">
+      <a class="btn btn-primary" href={copy.primary.href}>{copy.primary.label}</a>{' '}
+      <a class="btn btn-outline" href={copy.secondary.href}>{copy.secondary.label}</a>
+    </div>
+  </div>
+
+  <!-- Bottom band over the photo: black at the edge, fading up. Legal links at its left, phone and email at its right. -->
+  <div class="band">
+    <nav class="legal" aria-label="Legal">
+      <span>{copy.legal.copyright}</span>
+      {copy.legal.links.map((link) => (
+        <>
+          {' '}<span class="dot" aria-hidden="true">·</span>{' '}
+          <a href={link.href}>{link.label}</a>
+        </>
+      ))}
+    </nav>
+    <address>
+      <a class="phone" href={contact.phoneHref}>{contact.phone}</a>{' '}
+      <span class="sep" aria-hidden="true"></span>{' '}
+      <a class="email" href={`mailto:${contact.email}`}>{contact.email}</a>
+    </address>
+  </div>
+</section>
+
+<style>
+  .hero-castells {
+    --hero-text: #f7f2ea;
+    --hero-soft: #f2eee8;
+    /* Photo colour: 1 = original. Lower it if the reds read as neon. */
+    --hero-saturation: 0.8;
+    /* Flat darkening over the photo: 0 = none, 1 = solid black. */
+    --hero-overlay: 0.15;
+    /* Height of the black band at the foot of the photo (legal links, phone and email). */
+    --hero-bar-height: 120px;
+    /* The photo's proportions (1376x768) and the crop: used to keep the spotlight shade on the spotlight at any size. */
+    --img-w: max(100vw, calc(100svh * 1.7917));
+    --img-h: max(100svh, calc(100vw / 1.7917));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    /* Exactly one screen: the copy is centred below the header. */
+    min-height: 100svh;
+    gap: 1.5rem;
+    overflow: hidden;
+    isolation: isolate;
+    color: var(--hero-text);
+    background: var(--slate);
+    /* The header is fixed over the top of the photo: pad by its height. */
+    /* The copy stays clear of the bottom band: pad by its height. */
+    padding: calc(var(--bar-h) + 3.5rem) var(--edge) var(--hero-bar-height);
+  }
+
+  /* Placeholder ground: visible until the photo loads. */
+  .ground {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(90% 70% at 78% 18%, color-mix(in srgb, var(--alert) 22%, transparent) 0%, transparent 60%),
+      radial-gradient(70% 60% at 10% 90%, rgba(120, 150, 120, 0.18) 0%, transparent 65%),
+      linear-gradient(150deg, #2b3a31 0%, #1e2b24 45%, #0d0f0c 100%);
+  }
+  .photo { position: absolute; inset: 0; z-index: -1; margin: 0; }
+  .photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: center 40%;
+    filter: saturate(var(--hero-saturation)) contrast(1.03);
+  }
+
+  /* Darkening, over the photo and under the text (desktop): a light flat veil; from the left; from the
+     bottom-left corner (black under the copy, gone before the castell); a softer shade from the top; and a small
+     local shade over the bright spotlight beside the copy. */
+  .hero-castells::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        circle calc(var(--img-h) * 0.1056) at calc(50% - 0.1284 * var(--img-w)) calc(0.4 * 100svh + 0.1078 * var(--img-h)),
+        rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.35) 50%, rgba(0, 0, 0, 0) 100%
+      ),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 40%),
+      radial-gradient(62% 62% at 0% 100%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 35%, rgba(0, 0, 0, 0.85) 60%, rgba(0, 0, 0, 0) 100%),
+      linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.15) 20%, rgba(0, 0, 0, 0) 40%),
+      rgba(0, 0, 0, var(--hero-overlay));
+  }
+
+  /* Copy block: at most 55% of the width and 40rem, so it stays clear of the human tower. */
+  .content { position: relative; z-index: 1; max-width: min(55%, 40rem); margin-block: auto; }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 500;
+    font-size: 0.95rem;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--alert);
+  }
+  .eyebrow::before { content: ''; width: 2.25rem; height: 1px; background: currentColor; flex: none; }
+
+  h1 {
+    margin: 0 0 1.5rem;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-stretch: normal;
+    font-weight: 600;
+    font-size: clamp(2.5rem, 1.76rem + 3.05vw, 4.5rem);
+    line-height: 1.05;
+    letter-spacing: 0;
+    word-spacing: normal;
+    text-wrap: balance;
+  }
+  /* The italic serif is set a little larger to match the condensed caps' x-height. */
+  .accent {
+    display: block;
+    font-family: var(--font-hero-accent), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.05em;
+    line-height: 1;
+  }
+
+  .subtitle {
+    margin: 0;
+    max-width: none;
+    font-family: var(--font-hero-text), system-ui, sans-serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(0.875rem, 0.25rem + 0.9vw, 1.0625rem);
+    line-height: 1.5;
+    color: var(--hero-soft);
+  }
+  .destinations {
+    margin: 0.875rem 0 2.25rem;
+    max-width: 34rem;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 500;
+    font-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+    line-height: 1.6;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: rgba(242, 238, 232, 0.85);
+  }
+  .destinations::before { content: ''; display: block; width: 40px; height: 1px; margin-bottom: 0.75rem; background: var(--alert); }
+  .destinations span { color: var(--alert); }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    line-height: 1;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .btn-primary { background: var(--alert); border-color: var(--alert); color: var(--slate); }
+  .btn-primary:hover { background: color-mix(in srgb, var(--alert) 85%, white); border-color: color-mix(in srgb, var(--alert) 85%, white); }
+  .btn-outline { color: var(--hero-text); border-color: rgba(247, 242, 234, 0.75); }
+  .btn-outline:hover { background: rgba(247, 242, 234, 0.12); border-color: var(--hero-text); }
+  .btn:focus-visible { outline: 2px solid var(--hero-text); outline-offset: 3px; }
+
+  /* The band: full width, black and solid at the bottom edge, fading to nothing upward. Side margins match the hero. */
+  .band {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 1;
+    height: var(--hero-bar-height);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0 var(--edge) 1.25rem;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.6) 45%, rgba(0, 0, 0, 0) 100%);
+    pointer-events: none;
+  }
+  /* Legal line: small and muted (13px, 65% opacity), at the left of the band. */
+  .legal {
+    order: -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.4em;
+    font-family: var(--font-text), system-ui, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: rgba(242, 238, 232, 0.65);
+    pointer-events: auto;
+  }
+  .legal a { color: inherit; text-decoration: none; white-space: nowrap; }
+  .legal a:hover { color: var(--hero-soft); text-decoration: underline; text-underline-offset: 0.25em; }
+  .legal a:focus-visible { outline: 2px solid var(--hero-soft); outline-offset: 3px; }
+  address {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-style: normal;
+    pointer-events: auto;
+  }
+  address a {
+    color: var(--hero-soft);
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 500;
+    font-size: 1.1rem;
+    line-height: 1.1;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  address a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+  address a:focus-visible { outline: 2px solid var(--hero-soft); outline-offset: 3px; }
+  /* The email reads as an address, so it is not set in capitals. */
+  .email { text-transform: none; }
+  /* Thin vertical rule: decorative (aria-hidden), 1px x 14px, the text colour at 35%. */
+  .sep { display: block; flex: none; width: 1px; height: 14px; background: rgba(242, 238, 232, 0.35); }
+  @media (min-width: 1100px) {
+    .accent { white-space: nowrap; font-size: 0.82em; }
+    .subtitle { white-space: nowrap; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .content > * {
+      animation: rise 0.9s cubic-bezier(0.22, 0.7, 0.2, 1) both;
+      animation-delay: calc(var(--i, 0) * 110ms + 150ms);
+    }
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  /* Up to 768px: 4:5 crop, the copy in the lower half over a stronger veil. */
+  @media (max-width: 768px) {
+    .hero-castells { --hero-overlay: 0.35; --hero-bar-height: 168px; padding-top: calc(var(--bar-h) + 2rem); gap: 1.5rem; }
+    /* Phone and email on two lines (tap targets of at least 44px), the legal line on its own line below. */
+    .band { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0; padding-bottom: 0.5rem; }
+    .legal { order: 0; row-gap: 0; column-gap: 0.3em; font-size: 0.75rem; }
+    .legal a { display: inline-flex; align-items: center; min-height: 32px; }
+    address { order: -1; }
+    address { flex-direction: column; align-items: flex-start; gap: 0; }
+    address a { display: flex; align-items: center; min-height: 44px; }
+    .sep { display: none; }
+    .photo img { object-position: center top; }
+    /* On a phone the copy sits in the lower half, over the stronger veil. */
+    .content { max-width: none; margin-block: auto 0; }
+    .hero-castells::after {
+      background:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0) 60%),
+        linear-gradient(0deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 60%),
+        rgba(0, 0, 0, var(--hero-overlay));
+    }
+  }
+</style>

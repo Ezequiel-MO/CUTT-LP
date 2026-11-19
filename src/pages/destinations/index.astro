@@ -1,0 +1,25 @@
+---
+import { getEntry, render } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import PageSection from '../../components/page/PageSection.astro';
+import CardGrid from '../../components/page/CardGrid.astro';
+import CtaBand from '../../components/page/CtaBand.astro';
+import { listableEntries, url } from '../../lib/content';
+
+const page = (await getEntry('pages', 'destinations'))!;
+const { Content } = await render(page);
+const d = page.data;
+const all = (await listableEntries('destinations')).sort((a, b) => a.data.order - b.data.order);
+const spain = all.filter((e) => e.id === 'spain' || e.id.startsWith('spain/'));
+const beyond = all.filter((e) => !spain.includes(e));
+const card = (e: (typeof all)[number]) => ({ title: e.data.name, body: e.data.description, href: url.destination(e.id) });
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Destinations', href: url.destinations }];
+---
+
+<PageLayout title={d.title} description={d.description} path={url.destinations} status={d.status}>
+  <PageHero h1={d.h1} crumbs={crumbs} image={d.image}><Content /></PageHero>
+  <PageSection title="Spain"><CardGrid items={spain.map(card)} /></PageSection>
+  <PageSection title="Beyond Spain"><CardGrid items={beyond.map(card)} /></PageSection>
+  <CtaBand title="Tell us your destination" label="Request a proposal" href={url.request} />
+</PageLayout>

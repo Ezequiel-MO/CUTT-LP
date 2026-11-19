@@ -1,0 +1,507 @@
+---
+// Split-flap departures board (/alt2/): one row per project, columns DATE · DESTINATION · FROM · TYPE · GUESTS · HIGHLIGHT · STATUS.
+// Six rows at once; every PAGE_SECONDS the board turns the page with the flap effect, staggered by row. The tile grid is
+// aria-hidden; an equivalent sr-only table holds all the rows. The server renders the first page (wide layout) as final text.
+import { boardRows, cityLabel, PAGE_SECONDS, PAGE_SIZE, type Dep } from '../data/departures';
+import { headerLabels, layoutProject, modeInfo, pageRows, widths } from '../lib/departures-layout';
+
+// Colour theme of the board: 'green' (brand dark green) or 'black'. The variables are defined once, in the style block below.
+const BOARD_THEME: 'green' | 'black' = 'green';
+
+interface Props {
+  data?: Dep[];
+}
+const { data = boardRows } = Astro.props;
+
+const w = widths(data);
+const info = modeInfo('wide', w, data);
+const labels = headerLabels(w);
+const slots = Math.min(PAGE_SIZE, data.length);
+const first = pageRows(data, 0, PAGE_SIZE);
+const projects = Array.from({ length: slots }, (_, i) => layoutProject(first[i], 'wide', w, info));
+const spoken = (d: Dep) => (d.guests == null ? 'Not specified' : `${d.approx ? 'About ' : ''}${d.guests}`);
+---
+
+<div class="dep" data-dep data-theme={BOARD_THEME} data-rows={JSON.stringify(data)} data-size={PAGE_SIZE} data-seconds={PAGE_SECONDS}>
+  <div class="bar">
+    <span class="title" aria-hidden="true">Departures</span>
+    <div class="tools">
+      <span class="clock" aria-hidden="true" data-clock>BCN --:--</span>
+      <button type="button" class="toggle" data-toggle aria-label="Pause animation">
+        <svg class="i-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><rect x="3" y="2" width="3.4" height="12" rx="0.8" /><rect x="9.6" y="2" width="3.4" height="12" rx="0.8" /></svg>
+        <svg class="i-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 2.2v11.6a.6.6 0 0 0 .9.5l9.2-5.8a.6.6 0 0 0 0-1L4.9 1.7a.6.6 0 0 0-.9.5z" /></svg>
+      </button>
+    </div>
+  </div>
+  <p class="live"><span class="dot" aria-hidden="true"></span>LIVE · PROJECTS FROM THE LAST 24 MONTHS</p>
+
+  <div class="board" aria-hidden="true" data-board data-mode="wide" style={`--cols: ${info.cols}`}>
+    <div class="head">
+      {labels.map((l) => <span style={`grid-column: ${l.start + 1} / span ${l.span}`}>{l.label}</span>)}
+    </div>
+    {projects.map((cells) => (
+      <div class="proj">
+        {cells.map((c) => <span class={`tile t-${c.tone}`}><span class="face">{c.ch}</span></span>)}
+      </div>
+    ))}
+  </div>
+
+  <div class="sr-only">
+  <table>
+    <caption>Projects from the last 24 months</caption>
+    <thead>
+      <tr><th scope="col">Date</th><th scope="col">Destination</th><th scope="col">From</th><th scope="col">Type</th><th scope="col">Guests</th><th scope="col">Highlight</th><th scope="col">Status</th></tr>
+    </thead>
+    <tbody>
+      {data.map((d) => (
+        <tr><td>{d.date}</td><td>{cityLabel[d.city] ?? d.city}</td><td>{d.from}</td><td>{d.type}</td><td>{spoken(d)}</td><td>{d.highlight}</td><td>{d.status}</td></tr>
+      ))}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<style>
+  /* The theme variables: the only place where the board's colours are set. */
+  .dep {
+    --board-bg: #20281c;
+    --board-tile: #2d3828;
+    --board-letter: #f2eee8;
+    --board-muted: rgba(242, 238, 232, 0.6);
+    --board-accent: var(--alert);
+    --board-amber: #f0a830;
+    --board-green: #3f7a52;
+    --board-incentive: var(--alert);
+    --board-meeting: #a9c9a2;
+    --board-congress: #1f6f78;
+    --board-special: #e6cf94;
+    --board-dark-letter: #20281c;
+    --board-line: rgba(0, 0, 0, 0.16);
+  }
+  .dep[data-theme='black'] {
+    --board-bg: #111111;
+    --board-tile: #1c1c1c;
+    --board-letter: #ffffff;
+  }
+
+  .dep {
+    --pad: clamp(12px, 1.8vw, 26px);
+    --gap: clamp(2px, 0.28vw, 4px);
+    container-type: inline-size;
+    width: 100%;
+    padding: var(--pad);
+    border-radius: clamp(14px, 1.8vw, 24px);
+    background: var(--board-bg);
+    color: var(--board-letter);
+    overflow: hidden;
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.72rem;
+    line-height: 1.3;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--board-muted);
+  }
+  .title { color: var(--board-letter); }
+  .tools { display: flex; align-items: center; gap: 0.9rem; margin-left: auto; }
+  .clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid rgba(242, 238, 232, 0.28);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--board-letter);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .toggle:hover { background: rgba(242, 238, 232, 0.1); border-color: rgba(242, 238, 232, 0.55); }
+  .toggle:focus-visible { outline: 2px solid var(--board-accent); outline-offset: 2px; }
+  .toggle svg { fill: currentColor; }
+  .toggle .i-play { display: none; }
+  .toggle[data-state='stopped'] .i-pause { display: none; }
+  .toggle[data-state='stopped'] .i-play { display: block; }
+  .toggle[hidden] { display: none; }
+
+  /* The header line of the panel. */
+  .live {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    max-width: none;
+    margin: 0 0 clamp(8px, 1vw, 12px);
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.68rem;
+    line-height: 1.3;
+    letter-spacing: 0.14em;
+    color: var(--board-letter);
+  }
+  .live .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--board-amber); }
+  @media (prefers-reduced-motion: no-preference) {
+    .live .dot { animation: live-dot 2.2s ease-in-out infinite; }
+  }
+  @keyframes live-dot { 50% { opacity: 0.35; } }
+
+  /* Tile width = (board width - gaps) / columns. Tile height follows it, capped at 36px. */
+  .board {
+    --tw: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols));
+    --th: min(calc(var(--tw) * 1.6), 36px);
+    display: grid;
+    row-gap: var(--gap);
+  }
+  .board[data-mode='wide'] {
+    --gap: 1.5px;
+    --th: min(calc(var(--tw) * 1.85), 36px);
+    row-gap: 3px;
+  }
+  .board[data-mode='tablet'],
+  .board[data-mode='phone'] { row-gap: calc(var(--gap) * 5); }
+
+  .board :global(.head) {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    column-gap: var(--gap);
+    margin-bottom: 2px;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.6rem;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--board-muted);
+  }
+  .board:not([data-mode='wide']) :global(.head) { display: none; }
+
+  .board :global(.proj) {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    grid-auto-rows: var(--th);
+    gap: var(--gap);
+  }
+  .board :global(.tile) {
+    --bg: var(--board-tile);
+    --fg: var(--board-letter);
+    display: block;
+    position: relative;
+    perspective: 420px;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: calc(var(--th) * 0.78);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--fg);
+  }
+  /* STATUS and TYPE tiles: the only coloured accents. */
+  .board :global(.tile.t-now) { --bg: var(--board-amber); --fg: var(--board-dark-letter); }
+  .board :global(.tile.t-confirmed) { --bg: var(--board-accent); --fg: var(--board-dark-letter); }
+  .board :global(.tile.t-delivered) { --bg: var(--board-green); --fg: var(--board-letter); }
+  .board :global(.tile.t-incentive) { --bg: var(--board-incentive); --fg: var(--board-dark-letter); }
+  .board :global(.tile.t-meeting) { --bg: var(--board-meeting); --fg: var(--board-dark-letter); }
+  .board :global(.tile.t-congress) { --bg: var(--board-congress); --fg: var(--board-letter); }
+  .board :global(.tile.t-special) { --bg: var(--board-special); --fg: var(--board-dark-letter); }
+  .board :global(.tile.t-gap) { --bg: transparent; }
+  .board :global(.face) {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: clamp(1px, 0.25vw, 3px);
+    background: var(--bg);
+    transform-origin: 50% 50%;
+    will-change: transform;
+    user-select: none;
+  }
+  .board :global(.face::after) {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto 0;
+    height: 1px;
+    background: var(--board-line);
+  }
+  .board :global(.tile.t-gap .face::after) { display: none; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toggle { display: none; }
+  }
+</style>
+
+<!-- Soft pulse of the NOW OPERATING tiles (on the tile, so it does not fight the flip on the face). -->
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    .dep .tile.t-now { animation: dep-pulse 2.6s ease-in-out infinite; }
+  }
+  @keyframes dep-pulse { 50% { filter: brightness(0.82); } }
+</style>
+
+<script>
+  import { randomChar } from '../lib/split-flap';
+  import { layoutProject, modeInfo, pageCount, pageRows, widths, headerLabels, type Cell, type Mode, type Tone } from '../lib/departures-layout';
+  import type { Dep } from '../data/departures';
+
+  const STEP = 66; // ms per flip: 5 random characters + the final one, about 0.4 s per tile
+  const STEPS = 5;
+  const STAGGER_SLOT = 110; // ms between rows
+  const STAGGER_LINE = 40; // ms between lines of one project
+  const STAGGER_COL = 4; // ms between columns
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const mqWide = window.matchMedia('(min-width: 1200px)');
+  const mqTablet = window.matchMedia('(min-width: 768px)');
+  const modeNow = (): Mode => (mqWide.matches ? 'wide' : mqTablet.matches ? 'tablet' : 'phone');
+
+  interface Tile { el: HTMLElement; face: HTMLElement; ch: string; tone: Tone }
+  interface Job {
+    tile: Tile; to: string; toTone: Tone; delay: number;
+    k: number; cur: string; next: string; shown: string; started: boolean; done: boolean;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-dep]').forEach((root) => {
+    const board = root.querySelector<HTMLElement>('[data-board]')!;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    const rows: Dep[] = JSON.parse(root.dataset.rows || '[]');
+    const size = Number(root.dataset.size) || 6;
+    const seconds = Number(root.dataset.seconds) || 6;
+    const w = widths(rows);
+    const pages = pageCount(rows.length, size);
+    const paged = pages > 1;
+    const slots = Math.min(size, rows.length);
+
+    let mode: Mode = 'wide';
+    let info = modeInfo(mode, w, rows);
+    let tiles: Tile[] = [];
+    let jobs: Job[] = [];
+    let page = 0;
+    let started = false;
+    let running = false;
+    let frozen = false;
+    let paused = false;
+    let finished = false;
+    let t = 0;
+    let last = 0;
+    let raf = 0;
+    let timer = 0;
+
+    const setButton = (state: 'running' | 'paused' | 'finished') => {
+      toggle.dataset.state = state === 'running' ? 'running' : 'stopped';
+      toggle.setAttribute('aria-label', state === 'running' ? 'Pause animation' : state === 'paused' ? 'Play animation' : 'Replay animation');
+    };
+
+    const pageCells = (n: number): Cell[] => {
+      const list = pageRows(rows, n, size);
+      return Array.from({ length: slots }, (_, i) => layoutProject(list[i], mode, w, info)).flat();
+    };
+
+    const paint = (tile: Tile, ch: string, tone: Tone) => {
+      tile.ch = ch;
+      tile.face.textContent = ch;
+      if (tile.tone !== tone) { tile.tone = tone; tile.el.className = `tile t-${tone}`; }
+      tile.face.style.transform = '';
+    };
+
+    // Builds the DOM for the current mode. `blank`: tiles take their final colour but no character yet.
+    function build(blank: boolean) {
+      mode = modeNow();
+      info = modeInfo(mode, w, rows);
+      board.dataset.mode = mode;
+      board.style.setProperty('--cols', String(info.cols));
+      const target = pageCells(page);
+      const per = info.cols * info.lines;
+      tiles = [];
+      const nodes: HTMLElement[] = [];
+      if (mode === 'wide') {
+        const head = document.createElement('div');
+        head.className = 'head';
+        headerLabels(w).forEach((l) => {
+          const s = document.createElement('span');
+          s.textContent = l.label;
+          s.style.gridColumn = `${l.start + 1} / span ${l.span}`;
+          head.append(s);
+        });
+        nodes.push(head);
+      }
+      for (let p = 0; p < slots; p++) {
+        const proj = document.createElement('div');
+        proj.className = 'proj';
+        for (let i = 0; i < per; i++) {
+          const c = target[p * per + i];
+          const el = document.createElement('span');
+          el.className = `tile t-${c.tone}`;
+          const face = document.createElement('span');
+          face.className = 'face';
+          face.textContent = blank ? '' : c.ch;
+          el.append(face);
+          proj.append(el);
+          tiles.push({ el, face, ch: blank ? '' : c.ch, tone: c.tone });
+        }
+        nodes.push(proj);
+      }
+      board.replaceChildren(...nodes);
+    }
+
+    function makeJobs(n: number): Job[] {
+      const target = pageCells(n);
+      const per = info.cols * info.lines;
+      const out: Job[] = [];
+      tiles.forEach((tile, i) => {
+        const c = target[i];
+        if (c.ch === tile.ch) {
+          if (c.tone !== tile.tone) paint(tile, c.ch, c.tone);
+          return;
+        }
+        const slot = Math.floor(i / per);
+        const line = Math.floor((i % per) / info.cols);
+        const col = i % info.cols;
+        out.push({
+          tile, to: c.ch, toTone: c.tone,
+          delay: slot * STAGGER_SLOT + line * STAGGER_LINE + col * STAGGER_COL + Math.random() * 60,
+          k: -1, cur: tile.ch, next: tile.ch, shown: tile.ch, started: false, done: false,
+        });
+      });
+      return out;
+    }
+
+    function frame(now: number) {
+      if (!running) return;
+      t += Math.min(now - last, 50);
+      last = now;
+      let active = false;
+      for (const job of jobs) {
+        if (job.done) continue;
+        const local = t - job.delay;
+        if (local < 0) { active = true; continue; }
+        if (!job.started) {
+          job.started = true;
+          if (job.tile.tone !== job.toTone) { job.tile.tone = job.toTone; job.tile.el.className = `tile t-${job.toTone}`; }
+        }
+        const k = Math.floor(local / STEP);
+        if (k > STEPS) { paint(job.tile, job.to, job.toTone); job.done = true; continue; }
+        active = true;
+        if (job.k !== k) {
+          job.k = k;
+          job.cur = job.next;
+          job.next = k < STEPS ? randomChar(job.cur) : job.to;
+        }
+        const p = (local % STEP) / STEP;
+        const want = p < 0.5 ? job.cur : job.next;
+        if (want !== job.shown) { job.tile.face.textContent = want; job.shown = want; }
+        const angle = p < 0.5 ? -90 * (p * 2) : 90 * (1 - (p - 0.5) * 2);
+        job.tile.face.style.transform = `rotateX(${angle.toFixed(1)}deg)`;
+      }
+      if (active) { raf = requestAnimationFrame(frame); return; }
+      running = false;
+      finished = true;
+      jobs = [];
+      if (paged) { setButton('running'); scheduleNext(); } else setButton('finished');
+    }
+
+    function run() {
+      running = true;
+      frozen = false;
+      last = performance.now();
+      setButton('running');
+      raf = requestAnimationFrame(frame);
+    }
+    function transition(n: number) {
+      clearTimeout(timer);
+      page = n;
+      jobs = makeJobs(n);
+      t = 0;
+      finished = false;
+      if (jobs.length) run();
+      else { finished = true; if (paged) scheduleNext(); else setButton('finished'); }
+    }
+    function scheduleNext() {
+      clearTimeout(timer);
+      if (!paged || paused || reduced.matches) return;
+      timer = window.setTimeout(() => transition((page + 1) % pages), seconds * 1000);
+    }
+
+    toggle.addEventListener('click', () => {
+      if (!paged && finished) {
+        paused = false;
+        page = 0;
+        build(true);
+        transition(0);
+      } else if (paused) {
+        paused = false;
+        if (frozen) run();
+        else { setButton('running'); scheduleNext(); }
+      } else {
+        paused = true;
+        frozen = running;
+        running = false;
+        cancelAnimationFrame(raf);
+        clearTimeout(timer);
+        setButton('paused');
+      }
+    });
+
+    // First render in the browser. Reduced motion: complete board, no animation, no automatic page change, no button.
+    if (reduced.matches) {
+      build(false);
+      toggle.hidden = true;
+    } else {
+      build(true);
+      const begin = () => { started = true; transition(0); };
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) { io.disconnect(); begin(); }
+        }, { threshold: 0.35 });
+        io.observe(board);
+      } else {
+        begin();
+      }
+    }
+
+    // Another mode (rotating a tablet, resizing): rebuild with the current page already landed.
+    const onBreakpoint = () => {
+      if (modeNow() === mode) return;
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+      running = false;
+      frozen = false;
+      jobs = [];
+      build(!started && !reduced.matches);
+      if (started) {
+        finished = true;
+        if (paged && !paused) { setButton('running'); scheduleNext(); } else setButton(paused ? 'paused' : 'finished');
+      }
+    };
+    mqWide.addEventListener('change', onBreakpoint);
+    mqTablet.addEventListener('change', onBreakpoint);
+
+    // Barcelona clock (Madrid time), refreshed every minute on the minute.
+    const clock = root.querySelector<HTMLElement>('[data-clock]');
+    if (clock) {
+      const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hour12: false });
+      const tick = () => {
+        clock.textContent = `BCN ${fmt.format(new Date())}`;
+        setTimeout(tick, 60000 - (Date.now() % 60000) + 50);
+      };
+      tick();
+    }
+  });
+</script>

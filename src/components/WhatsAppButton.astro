@@ -1,0 +1,28 @@
+---
+// "Chat on WhatsApp": a plain link with the WhatsApp icon (no floating button, no third-party script). Opens in a new tab.
+import Icon from './Icon.astro';
+import { contact } from '../data/site';
+---
+
+<a class="wa" href={contact.whatsappHref} target="_blank" rel="noopener">
+  <Icon name="whatsapp" label="WhatsApp" size={20} />
+  <span>Chat on WhatsApp</span>
+</a>
+
+<style>
+  .wa {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    padding: var(--space-3) var(--space-4);
+    font-weight: 700;
+    text-decoration: none;
+    color: inherit;
+    transition: color 0.2s ease;
+  }
+  .wa :global(svg) { color: var(--alert); flex: none; }
+  .wa:hover { color: var(--alert); }
+  .wa:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+</style>

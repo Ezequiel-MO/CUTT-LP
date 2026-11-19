@@ -1,0 +1,22 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import PageHero from '../components/page/PageHero.astro';
+import PageSection from '../components/page/PageSection.astro';
+import LinkList from '../components/page/LinkList.astro';
+import { url } from '../lib/content';
+---
+
+<PageLayout title="Page not found | CUTT/events" description="The page you are looking for does not exist." path="/404/" status="draft">
+  <PageHero h1="Page not found" crumbs={[{ label: 'Home', href: '/' }, { label: 'Page not found', href: '/404/' }]}>
+    <p>The page you are looking for does not exist or has moved.</p>
+  </PageHero>
+  <PageSection title="Where to next">
+    <LinkList items={[
+      { label: 'Home', href: '/' },
+      { label: 'Programmes', href: url.programmes },
+      { label: 'Destinations', href: url.destinations },
+      { label: 'Our work', href: url.work },
+      { label: 'Request a proposal', href: url.request },
+    ]} />
+  </PageSection>
+</PageLayout>

@@ -1,0 +1,49 @@
+---
+// Cards with a photo frame on top: title, optional label line, text and optional bullet list.
+// The frame is the dashed placeholder until an image exists (same look as the hero frame).
+import Txt from '../Txt.astro';
+
+interface Props {
+  items: { title: string; label?: string; body: string; list?: string[]; photo?: string; alt?: string }[];
+  // Cards per row on desktop: 3 (default) or 2.
+  columns?: 2 | 3;
+}
+
+const { items, columns = 3 } = Astro.props;
+---
+
+<ul class:list={["cards", { two: columns === 2 }]}>
+  {items.map((item) => (
+    <li>
+      <div class="photo" role={item.alt ? "img" : undefined} aria-label={item.alt}><Txt text={item.photo ?? '[PENDIENTE: foto, mín. 1600 px de ancho, horizontal]'} /></div>
+      <h3>{item.title}</h3>
+      {item.label && <p class="label meta">{item.label}</p>}
+      <p>{item.body}</p>
+      {item.list && <ul class="bullets">{item.list.map((line) => <li>{line}</li>)}</ul>}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--space-6); }
+  .cards > li { border-top: var(--hairline); padding-block: var(--space-4) var(--space-5); }
+  .photo {
+    aspect-ratio: 3 / 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-3);
+    margin-bottom: var(--space-3);
+    border: 1px dashed var(--steel);
+    border-radius: 2px;
+    text-align: center;
+    font-size: var(--step--1);
+  }
+  h3 { font-size: var(--step-1); margin: 0 0 var(--space-2); }
+  .meta { color: var(--muted); margin: 0 0 var(--space-2); }
+  .cards > li > p { margin: 0 0 var(--space-3); }
+  .bullets { margin: 0; padding-left: 1.1rem; }
+  .bullets li { margin-top: var(--space-2); }
+  @media (min-width: 40rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

@@ -1,22 +1,41 @@
 ---
 import type { LandingCopy } from '../i18n/types';
-import { Font } from 'astro:assets';
+import { Font, getImage } from 'astro:assets';
 import { contact, locales } from '../data/site';
+import logoAsset from '../assets/brand/cutt-logo-square-positive.png';
+import CookieConsent from '../components/CookieConsent.astro';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
 interface Props {
   copy: LandingCopy;
+  // Interior pages override these; the landing uses the defaults below.
+  title?: string;
+  description?: string;
+  // Canonical path, e.g. "/programmes/". Defaults to the locale's home.
+  path?: string;
+  // Draft pages ask search engines not to index.
+  noindex?: boolean;
+  // hreflang only links / and /es/. Interior pages have no Spanish twin, so they turn it off.
+  alternates?: boolean;
+  // Extra JSON-LD blocks (BreadcrumbList, Article, FAQPage…).
+  jsonLd?: object[];
+  // Social preview image (1200x630), a path from the site root. Still missing for launch: without it the cards are text only.
+  ogImage?: string;
+  // The castells hero also uses an italic serif and an italic sans (self-hosted, like the others); only the landing that shows it loads them.
+  heroFonts?: boolean;
+  // Replaces the automatic robots tag with this exact value (the /alt/ test page: "noindex, nofollow" on every build).
+  robots?: string;
 }
 
-const { copy } = Astro.props;
+const { copy, title = copy.meta.title, description = copy.meta.description, path, noindex = false, alternates = true, jsonLd = [], ogImage, heroFonts = false, robots } = Astro.props;
 
 if (!Astro.site) {
   throw new Error('Set `site` in astro.config.mjs: canonical and hreflang URLs must be absolute.');
 }
 const site = Astro.site;
 const current = locales.find((l) => l.code === copy.lang)!;
-const canonical = new URL(current.href, site).href;
+const canonical = new URL(path ?? current.href, site).href;
 const others = locales.filter((l) => l.code !== copy.lang);
 
 // Draft builds ask search engines not to index: the copy still has placeholders.
@@ -28,13 +47,18 @@ const allowIndexing = import.meta.env.ALLOW_INDEXING === 'true';
 // hreflang (@astrojs/sitemap, behind ALLOW_INDEXING); logo, streetAddress and
 // sameAs in the JSON-LD below (P-05, P-26).
 
-// Only confirmed facts.
+// Logo as an absolute URL (the square positive mark, built into /_astro/).
+const logo = new URL((await getImage({ src: logoAsset, format: 'png' })).src, site).href;
+
+// Only confirmed facts. Description is still a placeholder: a launch build fails the placeholder check until it is written.
 const organization = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'CUTT/events',
   alternateName: 'Cutting Edge Events',
   url: new URL('/', site).href,
+  logo,
+  description: '[PENDIENTE: descripción corta de la empresa]',
   foundingDate: '2007',
   email: contact.email,
   telephone: contact.phone,
@@ -47,17 +71,24 @@ const organization = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{copy.meta.title}</title>
-    <meta name="description" content={copy.meta.description} />
-    {!allowIndexing && <meta name="robots" content="noindex, nofollow" />}
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {robots && <meta name="robots" content={robots} />}
+    {!robots && !allowIndexing && <meta name="robots" content="noindex, nofollow" />}
+    {!robots && allowIndexing && noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
-    {locales.map((l) => <link rel="alternate" hreflang={l.code} href={new URL(l.href, site).href} />)}
-    <link rel="alternate" hreflang="x-default" href={new URL('/', site).href} />
+    {alternates && locales.map((l) => <link rel="alternate" hreflang={l.code} href={new URL(l.href, site).href} />)}
+    {alternates && <link rel="alternate" hreflang="x-default" href={new URL('/', site).href} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CUTT/events" />
-    <meta property="og:title" content={copy.meta.title} />
-    <meta property="og:description" content={copy.meta.description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={new URL(ogImage, site).href} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={new URL(ogImage, site).href} />}
     <meta property="og:locale" content={current.ogLocale} />
     {others.map((l) => <meta property="og:locale:alternate" content={l.ogLocale} />)}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -65,10 +96,29 @@ const organization = {
     <Font cssVariable="--font-display" preload={[{ subset: 'latin', weight: '700 800', style: 'normal' }]} />
     <Font cssVariable="--font-text" />
     <Font cssVariable="--font-mono" />
+    {/* Barlow Condensed is also the voice of the header, so every page loads it. */}
+    <Font cssVariable="--font-hero-display" />
+    {heroFonts && <Font cssVariable="--font-hero-accent" />}
+    {heroFonts && <Font cssVariable="--font-hero-text" />}
     <meta name="generator" content={Astro.generator} />
     <script type="application/ld+json" set:html={JSON.stringify(organization)} />
+    {jsonLd.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
   </head>
   <body>
     <slot />
+    <CookieConsent lang={copy.lang} />
+    <script is:inline>
+      // UTM support: keep the first campaign tags of the visit so the request form can send them with the enquiry.
+      // sessionStorage only, kept for the session, and nothing is sent anywhere by this script.
+      try {
+        var params = new URLSearchParams(location.search);
+        var found = {};
+        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach(function (key) {
+          var value = params.get(key);
+          if (value) found[key] = value.slice(0, 100);
+        });
+        if (Object.keys(found).length && !sessionStorage.getItem('cutt-utm')) sessionStorage.setItem('cutt-utm', JSON.stringify(found));
+      } catch (e) {}
+    </script>
   </body>
 </html>

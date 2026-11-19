@@ -1,0 +1,96 @@
+---
+// Standalone pages from the `pages` collection: for-agencies, team, request-a-proposal (+ thank-you), contact and the legal pages.
+// The section indexes (template: hub) have their own route in src/pages/<section>/.
+import { render } from 'astro:content';
+import PageLayout from '../layouts/PageLayout.astro';
+import PageHero from '../components/page/PageHero.astro';
+import PageSection from '../components/page/PageSection.astro';
+import CardGrid from '../components/page/CardGrid.astro';
+import LinkList from '../components/page/LinkList.astro';
+import CtaBand from '../components/page/CtaBand.astro';
+import RequestForm from '../components/page/RequestForm.astro';
+import Audience from '../components/sections/Audience.astro';
+import Why from '../components/sections/Why.astro';
+import Proof from '../components/sections/Proof.astro';
+import TeamCards from '../components/page/TeamCards.astro';
+import Txt from '../components/Txt.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import { en } from '../i18n/en';
+import { contact } from '../data/site';
+import { allEntries, listableEntries, url } from '../lib/content';
+
+export async function getStaticPaths() {
+  const entries = (await allEntries('pages')).filter((e) => e.data.template !== 'hub');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const path = `/${entry.id}/`;
+// The thank-you page is never indexed, whatever its status.
+const status = d.template === 'thanks' ? 'draft' : d.status;
+// The people come from the `team` collection (drafts show in review builds only).
+const people = d.template === 'team' ? (await listableEntries('team')).sort((a, b) => a.data.order - b.data.order) : [];
+const crumbs = [
+  { label: 'Home', href: '/' },
+  ...(d.template === 'thanks' ? [{ label: 'Request a proposal', href: url.request }] : []),
+  { label: d.h1, href: path },
+];
+---
+
+<PageLayout title={d.title} description={d.description} path={path} status={status}>
+  <PageHero h1={d.h1} crumbs={crumbs} image={d.image}>{d.template !== 'team' && <Content />}</PageHero>
+
+  {d.template === 'agencies' && (
+    <>
+      <PageSection title="What we manage"><LinkList items={(d.manage ?? []).map((label) => ({ label }))} /></PageSection>
+      <PageSection title="How it works in four steps"><CardGrid items={en.process.steps} /></PageSection>
+      {/* Moved from the landing: "Built for the people who plan, sell and run events". */}
+      <Audience copy={en.audience} />
+      <PageSection title="Agency conditions"><p><Txt text={d.conditions ?? ''} /></p></PageSection>
+      <CtaBand title="Start with a brief" label="Request a proposal" href={url.request} />
+    </>
+  )}
+
+  {d.template === 'team' && (
+    <PageSection title="The team">
+      <p class="team-intro"><Txt text="[PENDIENTE: texto de equipo, lo paso yo]" /></p>
+      <TeamCards people={people} />
+      <p><a class="hall-action" href={url.request}>Request a proposal</a></p>
+    </PageSection>
+  )}
+
+  {/* Moved from the landing: "Why planners choose a boutique DMC" and the figures strip. */}
+  {d.template === 'team' && <Why copy={en.why} />}
+  {d.template === 'team' && <Proof copy={en.proof} />}
+
+  {d.template === 'contact' && (
+    <PageSection title="Get in touch">
+      <LinkList items={[
+        { label: contact.phone, href: contact.phoneHref },
+        { label: contact.email, href: `mailto:${contact.email}` },
+        { label: `WhatsApp ${contact.whatsapp}` },
+        { label: '[PENDIENTE: dirección de la oficina]' },
+      ]} />
+      <WhatsAppButton />
+    </PageSection>
+  )}
+
+  {d.template === 'request' && (
+    <PageSection title="Tell us about your event">
+      <RequestForm />
+    </PageSection>
+  )}
+
+  {d.template === 'thanks' && (
+    <PageSection title="Prefer to chat?"><WhatsAppButton /></PageSection>
+  )}
+  {d.template === 'thanks' && (
+    <CtaBand title="Keep exploring" label="See our programmes" href={url.programmes} />
+  )}
+</PageLayout>
+
+<style>
+  .team-intro { max-width: none; }
+</style>

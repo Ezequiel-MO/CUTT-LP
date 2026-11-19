@@ -18,7 +18,7 @@ const { copy } = Astro.props;
       <ol class="panels">
         {copy.pillars.map((pillar, i) => (
           <li>
-            <span class="data label num">{copy.code} {String(i + 1).padStart(2, '0')}</span>
+            <span class="data label num" aria-hidden="true">{copy.code} {String(i + 1).padStart(2, '0')}</span>
             <h3><Txt text={pillar.title} /></h3>
             <p><Txt text={pillar.body} /></p>
           </li>

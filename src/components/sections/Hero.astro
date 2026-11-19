@@ -21,10 +21,21 @@ const cols = board.columns;
   <div class="wrap">
     <div class="intro">
       <h1><Txt text={copy.h1} /></h1>
-      <p class="lead"><Txt text={copy.sub} /></p>
-      <div class="actions">
-        <a class="quiet" href={copy.secondary.href}>{copy.secondary.label}</a>
+      <div class="intro-text">
+        <p class="support"><Txt text={copy.support} /></p>
+        <p class="lead"><Txt text={copy.sub} /></p>
+        <p class="experience">
+          <span class="figure">{copy.experience.figure}</span>{' '}
+          <span class="experience-label">{copy.experience.label}</span>
+        </p>
+        <div class="actions">
+          <a class="quiet" href={copy.secondary.href}>{copy.secondary.label}</a>
+        </div>
       </div>
+      <!-- Reserved frame for the hero video or image: swap the marker for the asset when it exists. -->
+      <figure class="media">
+        <Txt text={copy.media.label} />
+      </figure>
     </div>
 
     <div class="board-wrap">
@@ -48,7 +59,7 @@ const cols = board.columns;
             <th scope="row" class="c-dest display">
               {row.status === 'now' ? (
                 <div class="dest-flex">
-                  <a href="#brief" data-choose aria-label={`${board.choose} ${row.destination}`}>{row.destination}</a>
+                  <a href="#brief" data-choose data-flap aria-label={`${board.choose} ${row.destination}`}>{row.destination}</a>
                   <div class="band">
                     <Image
                       src={barcelona}
@@ -63,13 +74,13 @@ const cols = board.columns;
                   </div>
                 </div>
               ) : (
-                <a href="#brief" data-choose aria-label={`${board.choose} ${row.destination}`}>{row.destination}</a>
+                <a href="#brief" data-choose data-flap aria-label={`${board.choose} ${row.destination}`}>{row.destination}</a>
               )}
             </th>
             <td class="c-prog label">{row.programme}</td>
             <td class="c-group data">{row.group}</td>
             <td class="c-remark"><Txt text={row.remark} /></td>
-            <td class={`c-status status${row.status === 'now' ? ' status--now' : ''}`}>{row.statusLabel}</td>
+            <td class={`c-status status${row.status === 'now' ? ' status--now' : ''}`} data-flap>{row.statusLabel}</td>
           </tr>
         ))}
       </tbody>
@@ -126,9 +137,87 @@ const cols = board.columns;
   });
 </script>
 
+<script>
+  // Split-flap departures effect: each marked cell is rewritten letter by letter, the way a station board flips.
+  // Every letter cycles through a few random glyphs, then lands on its real character. Cells start one after another.
+  // Visitors who ask for reduced motion keep the plain text.
+  const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/-';
+  const LETTER_STEP = 45;   // ms between letters in one cell
+  const CELL_STEP = 140;    // ms between cells
+  const FRAMES = 4;         // glyphs shown before a letter lands
+  const FRAME_MS = 45;
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!calm) {
+    const cells = [...document.querySelectorAll<HTMLElement>('[data-flap]')];
+    cells.forEach((cell, cellIndex) => {
+      const text = (cell.textContent ?? '').trim();
+      if (!text) return;
+
+      // Keep the full text for screen readers; the flapping letters are hidden from them.
+      const sr = document.createElement('span');
+      sr.textContent = text;
+      sr.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;';
+
+      const letters = [...text].map((ch, i) => {
+        const span = document.createElement('span');
+        span.className = 'flap-c';
+        span.setAttribute('aria-hidden', 'true');
+        span.style.setProperty('--d', `${cellIndex * CELL_STEP + i * LETTER_STEP}ms`);
+        const final = ch === ' ' ? ' ' : ch;
+        span.textContent = final;
+        return { span, final, ch };
+      });
+
+      cell.textContent = '';
+      cell.append(sr);
+      letters.forEach(({ span }) => cell.append(span));
+
+      // Lock each letter's width to its real glyph, so the cell does not jitter while it flips.
+      letters.forEach(({ span }) => { span.style.width = `${span.getBoundingClientRect().width}px`; });
+
+      letters.forEach(({ span, final, ch }, i) => {
+        const start = cellIndex * CELL_STEP + i * LETTER_STEP;
+        span.textContent = ch === ' ' ? ' ' : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        setTimeout(() => {
+          span.classList.add('is-in');
+          if (ch === ' ') { span.textContent = ' '; return; }
+          let frame = 0;
+          const tick = () => {
+            frame += 1;
+            if (frame >= FRAMES) { span.textContent = final; return; }
+            span.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+            setTimeout(tick, FRAME_MS);
+          };
+          tick();
+        }, start);
+      });
+    });
+  }
+</script>
+
 <style>
+  [data-flap] { perspective: 500px; }
+  .flap-c {
+    display: inline-block;
+    text-align: center;
+    transform-origin: 50% 60%;
+    white-space: pre;
+  }
+  .flap-c.is-in {
+    animation: flap 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+  @keyframes flap {
+    from { transform: rotateX(-90deg); opacity: 0; }
+    60%  { opacity: 1; }
+    to   { transform: none; }
+  }
+
   .hero {
     --muted: var(--steel-light);
+    --hero-saturation: 0.8;
     background: var(--slate);
     color: var(--hall);
     padding-block: var(--space-4) var(--space-7);
@@ -136,11 +225,60 @@ const cols = board.columns;
   .intro {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
     margin-bottom: var(--space-5);
+  }
+  @media (min-width: 64rem) {
+    .intro { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: var(--space-6); align-items: stretch; }
+    h1 { grid-column: 1 / -1; }
+    .media { aspect-ratio: auto; min-height: 100%; }
   }
   h1 {
     font-size: clamp(2.25rem, 1.1rem + 2.4vw, 3.5rem);
-    margin-bottom: var(--space-4);
+    margin-bottom: 0;
+  }
+  .intro-text { min-width: 0; }
+  .support {
+    font-size: var(--step-1);
+    font-weight: 600;
+    line-height: 1.35;
+    max-width: 40ch;
+    margin: 0 0 var(--space-4);
+  }
+  .experience {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    max-width: 60ch;
+    margin: 0 0 var(--space-4);
+    padding-top: var(--space-3);
+    border-top: var(--hairline);
+  }
+  .figure {
+    font-family: var(--font-display, inherit);
+    font-size: var(--step-2);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    font-variation-settings: 'wdth' 62;
+  }
+  .experience-label { color: var(--muted); font-size: var(--step-0); }
+  .media {
+    margin: 0;
+    min-width: 0;
+    /* Never wider than its column: the 3:2 ratio of a tall stretched row must not push it past the container. */
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
+    border: 1px dashed var(--steel);
+    border-radius: 2px;
+    text-align: center;
+    font-size: var(--step--1);
+    color: var(--muted);
   }
   .actions { margin: 0; }
   .lead {
@@ -213,6 +351,7 @@ const cols = board.columns;
     object-fit: cover;
     object-position: 50% 70%;
     display: block;
+    filter: saturate(var(--hero-saturation)) contrast(1.03);
   }
   /* The credit shares the caption line, right-aligned, so it adds no height to the first viewport. */
   .board-wrap { position: relative; }

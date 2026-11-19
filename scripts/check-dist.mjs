@@ -1,10 +1,13 @@
 // Checks the built pages in dist/ for defects found in review.
 // Run after `npm run build`:  npm run check:dist
-// For a launch build (ALLOW_INDEXING=true) it also fails while any
-// "[DATO A CONFIRMAR" placeholder is left on a page.
+// The landing rules (the board, #pass, #brief, the anchor nav…) run on / and /es/ only; the interior pages get the
+// general rules (spacing, fonts, placeholders, images, SEO plumbing).
+// For a launch build (ALLOW_INDEXING=true) it also fails while a "[DATO A CONFIRMAR" or "[PENDIENTE" placeholder
+// is left on a published page.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { contentPages, publishedPaths } from './lib/published.mjs';
 
 // CHECK_DIST_DIR points the checks at another directory (a scratch copy of dist/ with a fix reverted).
 const dist = process.env.CHECK_DIST_DIR
@@ -43,13 +46,22 @@ function cssFilesIn(dir) {
 
 const failures = [];
 const boardRowCounts = {};
-const files = htmlFiles(dist);
+const allHtml = htmlFiles(dist);
+// Astro writes a small meta-refresh page for each redirect; those are checked separately (rule (x)).
+const isRedirect = (f) => readFileSync(f, 'utf8').includes('http-equiv="refresh"');
+const redirectFiles = allHtml.filter(isRedirect);
+const files = allHtml.filter((f) => !isRedirect(f));
+const landingNames = new Set(['index.html', join('es', 'index.html')]);
+const landingFiles = files.filter((f) => landingNames.has(relative(dist, f)));
 const cssFiles = cssFilesIn(dist);
+const published = publishedPaths();
+const pagePath = (name) => '/' + name.replace(/\\/g, '/').replace(/index\.html$/, '');
 if (files.length === 0) failures.push('dist/ has no HTML pages: run `npm run build` first.');
 
 for (const file of files) {
   const name = relative(dist, file);
   const html = readFileSync(file, 'utf8');
+  const isLanding = landingNames.has(name);
 
   for (const [rule, re] of spacingRules) {
     for (const match of html.matchAll(re)) {
@@ -61,7 +73,8 @@ for (const file of files) {
   if (!launch && !html.includes(NOINDEX)) {
     failures.push(`${name}: draft build without ${NOINDEX}`);
   }
-  if (launch && html.includes('name="robots" content="noindex')) {
+  // In a launch build the landing pages are indexable; each interior page is noindex exactly when its content is draft (rule (w)).
+  if (launch && isLanding && html.includes('name="robots" content="noindex')) {
     failures.push(`${name}: launch build still has a noindex robots tag`);
   }
 
@@ -78,14 +91,21 @@ for (const file of files) {
     failures.push(`${name}: rule (b) alert hex #e85830 in HTML; use var(--alert)`);
   }
   // Rule (c): every placeholder is rendered as a marked remark.
-  for (const match of html.matchAll(/\[DATO A CONFIRMAR/g)) {
-    if (!html.slice(0, match.index).endsWith('<mark class="todo">')) {
-      const context = html.slice(Math.max(0, match.index - 40), match.index + 40).replace(/\s+/g, ' ');
-      failures.push(`${name}: rule (c) placeholder not inside <mark class="todo">: …${context}…`);
+  // Only visible text counts: placeholders in <head> (title, meta), in attributes, scripts and JSON-LD cannot carry a mark.
+  {
+    const visible = html.replace(/<head\b[\s\S]*?<\/head>/, '').replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
+    for (const match of visible.matchAll(/\[(?:DATO A CONFIRMAR|PENDIENTE)/g)) {
+      const before = visible.slice(0, match.index);
+      if (before.lastIndexOf('<') > before.lastIndexOf('>')) continue; // inside a tag's attribute
+      if (!before.endsWith('<mark class="todo">')) {
+        const context = visible.slice(Math.max(0, match.index - 40), match.index + 40).replace(/\s+/g, ' ');
+        failures.push(`${name}: rule (c) placeholder not inside <mark class="todo">: …${context}…`);
+      }
     }
   }
 
-  // Rule (d): every in-page link has a target id, and the header nav is exactly the four anchors.
+  // Rule (d): every in-page link has a target id. The ES landing keeps the four-anchor header nav; every other page
+  // (the EN landing and the interior pages) has no anchors in its nav and links to the five section pages.
   {
     const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
     for (const m of html.matchAll(/\shref="#([^"]+)"/g)) {
@@ -93,19 +113,27 @@ for (const file of files) {
     }
     if (/\shref="#"/.test(html)) failures.push(`${name}: rule (d) bare href="#" found`);
     const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
-    const want = ['#services', '#destinations', '#work', '#team'];
+    const es = name.startsWith('es');
+    const wantAnchors = es ? ['#services', '#destinations', '#work', '#team'] : [];
+    const sectionPages = ['/programmes/', '/destinations/', '/work/', '/team/', '/blog/'];
     const navs = [...header.matchAll(/<nav\b[\s\S]*?<\/nav>/g)].map((m) => m[0]);
     if (navs.length === 0) failures.push(`${name}: rule (d) no <nav> in <header>`);
     for (const nav of navs) {
       const got = [...nav.matchAll(/<a\b[^>]*\shref="(#[^"]*)"/g)].map((m) => m[1]);
-      if (got.join(',') !== want.join(',')) {
-        failures.push(`${name}: rule (d) header nav anchors are [${got.join(', ')}], expected [${want.join(', ')}]`);
+      if (got.join(',') !== wantAnchors.join(',')) {
+        failures.push(`${name}: rule (d) header nav anchors are [${got.join(', ')}], expected [${wantAnchors.join(', ')}]`);
+      }
+      if (!es) {
+        for (const page of sectionPages) {
+          if (!nav.includes(`href="${page}"`)) failures.push(`${name}: rule (d) header nav has no link to ${page}`);
+        }
       }
     }
   }
 
-  // Rules (e), (f), (g): the departures board.
-  {
+  // Rules (e), (f), (g): the departures board. Only a landing that uses the departures-board hero has one; the
+  // castells hero (class "hero-castells") has no board, no boarding pass and no board-related rules.
+  if (isLanding && !html.includes('class="hero-castells"')) {
     const board = html.match(/<table\b[^>]*\sid="board"[\s\S]*?<\/table>/)?.[0];
     if (!board) {
       failures.push(`${name}: rule (e) no <table id="board">`);
@@ -153,9 +181,10 @@ for (const file of files) {
     }
   }
 
-  if (launch) {
-    const pending = html.match(/\[DATO A CONFIRMAR/g)?.length ?? 0;
-    if (pending > 0) failures.push(`${name}: ${pending} "[DATO A CONFIRMAR" placeholder(s) left in a launch build`);
+  // A launch build may keep placeholders only on draft pages (they are noindex); a published page must have none.
+  if (launch && (isLanding || published.has(pagePath(name)))) {
+    const pending = html.match(/\[(?:DATO A CONFIRMAR|PENDIENTE)/g)?.length ?? 0;
+    if (pending > 0) failures.push(`${name}: ${pending} "[DATO A CONFIRMAR" / "[PENDIENTE" placeholder(s) left on a published page in a launch build`);
   }
 }
 
@@ -193,6 +222,8 @@ if (alertHexCount !== 1) {
   const pairs = [
     ['ink', 'hall'], ['ink', 'paper'], ['steel', 'paper'], ['steel-dark', 'hall'], ['steel-light', 'slate'],
     ['hall', 'slate'], ['paper', 'slate'], ['alert', 'slate'], ['slate', 'alert'],
+    // Placeholder marks (<mark class="todo">) and the cookie banner / form on the interior pages.
+    ['ink', 'todo-bg'], ['steel-dark', 'paper'],
   ];
   for (const [fg, bg] of pairs) {
     const [a, b] = [token(fg), token(bg)];
@@ -221,10 +252,11 @@ if (alertHexCount !== 1) {
   }
 }
 
-// Rule (h): each page has #pass with exactly four [data-pass-segment] elements, and its CTA links to #brief.
-for (const file of files) {
+// Rule (h): each landing page has #pass with exactly four [data-pass-segment] elements, and its CTA links to #brief.
+for (const file of landingFiles) {
   const name = relative(dist, file);
   const html = readFileSync(file, 'utf8');
+  if (html.includes('class="hero-castells"')) continue; // the castells hero has no boarding pass
   const start = html.search(/<[a-z]+\b[^>]*\bid="pass"/);
   if (start < 0) { failures.push(`rule (h) ${name}: no #pass element`); continue; }
   const rest = html.slice(start);
@@ -279,7 +311,7 @@ for (const file of files) {
 }
 
 // Rule (j): every input, select and textarea in #brief (hidden inputs excepted) has a <label for> matching its id.
-for (const file of files) {
+for (const file of landingFiles) {
   const name = relative(dist, file);
   const html = readFileSync(file, 'utf8');
   const start = html.search(/<section\b[^>]*\bid="brief"/);
@@ -428,7 +460,13 @@ try {
       const html = readFileSync(file, 'utf8');
       const visible = html.replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/<style\b[\s\S]*?<\/style>/g, '');
       for (const m of visible.matchAll(/undefined/g)) failures.push(`${name}: rule (u) M9 literal "undefined" in HTML: …${visible.slice(Math.max(0, m.index - 40), m.index + 30).replace(/\s+/g, ' ')}…`);
-      seqs[name.startsWith('es') ? 'es' : 'en'] = [...html.matchAll(/<([a-z][a-z0-9-]*)\b/g)].map((m) => m[1]);
+      // Compared inside <main>: the header menu differs by design (the EN menu has submenus, the ES menu keeps its anchors).
+      if (landingNames.has(name)) {
+        // Also compared after the hero: the EN landing may use the castells hero while the ES one keeps the departures board.
+        const main = (html.match(/<main\b[\s\S]*?<\/main>/)?.[0] ?? '').replace(/^[\s\S]*?<\/section>/, '');
+        // Scripts and styles are left out: the departures-board hero ships its scripts right after its section.
+        seqs[name.startsWith('es') ? 'es' : 'en'] = [...main.matchAll(/<([a-z][a-z0-9-]*)\b/g)].map((m) => m[1]).filter((t) => t !== 'script' && t !== 'style');
+      }
     }
     if (seqs.en && seqs.es) {
       const [e, o] = [seqs.en, seqs.es];
@@ -440,7 +478,7 @@ try {
     }
   }
 
-  for (const file of files) {
+  for (const file of landingFiles) {
     const name = relative(dist, file);
     const loc = name.startsWith('es') ? 'es' : 'en';
     const w = want[loc];
@@ -541,8 +579,93 @@ try {
   }
 }
 
+// Rule (w): SEO and privacy plumbing. robots.txt and the sitemap follow the build mode; every page has one H1, a
+// canonical URL, social tags, valid JSON-LD (FAQPage / Article only on published pages without placeholders), the
+// cookie banner and no third-party script; hreflang only on the landing pages; noindex exactly on draft pages in a launch build.
+{
+  const robotsTxt = existsSync(join(dist, 'robots.txt')) ? readFileSync(join(dist, 'robots.txt'), 'utf8') : '';
+  if (!robotsTxt) failures.push('rule (w) dist/robots.txt is missing');
+  else if (!launch && !/^Disallow: \/\s*$/m.test(robotsTxt)) failures.push('rule (w) a draft build robots.txt must disallow everything');
+  else if (launch && !/^Sitemap: \S+\/sitemap-index\.xml\s*$/m.test(robotsTxt)) failures.push('rule (w) a launch build robots.txt must point to sitemap-index.xml');
+
+  const sitemapFiles = readdirSync(dist).filter((n) => /^sitemap.*\.xml$/.test(n));
+  if (!launch && sitemapFiles.length > 0) failures.push(`rule (w) a draft build must not have a sitemap, found ${sitemapFiles.join(', ')}`);
+  if (launch) {
+    if (!sitemapFiles.includes('sitemap-index.xml')) failures.push('rule (w) a launch build has no sitemap-index.xml');
+    const urls = sitemapFiles
+      .filter((n) => n !== 'sitemap-index.xml')
+      .flatMap((n) => [...readFileSync(join(dist, n), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname));
+    for (const u of urls) if (!published.has(u)) failures.push(`rule (w) the sitemap lists ${u}, which is not published`);
+    for (const p of published) if (!urls.includes(p)) failures.push(`rule (w) published page ${p} is missing from the sitemap`);
+  }
+
+  const analytics = /googletagmanager|google-analytics|gtag\(|plausible|clarity\.ms|hotjar|fbevents|connect\.facebook|segment\.com|matomo|piwik/i;
+  for (const file of files) {
+    const name = relative(dist, file);
+    const html = readFileSync(file, 'utf8');
+    const path = pagePath(name);
+    const is404 = name === '404.html';
+    const isLanding = landingNames.has(name);
+
+    const h1s = html.match(/<h1\b/g)?.length ?? 0;
+    if (h1s !== 1) failures.push(`${name}: rule (w) ${h1s} <h1> elements, expected exactly 1`);
+
+    if (!is404) {
+      const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+      const want = new URL(path, 'https://cutt.events').href;
+      if (canonical !== want) failures.push(`${name}: rule (w) canonical is ${canonical ?? 'missing'}, expected ${want}`);
+    }
+    for (const tag of ['og:title', 'og:description', 'og:url']) {
+      if (!html.includes(`property="${tag}"`)) failures.push(`${name}: rule (w) missing <meta property="${tag}">`);
+    }
+    for (const tag of ['twitter:card', 'twitter:title', 'twitter:description']) {
+      if (!html.includes(`name="${tag}"`)) failures.push(`${name}: rule (w) missing <meta name="${tag}">`);
+    }
+
+    const alternates = html.match(/rel="alternate" hreflang=/g)?.length ?? 0;
+    if (isLanding && alternates !== 3) failures.push(`${name}: rule (w) landing page has ${alternates} hreflang links, expected 3 (en, es, x-default)`);
+    if (!isLanding && alternates > 0) failures.push(`${name}: rule (w) interior page has hreflang links; they only link / and /es/`);
+
+    // In a launch build an interior page is noindex exactly when its content is draft.
+    if (launch && !isLanding && !is404) {
+      const noindex = /name="robots" content="noindex/.test(html);
+      if (published.has(path) && noindex) failures.push(`${name}: rule (w) published page has a noindex tag`);
+      if (!published.has(path) && !noindex) failures.push(`${name}: rule (w) draft page has no noindex tag in a launch build`);
+    }
+
+    for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      let data;
+      try { data = JSON.parse(m[1]); } catch { failures.push(`${name}: rule (w) invalid JSON-LD`); continue; }
+      const type = data['@type'];
+      if (/Review|AggregateRating/.test(m[1])) failures.push(`${name}: rule (w) JSON-LD with reviews or ratings`);
+      if ((type === 'FAQPage' || type === 'Article') && (!published.has(path) || /\[(?:PENDIENTE|DATO A CONFIRMAR)/.test(m[1]))) {
+        failures.push(`${name}: rule (w) ${type} JSON-LD on an unpublished page or with placeholders`);
+      }
+    }
+    if (!/<script type="application\/ld\+json">[^<]*"@type":"Organization"/.test(html)) failures.push(`${name}: rule (w) no Organization JSON-LD`);
+
+    // Privacy: the consent banner is on every page; no analytics tool and no third-party script is in the HTML.
+    if (!/\sdata-consent[\s>]/.test(html)) failures.push(`${name}: rule (w) no cookie consent banner`);
+    if (analytics.test(html)) failures.push(`${name}: rule (w) analytics code in the HTML; it may only load after consent`);
+    for (const m of html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)) {
+      if (/^(?:https?:)?\/\//.test(m[1])) failures.push(`${name}: rule (w) third-party script ${m[1]}`);
+    }
+  }
+}
+
+// Rule (x): every redirect page points to a page that exists, and says so in its canonical link.
+for (const file of redirectFiles) {
+  const name = relative(dist, file);
+  const html = readFileSync(file, 'utf8');
+  const target = html.match(/http-equiv="refresh" content="0;url=([^"]+)"/)?.[1];
+  if (!target) { failures.push(`${name}: rule (x) redirect without a target`); continue; }
+  const targetFile = join(dist, target.replace(/^\//, ''), 'index.html');
+  if (!existsSync(targetFile)) failures.push(`${name}: rule (x) redirect target ${target} has no page`);
+  if (!html.includes(`<link rel="canonical" href="https://cutt.events${target}"`)) failures.push(`${name}: rule (x) redirect has no canonical link to ${target}`);
+}
+
 if (failures.length > 0) {
   console.error(`check:dist found ${failures.length} problem(s):\n- ${failures.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`check:dist OK (${files.length} page(s), ${launch ? 'launch' : 'draft'} build)`);
+console.log(`check:dist OK (${files.length} page(s) + ${redirectFiles.length} redirect(s), ${launch ? 'launch' : 'draft'} build)`);

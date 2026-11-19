@@ -1,19 +1,20 @@
 import type { LandingCopy } from './types';
 
-// URLs previstas en la arquitectura del sitio. Las páginas que aún no existen dan 404.
+// Las páginas interiores existen solo en inglés por ahora (pendiente de decisión), así que estos
+// enlaces apuntan a las páginas en inglés para que ninguno dé 404.
 const href = {
-  incentive: '/es/viajes-de-incentivo/',
-  meetings: '/es/reuniones-y-congresos/',
-  teamBuilding: '/es/team-building/',
-  specialEvents: '/es/eventos-especiales-y-cenas-de-gala/',
-  destinations: '/es/destinos/',
-  cases: '/es/casos/',
-  about: '/es/nosotros/',
-  contact: '/es/contacto/',
-  resources: '/es/recursos/',
-  privacy: '/es/privacidad/',
-  cookies: '/es/cookies/',
-  legal: '/es/aviso-legal/',
+  incentive: '/programmes/incentive-travel/',
+  meetings: '/programmes/meetings-congresses/',
+  teamBuilding: '/programmes/team-building/',
+  specialEvents: '/programmes/special-events-gala-dinners/',
+  destinations: '/destinations/',
+  cases: '/work/',
+  about: '/team/',
+  contact: '/contact/',
+  resources: '/blog/',
+  privacy: '/privacy-policy/',
+  cookies: '/cookies-policy/',
+  legal: '/legal-notice/',
 };
 
 const services = [
@@ -54,13 +55,17 @@ export const es: LandingCopy = {
       { label: 'Equipo', href: '#team' },
     ],
     cta: { label: 'Pedir propuesta', href: '#brief' },
+    overview: 'Resumen',
     languageLabel: 'Idioma',
     menuLabel: 'Menú',
     navLabel: 'Secciones',
   },
   hero: {
     h1: 'DMC España: eventos corporativos e incentivos con esencia local',
+    support: 'Conocemos el destino a fondo. Tú te centras en tus invitados; nosotros nos ocupamos de todo lo demás.',
     sub: 'CUTT/events es una DMC boutique con sede en Barcelona. Desde 2007 diseñamos y ejecutamos viajes de incentivo, reuniones y congresos, team building y cenas de gala en España y el sur de Europa para agencias internacionales, incentive houses y planificadores corporativos.',
+    experience: { figure: 'Casi 20 años', label: 'de experiencia en el sector de eventos en España' },
+    media: { label: '[DATO A CONFIRMAR: vídeo o imagen de portada]' },
     primary: { label: 'Pedir propuesta', href: '#brief' },
     secondary: { label: 'Ver proyectos', href: '#work' },
     micro:
@@ -170,7 +175,8 @@ export const es: LandingCopy = {
     link: { label: 'Cómo trabajamos con agencias', href: '#process' },
   },
   services: {
-    h2: 'Cuatro formas de dar vida a tu evento en España',
+    more: { label: 'Todos los programas', href: '/programmes/' },
+    h2:'Cuatro formas de dar vida a tu evento en España',
     items: services,
   },
   destinations: {
@@ -203,26 +209,27 @@ export const es: LandingCopy = {
       check: '[DATO A CONFIRMAR: comprobar cifra con la publicación oficial de ICCA]',
     },
     cta: { label: 'Cuéntanos tu destino', href: '#brief' },
+    more: { label: 'Todos los destinos', href: '/destinations/' },
   },
   why: {
     h2: 'Por qué los planificadores eligen una DMC boutique',
     pillars: [
       {
         title: 'Conocimiento local, no un directorio',
-        body: 'Empezamos en Valencia en 2007 y operamos desde Barcelona desde alrededor de 2010. Sabemos qué recinto encaja con cada grupo porque llevamos casi 20 años trabajando con los mismos proveedores locales.',
+        body: 'Empezamos en Valencia en 2007 y operamos desde Barcelona desde [DATO A CONFIRMAR: año exacto de la oficina de Barcelona]. Sabemos qué recinto encaja con cada grupo porque llevamos casi 20 años trabajando con los mismos proveedores locales.',
       },
       {
         title:
           'Quienes dirigen la empresa dirigen tu evento [DATO A CONFIRMAR: ¿los socios gestionan directamente cada proyecto?]',
-        body: 'Montse, Oliver y Minerva lideran los proyectos, con el apoyo de una red estable de profesionales autónomos y de un equipo de operaciones en destino.',
+        body: 'Montse, Oliver y Minerva lideran los proyectos, con el apoyo de una red estable de profesionales autónomos y de un equipo de operaciones en destino. [DATO A CONFIRMAR: confirmar nombres del equipo]',
       },
       {
         title: 'Una propuesta que puedes seguir',
-        body: 'Nuestro software propio lleva cada programa del presupuesto a la factura, para que veas cómo se construye el coste y puedas hacerle seguimiento. [DATO A CONFIRMAR: ¿se entrega presupuesto desglosado?]',
+        body: 'Nuestro software propio lleva cada programa del presupuesto a la factura, para que veas cómo se construye el coste y puedas hacerle seguimiento. [DATO A CONFIRMAR: confirmar que el software es propio] [DATO A CONFIRMAR: ¿se entrega presupuesto desglosado?]',
       },
       {
         title: 'Eventos con propósito',
-        body: 'Desde team building con componente de RSC hasta una jornada de gala completa en el Monasterio de Sant Benet, diseñamos programas de esencia local auténtica y con impacto positivo.',
+        body: 'Desde team building con componente de RSC hasta una jornada de gala completa en el Monasterio de Sant Benet [DATO A CONFIRMAR: aprobación para nombrar el venue], diseñamos programas de esencia local auténtica y con impacto positivo.',
       },
     ],
     code: 'Puerta',
@@ -479,10 +486,13 @@ export const es: LandingCopy = {
     alternatives: { email: '¿Prefieres escribir?', call: 'Llama al', whatsapp: 'WhatsApp' },
   },
   footer: {
+    languageLabel: 'Idioma',
     tagline: 'Eventos corporativos con propósito, estilo y esencia local.',
-    address: '[DATO A CONFIRMAR: dirección de la oficina de Barcelona]',
-    hoursLabel: 'Horario:',
-    hours: '[DATO A CONFIRMAR: horario y zona horaria]',
+    address: 'Vallsolana Garden Business Park, Camí de Can Camps, 17-19, 08174 Sant Cugat del Vallès, Barcelona',
+    labels: { visit: 'Visítanos', call: 'Llámanos', email: 'Escríbenos', whatsapp: 'WhatsApp', hours: 'Horario' },
+    hours: 'De lunes a viernes, 9:00–18:00 (hora de España)',
+    urgent: 'Para urgencias fuera de horario.',
+    cta: { label: 'Pedir propuesta', href: '#brief' },
     columns: [
       { heading: 'Servicios', items: services.map((s) => ({ label: s.title, href: s.link.href })) },
       {
@@ -507,8 +517,8 @@ export const es: LandingCopy = {
         ],
       },
     ],
-    memberships: '[DATO A CONFIRMAR: logos y datos legales]',
-    social: 'LinkedIn · Instagram · Facebook ([DATO A CONFIRMAR: perfiles con la marca CUTT/events actualizada])',
-    legal: '© 2026 CUTT/events. [DATO A CONFIRMAR: razón social y CIF; el registro mercantil indica Cutting-edge Events S.L.]',
+    // The legal-details line (the field keeps its original name).
+    memberships: 'CUTTING EDGE EVENTS, S.L. · CIF B97963813 · Registro Mercantil de Barcelona, Tomo 46063, Folio 168, Hoja B 508314, Inscripción 2 · Licencia de agencia de viajes CV-m1210-V',
+    legal: '© 2026 CUTTING EDGE EVENTS, S.L. (CUTT/events). Todos los derechos reservados.',
   },
 };

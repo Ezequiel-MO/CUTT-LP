@@ -1,25 +1,72 @@
 ---
 import Txt from '../Txt.astro';
+import Icon from '../Icon.astro';
 import type { LandingCopy } from '../../i18n/types';
-import { contact } from '../../data/site';
+import { contact, locales, social } from '../../data/site';
+import type { Lang } from '../../i18n/types';
 
 interface Props {
   copy: LandingCopy['footer'];
+  lang: Lang;
 }
 
-const { copy } = Astro.props;
+const { copy, lang } = Astro.props;
+// The last column ("Legal") goes in the bottom strip; the others stay as columns.
+const menus = copy.columns.slice(0, -1);
+// Opening hours on two clean lines ("Monday to Friday" / "9:00–18:00 (Spain time)"), each one kept whole.
+const [hoursDays, ...hoursRest] = copy.hours.split(', ');
+const hoursLines = [hoursDays, hoursRest.join(', ')].filter(Boolean);
+const legalLinks = copy.columns.at(-1)!.items.filter((item) => typeof item !== 'string');
 ---
 
 <footer class="site-footer">
   <div class="wrap">
-    <p class="lead display">{copy.tagline}</p>
-    <p class="contact">
-      CUTT/events · <Txt text={copy.address} /> · <a href={contact.phoneHref}>{contact.phone}</a> ·{' '}
-      <a href={`mailto:${contact.email}`}>{contact.email}</a> · WhatsApp <Txt text={contact.whatsapp} /> ·{' '}
-      {copy.hoursLabel} <Txt text={copy.hours} />
-    </p>
+    <div class="top">
+      <p class="lead display">{copy.tagline}</p>
+      <a class="hall-action" href={copy.cta.href}>{copy.cta.label}</a>
+    </div>
+
+    <ul class="contact">
+      <li>
+        <span class="ico"><Icon name="pin" label={copy.labels.visit} /></span>
+        <div>
+          <p class="label tag">{copy.labels.visit}</p>
+          <p class="val"><Txt text={copy.address} /></p>
+        </div>
+      </li>
+      <li>
+        <span class="ico"><Icon name="phone" label={copy.labels.call} /></span>
+        <div>
+          <p class="label tag">{copy.labels.call}</p>
+          <p class="val"><a href={contact.phoneHref}>{contact.phone}</a></p>
+        </div>
+      </li>
+      <li>
+        <span class="ico"><Icon name="mail" label={copy.labels.email} /></span>
+        <div>
+          <p class="label tag">{copy.labels.email}</p>
+          <p class="val"><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
+        </div>
+      </li>
+      <li>
+        <a class="ico" href={contact.whatsappHref} target="_blank" rel="noopener" tabindex="-1"><Icon name="whatsapp" label={copy.labels.whatsapp} /></a>
+        <div>
+          <p class="label tag">{copy.labels.whatsapp}</p>
+          <p class="val"><a href={contact.whatsappHref} target="_blank" rel="noopener">{contact.whatsappNumber}</a></p>
+          <p class="note">{copy.urgent}</p>
+        </div>
+      </li>
+      <li>
+        <span class="ico"><Icon name="clock" label={copy.labels.hours} /></span>
+        <div>
+          <p class="label tag">{copy.labels.hours}</p>
+          <p class="val">{hoursLines.map((line) => <span class="nb">{line}</span>)}</p>
+        </div>
+      </li>
+    </ul>
+
     <div class="cols">
-      {copy.columns.map((column) => (
+      {menus.map((column) => (
         <div>
           <p class="footer-heading label">{column.heading}</p>
           <ul>
@@ -30,10 +77,33 @@ const { copy } = Astro.props;
         </div>
       ))}
     </div>
+    <ul class="langs label" aria-label={copy.languageLabel}>
+      {locales.map((l) => (
+        <li>
+          <a
+            href={l.href}
+            hreflang={l.code}
+            lang={l.code}
+            aria-label={l.name}
+            aria-current={l.code === lang ? 'page' : undefined}
+          >{l.label}</a>
+        </li>
+      ))}
+    </ul>
+    <p class="cookie-settings"><button type="button" data-cookie-settings>{lang === 'es' ? 'Ajustes de cookies' : 'Cookie settings'}</button></p>
     <div class="fine">
-      <p><Txt text={copy.memberships} /></p>
-      <p><Txt text={copy.social} /></p>
-      <p><Txt text={copy.legal} /></p>
+      <div class="fine-text">
+        <p><Txt text={copy.memberships} /></p>
+        <p>
+          {legalLinks.map((item) => (<><a href={(item as { href: string }).href}>{(item as { label: string }).label}</a>{' · '}</>))}
+          <Txt text={copy.legal} />
+        </p>
+      </div>
+      <ul class="social">
+        {social.map((s) => (
+          <li><a href={s.href} target="_blank" rel="noopener" aria-label={s.label}><Icon name={s.icon} label={s.label} size={20} /></a></li>
+        ))}
+      </ul>
     </div>
   </div>
 </footer>
@@ -43,10 +113,39 @@ const { copy } = Astro.props;
     border-top: 3px solid var(--ink);
     padding-block: var(--space-7) var(--space-6);
   }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-6);
+    margin-bottom: var(--space-6);
+  }
   .lead {
     font-size: var(--step-2);
-    margin: 0 0 var(--space-4);
+    margin: 0;
   }
+
+  /* Contact row: icon + small caps label + value. One column on a phone, 3 + 2 on a tablet, five in a line from 1200px. */
+  .contact {
+    list-style: none;
+    margin: 0;
+    padding: var(--space-5) 0 0;
+    border-top: var(--hairline);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5) var(--space-5);
+  }
+  .contact li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); margin: 0; }
+  .ico { color: var(--alert); line-height: 0; padding-top: 0.1rem; }
+  .tag { color: var(--muted); margin: 0 0 var(--space-1); }
+  .val { margin: 0; overflow-wrap: anywhere; }
+  .nb { display: block; white-space: nowrap; }
+  .note { margin: var(--space-1) 0 0; font-size: 0.75rem; color: var(--muted); }
+  @media (min-width: 40rem) { .contact { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* From 1200px the address column is wider (1.6fr) so the address takes two or three lines. */
+  @media (min-width: 75rem) { .contact { grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); } }
+
   .cols {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -56,7 +155,7 @@ const { copy } = Astro.props;
     padding-top: var(--space-5);
   }
   @media (min-width: 56rem) {
-    .cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   .footer-heading {
     color: var(--muted);
@@ -68,12 +167,39 @@ const { copy } = Astro.props;
     padding: 0;
   }
   li + li { margin-top: var(--space-2); }
+  .contact li + li { margin-top: 0; }
+  .langs { display: flex; gap: var(--space-4); margin-bottom: var(--space-4); }
+  .langs li + li { margin-top: 0; }
+  .langs a { color: var(--muted); text-decoration: none; }
+  .langs a:hover { text-decoration: underline; }
+  .langs a[aria-current='page'] { color: inherit; }
+  .cookie-settings { margin: 0 0 var(--space-4); }
+  .cookie-settings button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
   .fine {
     border-top: var(--hairline);
     padding-top: var(--space-4);
     color: var(--muted);
-    font-size: var(--step--1);
+    font-size: 0.75rem;
   }
   .fine p { margin: 0; }
   .fine p + p { margin-top: var(--space-2); }
+  /* Legal text on the left, social icons on the right of the same strip; the icons drop below the text on a phone. */
+  .fine { display: flex; flex-direction: column; gap: var(--space-4); }
+  .fine-text { min-width: 0; }
+  .social { display: flex; gap: var(--space-3); align-items: center; }
+  .social li + li { margin-top: 0; }
+  .social a { display: flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; color: var(--muted); text-decoration: none; transition: color 0.2s ease; }
+  .social a:hover, .social a:focus-visible { color: var(--alert); }
+  @media (min-width: 40rem) {
+    .fine { flex-direction: row; justify-content: space-between; align-items: flex-end; }
+  }
 </style>

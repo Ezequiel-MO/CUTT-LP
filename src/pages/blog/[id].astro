@@ -1,0 +1,89 @@
+---
+// Article template: image, category, date, author, reading time, share, optional LinkedIn / Instagram buttons, related posts and CTA.
+import { render } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import PageSection from '../../components/page/PageSection.astro';
+import PostList from '../../components/page/PostList.astro';
+import CtaBand from '../../components/page/CtaBand.astro';
+import Txt from '../../components/Txt.astro';
+import { allEntries, listableEntries, blogCategories, url } from '../../lib/content';
+import { articleJsonLd } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const entries = await allEntries('blog');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const path = url.blogPost(entry.id);
+const category = blogCategories.find((c) => c.slug === d.category)!;
+const related = (await listableEntries('blog')).filter((p) => p.data.category === d.category && p.id !== entry.id).slice(0, 3);
+const absolute = new URL(path, Astro.site).href;
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Blog', href: url.blog },
+  { label: category.label, href: url.blogCategory(category.slug) },
+  { label: d.h1, href: path },
+];
+const when = d.date.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<PageLayout
+  title={d.title}
+  description={d.description}
+  path={path}
+  status={d.status}
+  jsonLd={articleJsonLd(d, absolute, new URL('/', Astro.site).href)}
+>
+  <PageHero h1={d.h1} crumbs={crumbs} image={d.image}>
+    <p class="label">
+      <a href={url.blogCategory(category.slug)}>{category.label}</a> ·
+      <time datetime={d.date.toISOString().slice(0, 10)}>{when}</time> · <Txt text={d.author} /> · <Txt text={d.readingTime} />
+    </p>
+  </PageHero>
+
+  <article class="hall">
+    <div class="wrap board-grid hall-grid">
+      <div class="hall-body">
+      <div class="body"><Content /></div>
+      <div class="actions">
+        <a class="hall-action" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(absolute)}`} rel="noopener">Share on LinkedIn</a>{' '}
+        <a class="hall-action" href={`https://wa.me/?text=${encodeURIComponent(absolute)}`} rel="noopener">Share on WhatsApp</a>{' '}
+        <button class="hall-action" type="button" data-copy={absolute} hidden>Copy link</button>
+        {d.linkedin_url && <a class="hall-action" href={d.linkedin_url} rel="noopener">See it on LinkedIn</a>}
+        {d.instagram_url && <a class="hall-action" href={d.instagram_url} rel="noopener">See it on Instagram</a>}
+      </div>
+      </div>
+    </div>
+  </article>
+
+  <PageSection title="Related articles"><PostList posts={related} /></PageSection>
+  <CtaBand title="Plan your event" label="Request a proposal" href={url.request} />
+</PageLayout>
+
+<script>
+  // Copying needs JavaScript, so the button is hidden until this runs.
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '');
+        const label = button.textContent;
+        button.textContent = 'Link copied';
+        setTimeout(() => { button.textContent = label; }, 2000);
+      } catch {
+        // No clipboard access: the link stays in the address bar.
+      }
+    });
+  });
+</script>
+
+<style>
+  .body :global(h2), .body :global(h3) { margin-top: var(--space-5); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); border-top: var(--hairline); padding-top: var(--space-4); }
+  button.hall-action { background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+  button.hall-action[hidden] { display: none; }
+</style>

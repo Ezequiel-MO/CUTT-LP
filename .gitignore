@@ -50,3 +50,4 @@ pnpm-debug.log*
 # impeccable-ignore-end
 .vercel
 .env*
+!.env.example

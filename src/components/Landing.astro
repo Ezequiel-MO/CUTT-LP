@@ -1,8 +1,12 @@
 ---
 // The landing page, block by block, in the order of the copy proposal (blocks 0–14).
+// With the castells hero (EN) the page is only the hero and its band. The blocks below stay in the code, unused there,
+// and are reused on the interior pages: Why + Proof -> /team/, Process -> /programmes/, Work -> /work/, Audience -> /for-agencies/.
+// Services, Destinations, Trust, Team, Resources, Faq and Brief have no destination yet. The ES landing (old hero) still shows everything.
 import Base from '../layouts/Base.astro';
 import Header from './sections/Header.astro';
 import Hero from './sections/Hero.astro';
+import HeroCastells from './sections/HeroCastells.astro';
 import Proof from './sections/Proof.astro';
 import Audience from './sections/Audience.astro';
 import Services from './sections/Services.astro';
@@ -25,22 +29,31 @@ interface Props {
 const { copy } = Astro.props;
 ---
 
-<Base copy={copy}>
+<Base copy={copy} heroFonts={Boolean(copy.heroCastells)}>
   <Header copy={copy.header} lang={copy.lang} />
   <main>
-    <Hero copy={copy.hero} board={copy.board} pass={copy.pass} photos={copy.photos} />
-    <Proof copy={copy.proof} />
-    <Audience copy={copy.audience} />
-    <Services copy={copy.services} />
-    <Destinations copy={copy.destinations} photos={copy.photos} />
-    <Why copy={copy.why} />
-    <Process copy={copy.process} />
-    <Work copy={copy.work} />
-    <Trust copy={copy.trust} />
-    <Team copy={copy.team} />
-    <Resources copy={copy.resources} />
-    <Faq copy={copy.faq} />
-    <Brief copy={copy.brief} pass={copy.pass} />
+    {copy.heroCastells ? (
+      <HeroCastells copy={copy.heroCastells} />
+    ) : (
+      <Hero copy={copy.hero} board={copy.board} pass={copy.pass} photos={copy.photos} />
+    )}
+    {!copy.heroCastells && (
+      <>
+        <Proof copy={copy.proof} />
+        <Audience copy={copy.audience} />
+        <Services copy={copy.services} />
+        <Destinations copy={copy.destinations} photos={copy.photos} />
+        <Why copy={copy.why} />
+        <Process copy={copy.process} />
+        <Work copy={copy.work} />
+        <Trust copy={copy.trust} />
+        <Team copy={copy.team} />
+        <Resources copy={copy.resources} />
+        <Faq copy={copy.faq} />
+        <Brief copy={copy.brief} pass={copy.pass} />
+      </>
+    )}
   </main>
-  <Footer copy={copy.footer} />
+  {/* The shared footer closes every page. On the castells landing it sits below the first screen (the photo and its black band). */}
+  <Footer copy={copy.footer} lang={copy.lang} />
 </Base>

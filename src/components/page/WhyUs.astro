@@ -1,0 +1,45 @@
+---
+// "Why CUTT/events": six points, each with a simple icon. Reusable on every programme page: the texts are data
+// (src/data/why-us.ts) and can be replaced through the `items` prop.
+import PageSection from './PageSection.astro';
+import { whyUs, type WhyUsItem } from '../../data/why-us';
+
+interface Props {
+  items?: WhyUsItem[];
+  title?: string;
+}
+
+const { items = whyUs, title = 'Why CUTT/events' } = Astro.props;
+
+// 24x24 line icons, drawn with currentColor.
+const icons: Record<WhyUsItem['icon'], string> = {
+  local: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  software: '<rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 21h8M12 17v4M8 9l-2 2 2 2M16 9l2 2-2 2"/>',
+  app: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/><circle cx="12" cy="10" r="2.5"/><path d="M9.5 13.5h5"/>',
+  team: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  planb: '<path d="M4 7h11l-3-3M20 17H9l3 3"/><path d="M4 7c0 5 5 3 8 5s4 0 8 5"/>',
+  suppliers: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+};
+---
+
+<PageSection title={title}>
+  <ul class="why">
+    {items.map((item) => (
+      <li>
+        <svg class="icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[item.icon]} />
+        <h3>{item.title}</h3>
+        <p>{item.body}</p>
+      </li>
+    ))}
+  </ul>
+</PageSection>
+
+<style>
+  .why { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--space-6); }
+  li { border-top: var(--hairline); padding-block: var(--space-4) var(--space-5); }
+  .icon { display: block; margin-bottom: var(--space-3); color: var(--steel-dark); }
+  h3 { font-size: var(--step-1); margin: 0 0 var(--space-2); }
+  li p { margin: 0; }
+  @media (min-width: 40rem) { .why { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .why { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

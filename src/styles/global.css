@@ -33,6 +33,13 @@ h3,
 h1 { font-size: var(--step-4); }
 h2 { font-size: var(--step-3); }
 h3 { font-size: var(--step-2); }
+/* Condensed headings: no negative tracking, so the letters do not touch. */
+h2,
+h3 { letter-spacing: 0.01em; }
+/* Anchored headings and sections land below the fixed header. */
+section[id],
+h2[id],
+h3[id] { scroll-margin-top: 6rem; }
 p { max-width: 70ch; }
 a { color: inherit; text-underline-offset: 0.2em; }
 img, svg { max-width: 100%; }
@@ -49,6 +56,9 @@ img, svg { max-width: 100%; }
   accent-color: var(--ink);
   scrollbar-color: var(--steel) var(--hall);
 }
+
+/* The header is fixed and sits over the first hero. The departures-board hero (ES landing) pads its top by the bar height. */
+.site-header ~ main > .hero { padding-top: calc(var(--bar-h) + var(--space-4)); }
 
 /* Page gutter: sections wrap their content in .wrap. */
 .wrap { width: var(--wrap); margin-inline: auto; }
@@ -124,6 +134,9 @@ mark.todo {
   font-size: var(--step-3);
   margin: 0;
 }
+/* Section pattern: one column below 1024px; from 1024px a 12-column grid with the heading in columns 1-4 and the content in 5-12,
+   out to the right margin of the container. */
+.hall-grid { column-gap: var(--space-5); }
 .hall-body > * + * { margin-top: var(--space-5); }
 .hall-body > .hall-row { margin-top: 0; }
 .hall-row {
@@ -148,13 +161,44 @@ mark.todo {
 .hall-action:hover { background: var(--ink); color: var(--hall); }
 .hall-action:focus-visible { outline-color: var(--ink); }
 @media (min-width: 56rem) {
-  .hall-grid { --cols: 4; }
-  .hall-head { grid-column: 1; }
-  .hall-head h2 { font-size: var(--step-2); }
-  .hall-body { grid-column: 2 / -1; }
   .hall-row { --cols: 3; }
   .hall-full { grid-column: 1 / -1; }
   .hall-rest { grid-column: 2 / -1; }
+}
+@media (min-width: 64rem) {
+  .hall-grid { --cols: 12; }
+  .hall-head { grid-column: 1 / 5; }
+  .hall-head h2 { font-size: var(--step-2); }
+  .hall-body { grid-column: 5 / -1; }
+}
+
+/* Paragraph text of the content zones (section bodies, FAQ answers, article and case text, hero intros): 18-20px, 1.6 line,
+   the full width of its zone. From 1024px it is justified with hyphenation; on a phone and a tablet it stays left-aligned.
+   Headings, lists, labels, buttons, captions and card text are not part of this. */
+.hall-body > p:not(.label),
+.hall-body details > p,
+.hall-body .body p,
+.page-hero .intro p:not(.label) {
+  max-width: none;
+  font-size: clamp(1.125rem, 1.05rem + 0.2vw, 1.25rem);
+  line-height: 1.6;
+  text-align: left;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+@media (min-width: 64rem) {
+  .hall-body > p:not(.label),
+  .hall-body details > p,
+  .hall-body .body p,
+  .page-hero .intro p:not(.label) {
+    text-align: justify;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
+}
+/* A long paragraph (over 600 characters, marked in Markdown by src/lib/rehype-long.mjs) runs in two columns from 1280px. */
+@media (min-width: 80rem) {
+  p.long { column-count: 2; column-gap: var(--space-6); }
 }
 
 @media (prefers-reduced-motion: reduce) {

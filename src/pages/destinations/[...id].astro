@@ -1,0 +1,67 @@
+---
+// Destination template: Spain (country, lists its four cities) and every city page.
+import { render } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import PageSection from '../../components/page/PageSection.astro';
+import CardGrid from '../../components/page/CardGrid.astro';
+import LinkList from '../../components/page/LinkList.astro';
+import FactRows from '../../components/page/FactRows.astro';
+import CtaBand from '../../components/page/CtaBand.astro';
+import Faq from '../../components/sections/Faq.astro';
+import { en } from '../../i18n/en';
+import { allEntries, listableEntries, url } from '../../lib/content';
+import CaseGrid from '../../components/page/CaseGrid.astro';
+import { publishedCases } from '../../lib/cases';
+import { faqJsonLd } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const entries = await allEntries('destinations');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const path = url.destination(entry.id);
+
+// The country page lists the cities that live under it (spain/barcelona under spain).
+const cities = d.kind === 'country'
+  ? (await listableEntries('destinations')).filter((e) => e.id.startsWith(`${entry.id}/`)).sort((a, b) => a.data.order - b.data.order)
+  : [];
+// Cases do not carry a destination: a destination page shows the published cases it lists in `related`.
+const cases = (await publishedCases()).filter((c) => d.related.includes(c.id));
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Destinations', href: url.destinations },
+  // Only Spain has a country page; Portugal, Italy and the Czech Republic redirect to /destinations/.
+  ...(entry.id.startsWith('spain/') ? [{ label: 'Spain', href: url.destination('spain') }] : []),
+  { label: d.name, href: path },
+];
+---
+
+<PageLayout title={d.title} description={d.description} path={path} status={d.status} jsonLd={faqJsonLd(d.faq, d.status)}>
+  <PageHero h1={d.h1} crumbs={crumbs} image={d.image} />
+  <PageSection title={`Why ${d.name} for events`}><Content /></PageSection>
+  {cities.length > 0 && (
+    <PageSection title={`Cities in ${d.name}`}>
+      <CardGrid items={cities.map((c) => ({ title: c.data.name, body: c.data.description, href: url.destination(c.id) }))} />
+    </PageSection>
+  )}
+  <PageSection title="Event types"><LinkList items={d.eventTypes.map((label) => ({ label }))} /></PageSection>
+  <PageSection title="Venues and experiences"><LinkList items={d.venues.map((label) => ({ label }))} /></PageSection>
+  <PageSection title="Related work">
+    {cases.length
+      ? <CaseGrid entries={cases} />
+      : <CardGrid items={[{ title: '[PENDIENTE: casos relacionados]', body: '[PENDIENTE: se muestran cuando haya casos publicados]' }]} />}
+  </PageSection>
+  <PageSection title="Practical information">
+    <FactRows items={[
+      { label: 'Airport', value: d.practical.airport },
+      { label: 'Hotels', value: d.practical.hotels },
+      { label: 'Season', value: d.practical.season },
+    ]} />
+  </PageSection>
+  <Faq copy={{ h2: 'FAQ', items: d.faq, show: en.faq.show, hide: en.faq.hide }} />
+  <CtaBand title={`Plan your event in ${d.name}`} label="Request a proposal" href={url.requestFor(d.requestSlug)} />
+</PageLayout>
