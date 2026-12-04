@@ -1,0 +1,63 @@
+---
+// Home, "Figures": a departures-board strip with five cells whose values flip once when the strip scrolls into view
+// (same flip as the temperatures of the destination pages). Values live in src/data/figures.ts. Under it, the countries our clients come from (codes only).
+import PageSection from '../page/PageSection.astro';
+import { figuresFor, clientCountries } from '../../data/figures';
+import { langOf, tr } from '../../lib/i18n';
+
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const figures = figuresFor(lang);
+---
+
+<PageSection title={t('CUTT/events in numbers')} id="figures">
+  <div slot="wide">
+    <div class="board" data-figures>
+      <dl class="cells">
+        {figures.map((f) => (
+          <div class="cell">
+            <dt>{f.label}</dt>
+            <dd data-value>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <p class="countries">
+      <span class="from">{t('Clients from')}</span>{' '}
+      <span class="list">{clientCountries.map((code) => <><span class="chip">{code}</span>{' '}</>)}</span>
+    </p>
+  </div>
+</PageSection>
+
+<style>
+  /* Same board look as "at a glance" and the departures panel: dark station green panel, light letters, mono captions. */
+  .board { --board-bg: #20281c; --board-letter: #f2eee8; --board-muted: rgba(242, 238, 232, 0.6); --board-line: rgba(242, 238, 232, 0.16); padding: clamp(12px, 1.6vw, 22px); border-radius: clamp(14px, 1.8vw, 24px); background: var(--board-bg); color: var(--board-letter); }
+  .cells { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); border-top: 1px solid var(--board-line); }
+  @media (min-width: 56rem) { .cells { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .cell { min-width: 0; padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: 1px solid var(--board-line); }
+  .cell:last-child { grid-column: 1 / -1; }
+  @media (min-width: 56rem) { .cell:last-child { grid-column: auto; } .cell { border-bottom: 0; } }
+  dt { margin: 0 0 var(--space-1); font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.65rem; line-height: 1.4; letter-spacing: 0.14em; text-transform: uppercase; color: var(--board-muted); }
+  dd { margin: 0; font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.2rem); line-height: 1.05; letter-spacing: 0.02em; text-transform: uppercase; color: var(--board-letter); overflow-wrap: anywhere; }
+  .countries { margin: var(--space-3) 0 0; max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
+  .from { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--steel-dark); }
+  .list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .chip { border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 2px; padding: 0.25rem 0.5rem; font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.7rem; line-height: 1.2; letter-spacing: 0.12em; }
+</style>
+
+<script>
+  import { flapText } from '../../lib/flap-text';
+
+  // Flip every value once when the strip is on screen. With prefers-reduced-motion nothing flips: the values just stay as they are.
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-figures]').forEach((root) => {
+    if (reduced || !('IntersectionObserver' in window)) return;
+    const values = [...root.querySelectorAll<HTMLElement>('[data-value]')];
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      observer.disconnect();
+      values.forEach((el, i) => window.setTimeout(() => flapText(el, el.textContent || ''), i * 110));
+    }, { threshold: 0.4 });
+    observer.observe(root);
+  });
+</script>

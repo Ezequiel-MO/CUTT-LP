@@ -1,0 +1,30 @@
+# Netlify: private PREVIEW of the website for the team. The real site goes to IONOS (Apache + PHP), see public/.htaccess and docs/README-formularios.md.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # package.json asks for Node >= 22.12.
+  NODE_VERSION = "22"
+  # Preview only: there is no PHP on Netlify, so the two forms show a demo message instead of an error (src/lib/form-client.ts).
+  # The production build for IONOS does not set this variable and keeps the real sending code.
+  PUBLIC_DEMO_FORMS = "true"
+
+# No robots header here on purpose: the X-Robots-Tag: noindex header of the preview comes from dist/_headers, which the build writes
+# unless it is a LAUNCH build (LAUNCH=true, see astro.config.mjs). One switch controls the meta tag, robots.txt, the sitemap and this header.
+# So the Netlify preview stays private for as long as the site is not launched, and no file has to be edited to launch.
+
+# The PHP form script is for IONOS: Netlify would serve its source as plain text, so the folder is hidden here.
+[[redirects]]
+  from = "/api/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Unknown addresses under /es/ show the Spanish 404 page with a real 404 status (everything else uses /404.html, which Netlify picks by itself).
+# Without force, an existing page or file always wins.
+[[redirects]]
+  from = "/es/*"
+  to = "/es/404/index.html"
+  status = 404

@@ -2,7 +2,8 @@
 // Destination template: Spain (country, lists its four cities) and every city page.
 import { render } from 'astro:content';
 import PageLayout from '../../layouts/PageLayout.astro';
-import PageHero from '../../components/page/PageHero.astro';
+import TextHero from '../../components/TextHero.astro';
+import PhotoFlapRow from '../../components/PhotoFlapRow.astro';
 import PageSection from '../../components/page/PageSection.astro';
 import CardGrid from '../../components/page/CardGrid.astro';
 import LinkList from '../../components/page/LinkList.astro';
@@ -10,16 +11,40 @@ import FactRows from '../../components/page/FactRows.astro';
 import CtaBand from '../../components/page/CtaBand.astro';
 import Faq from '../../components/sections/Faq.astro';
 import { en } from '../../i18n/en';
-import { allEntries, listableEntries, url } from '../../lib/content';
+import { es } from '../../i18n/es';
+import { langOf, tr, urlFor } from '../../lib/i18n';
+import { allEntries, listableEntries } from '../../lib/content';
 import CaseGrid from '../../components/page/CaseGrid.astro';
-import { publishedCases } from '../../lib/cases';
-import { faqJsonLd } from '../../lib/seo';
+import HeroDestination from '../../components/destination/HeroDestination.astro';
+import AtAGlance from '../../components/destination/AtAGlance.astro';
+import LoveCards from '../../components/destination/LoveCards.astro';
+import DestinationCalendar from '../../components/destination/DestinationCalendar.astro';
+import { belongingsTip } from '../../components/destination/BelongingsTip';
+import FeaturedCases from '../../components/work/FeaturedCases.astro';
+import { publishedCases, cityCases } from '../../lib/cases';
+import { faqJsonLd, breadcrumbJsonLd } from '../../lib/seo';
+import { getImage } from 'astro:assets';
+import WhySpain from '../../components/spain/WhySpain.astro';
+import ChooseCity from '../../components/spain/ChooseCity.astro';
+import CombineCities from '../../components/spain/CombineCities.astro';
+import WhenToCome from '../../components/spain/WhenToCome.astro';
+import Experiences from '../../components/spain/Experiences.astro';
+import HomeFaq from '../../components/home/HomeFaq.astro';
+import { spainFor } from '../../data/spain';
+import { contact } from '../../data/contact';
+import { workCases, DESTINATION_CASES_MAX } from '../../lib/cases';
 
 export async function getStaticPaths() {
   const entries = await allEntries('destinations');
   return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
 }
 
+const lang = langOf(Astro.url);
+const es_ = lang === 'es';
+const t = tr(lang);
+const url = urlFor(lang);
+const site = es_ ? es : en;
+const { strip, spainFaq } = spainFor(lang);
 const { entry } = Astro.props;
 const d = entry.data;
 const { Content } = await render(entry);
@@ -27,21 +52,90 @@ const path = url.destination(entry.id);
 
 // The country page lists the cities that live under it (spain/barcelona under spain).
 const cities = d.kind === 'country'
-  ? (await listableEntries('destinations')).filter((e) => e.id.startsWith(`${entry.id}/`)).sort((a, b) => a.data.order - b.data.order)
+  ? (await listableEntries('destinations', lang)).filter((e) => e.id.startsWith(`${entry.id}/`)).sort((a, b) => a.data.order - b.data.order)
   : [];
 // Cases do not carry a destination: a destination page shows the published cases it lists in `related`.
-const cases = (await publishedCases()).filter((c) => d.related.includes(c.id));
+const cases = (await publishedCases(undefined, lang)).filter((c) => d.related.includes(c.id));
+// City template: a city file with a `page` block uses the new layout (hero, at a glance, what we love, our work, calendar, what we love, tips, our work, FAQ).
+const city = d.page;
+const cityWork = city ? await cityCases(d.requestSlug, lang) : [];
+// Tips of the city + the block common to every city of Spain.
+// The common belongings block goes with the tips: no tips yet, no section (and no belongings block).
+const tips = city && city.tips.length > 0 ? [...city.tips.map((t) => ({ label: t.title, value: t.text })), ...(entry.id.startsWith('spain/') ? [belongingsTip(city.belongingsIntro, lang)] : [])] : [];
+// FAQ of a city page: only questions with real text.
+const cityFaq = d.faq.filter((i) => !/PENDIENTE/.test(`${i.q}${i.a}`));
 const crumbs = [
-  { label: 'Home', href: '/' },
-  { label: 'Destinations', href: url.destinations },
+  { label: t('Home'), href: url.home },
+  { label: t('Destinations'), href: url.destinations },
   // Only Spain has a country page; Portugal, Italy and the Czech Republic redirect to /destinations/.
-  ...(entry.id.startsWith('spain/') ? [{ label: 'Spain', href: url.destination('spain') }] : []),
+  ...(entry.id.startsWith('spain/') ? [{ label: t('Spain'), href: url.destination('spain') }] : []),
   { label: d.name, href: path },
 ];
+// The Spain page (/destinations/spain/) has its own layout: hero, photo strip, why Spain, choose your city, combine cities, when to come, experiences, our work, FAQ.
+const isSpain = entry.id === 'spain';
+const heroPhotos = import.meta.glob<{ default: ImageMetadata }>('../../assets/destinations/*.jpg', { eager: true });
+const photoFile = (name: string) => heroPhotos[`../../assets/destinations/${name}`].default;
+let spainTiles: { city: string; href: string; label: string; alt: string; webp: string; jpg: string; first?: boolean; pair: number }[] = [];
+let spainCases: Awaited<ReturnType<typeof workCases>> = [];
+if (isSpain) {
+  const all = await allEntries('destinations', lang);
+  const tile = async (src: ImageMetadata) => ({ webp: (await getImage({ src, width: 600, format: 'webp' })).src, jpg: (await getImage({ src, width: 600, format: 'jpeg' })).src });
+  const firsts = await Promise.all(strip.map(async (s, i) => {
+    const hero = all.find((e) => e.id === s.id)!.data.page!.hero;
+    return { city: s.id, href: url.destination(s.id), label: s.label1, alt: hero.alt, ...(await tile(hero.src)), first: true, pair: i + strip.length };
+  }));
+  const seconds = await Promise.all(strip.map(async (s, i) => ({ city: s.id, href: url.destination(s.id), label: s.label2, alt: s.alt2, ...(await tile(photoFile(s.file2))), pair: i })));
+  spainTiles = [...firsts, ...seconds];
+  // Cases of Spain (no Andorra, Milan or Lisbon; only cases with photos): the three newest, same cards as the city pages.
+  const spanish = (await workCases(lang)).filter((c) => c.data.images.length > 0 && !/andorra|mil[aá]n|lisbon|lisboa/i.test(`${c.data.title} ${c.data.place ?? ''} ${c.data.tag}`));
+  spainCases = spanish.slice(0, DESTINATION_CASES_MAX);
+}
 ---
 
-<PageLayout title={d.title} description={d.description} path={path} status={d.status} jsonLd={faqJsonLd(d.faq, d.status)}>
-  <PageHero h1={d.h1} crumbs={crumbs} image={d.image} />
+<PageLayout title={d.title} description={d.description} path={path} status={d.status} jsonLd={[...faqJsonLd(isSpain ? spainFaq : d.faq, isSpain ? 'published' : d.status, lang), ...breadcrumbJsonLd(crumbs, Astro.site!, lang)]} heroFonts>
+  {city ? (
+    <>
+      <HeroDestination city={d.name} heading={d.h1} photo={city.hero} focus={city.hero.focus} creditSlug={city.hero.creditSlug} />
+      <AtAGlance city={d.name} facts={city.facts} />
+      {city.calendar && (
+        <PageSection title={t('Events that affect your event')} id="city-calendar">
+          {city.calendar.intro && <p>{city.calendar.intro}</p>}
+          <div slot="wide"><DestinationCalendar events={city.calendar.events} monthLevels={city.calendar.monthLevels} seasons={city.calendar.seasons} legend={city.calendar.legend} /></div>
+        </PageSection>
+      )}
+      {city.love.length > 0 && <PageSection title={es_ ? `Lo que nos gusta de ${d.name}` : `What we love in ${d.name}`}><LoveCards items={city.love} /></PageSection>}
+      {tips.length > 0 && (
+        <PageSection title={es_ ? `Consejos para organizadores de eventos en ${d.name}` : `Tips for event organisers in ${d.name}`}>
+          <FactRows items={tips} />
+        </PageSection>
+      )}
+      {cityWork.length > 0 && (
+        <PageSection title={es_ ? `Nuestro trabajo en ${d.name}` : `Our work in ${d.name}`}>
+          <div slot="wide"><FeaturedCases entries={cityWork} label={es_ ? `Ver todos los proyectos de ${d.name}` : `See all ${d.name} projects`} href={url.work} /></div>
+        </PageSection>
+      )}
+      {cityFaq.length > 0 && <Faq copy={{ h2: t('FAQ'), items: cityFaq, show: site.faq.show, hide: site.faq.hide }} />}
+    </>
+  ) : isSpain ? (
+    <>
+      <HeroDestination city={t('Spain')} heading={d.h1} photo={{ src: photoFile('spain-hero-plaza-de-espana-seville.jpg'), alt: t('Plaza de España in Seville, with its brick arcades, towers and lamp posts in warm afternoon light') }} focus="center 25%" eyebrowColor="var(--alert)" eyebrow={t('DESTINATIONS · SPAIN')} subtitle={t('Eight cities, one local team. Incentives, meetings and events across Spain since 2008.')} />
+      <PhotoFlapRow custom={spainTiles} />
+      <WhySpain />
+      <ChooseCity />
+      <CombineCities />
+      <WhenToCome />
+      <Experiences />
+      {spainCases.length > 0 && (
+        <PageSection title={t('Our work in Spain')} id="our-work">
+          <div slot="wide"><FeaturedCases entries={spainCases} label={t('See all Spain projects')} href={url.work} /></div>
+        </PageSection>
+      )}
+      <HomeFaq items={spainFaq} title={t('Frequently asked questions')} />
+    </>
+  ) : (
+    <>
+  <TextHero eyebrow="DESTINATIONS" titleLine1={d.h1} />
+  {d.kind === 'country' && <PhotoFlapRow count={8} />}
   <PageSection title={`Why ${d.name} for events`}><Content /></PageSection>
   {cities.length > 0 && (
     <PageSection title={`Cities in ${d.name}`}>
@@ -63,5 +157,12 @@ const crumbs = [
     ]} />
   </PageSection>
   <Faq copy={{ h2: 'FAQ', items: d.faq, show: en.faq.show, hide: en.faq.hide }} />
-  <CtaBand title={`Plan your event in ${d.name}`} label="Request a proposal" href={url.requestFor(d.requestSlug)} />
+    </>
+  )}
+  <CtaBand title={es_ ? `Planifica tu evento en ${d.name}` : `Plan your event in ${d.name}`} label={t('Request a proposal')} href={url.requestFor(d.requestSlug)} whatsapp={isSpain ? contact.whatsappUrl : undefined} />
 </PageLayout>
+
+<style is:global>
+  /* The calendar sits right under the "at a glance" panel (which already has its own bottom padding): half the usual top space, only at that joint. */
+  #city-calendar { padding-top: calc(var(--space-section) * 0.5); }
+</style>

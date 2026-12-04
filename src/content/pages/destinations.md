@@ -1,8 +1,8 @@
 ---
 title: "Destinations in Spain & Europe | CUTT/events"
-description: "[PENDIENTE: 150-160 caracteres]"
+description: "DMC destinations in Spain, Portugal and Italy: Barcelona, Madrid, Valencia, Málaga, Mallorca, Bilbao, Lisbon, Milan and more. Plan your event with CUTT/events."
 h1: "Destinations"
-status: "draft"
+status: "published"
 template: "hub"
 ---
 

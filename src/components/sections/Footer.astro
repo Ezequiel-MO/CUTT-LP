@@ -2,7 +2,8 @@
 import Txt from '../Txt.astro';
 import Icon from '../Icon.astro';
 import type { LandingCopy } from '../../i18n/types';
-import { contact, locales, social } from '../../data/site';
+import { contact, locales, social, whatsappFor } from '../../data/site';
+import { twinPath } from '../../lib/i18n';
 import type { Lang } from '../../i18n/types';
 
 interface Props {
@@ -11,7 +12,13 @@ interface Props {
 }
 
 const { copy, lang } = Astro.props;
-// The last column ("Legal") goes in the bottom strip; the others stay as columns.
+const whatsapp = whatsappFor(lang);
+// The English 404 page is /404.html (there is no /404/ address), so its twin link goes to the home page instead.
+const switchHref = (code: Lang) => {
+  const twin = code === lang ? Astro.url.pathname : twinPath(Astro.url.pathname, code);
+  return twin === '/404/' ? '/' : twin;
+};
+// The last column ("Legal") goes in the legal line; the others become the three link rows.
 const menus = copy.columns.slice(0, -1);
 // Opening hours on two clean lines ("Monday to Friday" / "9:00–18:00 (Spain time)"), each one kept whole.
 const [hoursDays, ...hoursRest] = copy.hours.split(', ');
@@ -20,186 +27,222 @@ const legalLinks = copy.columns.at(-1)!.items.filter((item) => typeof item !== '
 ---
 
 <footer class="site-footer">
-  <div class="wrap">
-    <div class="top">
-      <p class="lead display">{copy.tagline}</p>
-      <a class="hall-action" href={copy.cta.href}>{copy.cta.label}</a>
+  <!-- Contact band: dark ground (--slate, the darkest colour of the palette), light text. -->
+  <div class="band">
+    <div class="wrap">
+      <div class="top">
+        <p class="lead display">{copy.tagline}</p>
+        <a class="hall-action" href={copy.cta.href}>{copy.cta.label}</a>
+      </div>
+
+      <ul class="contact">
+        <li>
+          <span class="ico"><Icon name="pin" label={copy.labels.visit} /></span>
+          <div>
+            <p class="label tag">{copy.labels.visit}</p>
+            <p class="val"><Txt text={copy.address} /></p>
+          </div>
+        </li>
+        <li>
+          <span class="ico"><Icon name="phone" label={copy.labels.call} /></span>
+          <div>
+            <p class="label tag">{copy.labels.call}</p>
+            <p class="val"><a href={contact.phoneHref}>{contact.phone}</a></p>
+          </div>
+        </li>
+        <li>
+          <span class="ico"><Icon name="mail" label={copy.labels.email} /></span>
+          <div>
+            <p class="label tag">{copy.labels.email}</p>
+            <p class="val"><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
+          </div>
+        </li>
+        <li>
+          <a class="ico" href={whatsapp} target="_blank" rel="noopener" tabindex="-1"><Icon name="whatsapp" label={copy.labels.whatsapp} /></a>
+          <div>
+            <p class="label tag">{copy.labels.whatsapp}</p>
+            <p class="val"><a href={whatsapp} target="_blank" rel="noopener noreferrer">{copy.chat}</a></p>
+            <p class="note">{copy.urgent}</p>
+          </div>
+        </li>
+        <li>
+          <span class="ico"><Icon name="clock" label={copy.labels.hours} /></span>
+          <div>
+            <p class="label tag">{copy.labels.hours}</p>
+            <p class="val">{hoursLines.map((line) => <span class="nb">{line}</span>)}</p>
+          </div>
+        </li>
+        {social.length > 0 && (
+          <li class="follow">
+            <div>
+              <p class="label tag">{copy.labels.follow}</p>
+              <ul class="social">
+                {social.map((s) => (
+                  <li><a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}><Icon name={s.icon} label={s.label} /></a></li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        )}
+      </ul>
     </div>
+  </div>
 
-    <ul class="contact">
-      <li>
-        <span class="ico"><Icon name="pin" label={copy.labels.visit} /></span>
-        <div>
-          <p class="label tag">{copy.labels.visit}</p>
-          <p class="val"><Txt text={copy.address} /></p>
-        </div>
-      </li>
-      <li>
-        <span class="ico"><Icon name="phone" label={copy.labels.call} /></span>
-        <div>
-          <p class="label tag">{copy.labels.call}</p>
-          <p class="val"><a href={contact.phoneHref}>{contact.phone}</a></p>
-        </div>
-      </li>
-      <li>
-        <span class="ico"><Icon name="mail" label={copy.labels.email} /></span>
-        <div>
-          <p class="label tag">{copy.labels.email}</p>
-          <p class="val"><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
-        </div>
-      </li>
-      <li>
-        <a class="ico" href={contact.whatsappHref} target="_blank" rel="noopener" tabindex="-1"><Icon name="whatsapp" label={copy.labels.whatsapp} /></a>
-        <div>
-          <p class="label tag">{copy.labels.whatsapp}</p>
-          <p class="val"><a href={contact.whatsappHref} target="_blank" rel="noopener">{contact.whatsappNumber}</a></p>
-          <p class="note">{copy.urgent}</p>
-        </div>
-      </li>
-      <li>
-        <span class="ico"><Icon name="clock" label={copy.labels.hours} /></span>
-        <div>
-          <p class="label tag">{copy.labels.hours}</p>
-          <p class="val">{hoursLines.map((line) => <span class="nb">{line}</span>)}</p>
-        </div>
-      </li>
-    </ul>
+  <!-- Quiet zone: three link rows, then the legal line. -->
+  <div class="quiet">
+    <div class="wrap">
+      <nav class="rows" aria-label={lang === 'es' ? 'Pie de página' : 'Footer'}>
+        {menus.map((column) => (
+          <div class="row">
+            <p class="row-label">{column.heading}</p>
+            <ul class="links">
+              {column.items.map((item) => (
+                <li>{typeof item === 'string' ? item : <a href={item.href}>{item.label}</a>}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
 
-    <div class="cols">
-      {menus.map((column) => (
-        <div>
-          <p class="footer-heading label">{column.heading}</p>
-          <ul>
-            {column.items.map((item) => (
-              <li>{typeof item === 'string' ? item : <a href={item.href}>{item.label}</a>}</li>
+      <div class="fine">
+        <div class="fine-text">
+          <p><Txt text={copy.memberships} /></p>
+          <p>
+            {legalLinks.map((item) => (<><a href={(item as { href: string }).href}>{(item as { label: string }).label}</a>{' · '}</>))}
+            <Txt text={copy.legal} />
+          </p>
+        </div>
+        <div class="fine-side">
+          <ul class="langs" aria-label={copy.languageLabel}>
+            {locales.map((l) => (
+              <li>
+                <a
+                  href={switchHref(l.code)}
+                  hreflang={l.hreflang}
+                  lang={l.code}
+                  aria-label={`${l.label} · ${l.name}`}
+                  aria-current={l.code === lang ? 'page' : undefined}
+                >{l.label}</a>
+              </li>
             ))}
           </ul>
         </div>
-      ))}
-    </div>
-    <ul class="langs label" aria-label={copy.languageLabel}>
-      {locales.map((l) => (
-        <li>
-          <a
-            href={l.href}
-            hreflang={l.code}
-            lang={l.code}
-            aria-label={l.name}
-            aria-current={l.code === lang ? 'page' : undefined}
-          >{l.label}</a>
-        </li>
-      ))}
-    </ul>
-    <p class="cookie-settings"><button type="button" data-cookie-settings>{lang === 'es' ? 'Ajustes de cookies' : 'Cookie settings'}</button></p>
-    <div class="fine">
-      <div class="fine-text">
-        <p><Txt text={copy.memberships} /></p>
-        <p>
-          {legalLinks.map((item) => (<><a href={(item as { href: string }).href}>{(item as { label: string }).label}</a>{' · '}</>))}
-          <Txt text={copy.legal} />
-        </p>
       </div>
-      <ul class="social">
-        {social.map((s) => (
-          <li><a href={s.href} target="_blank" rel="noopener" aria-label={s.label}><Icon name={s.icon} label={s.label} size={20} /></a></li>
-        ))}
-      </ul>
     </div>
   </div>
 </footer>
 
 <style>
-  .site-footer {
-    border-top: 3px solid var(--ink);
-    padding-block: var(--space-7) var(--space-6);
+  /* ---------- Dark contact band ---------- */
+  .band {
+    background: var(--slate);
+    color: var(--hall);
+    --muted: var(--steel-light); /* labels and notes: 5:1 on --slate */
+    padding-block: var(--space-section) calc(var(--space-section) + var(--space-3));
   }
+  .band :focus-visible { outline-color: var(--hall); }
   .top {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4) var(--space-6);
-    margin-bottom: var(--space-6);
+    padding-bottom: var(--space-5);
+    margin-bottom: var(--space-5);
+    border-bottom: 1px solid color-mix(in srgb, var(--hall) 22%, transparent);
   }
-  .lead {
-    font-size: var(--step-2);
-    margin: 0;
-  }
+  .lead { font-size: var(--step-2); margin: 0; }
+  .band .hall-action { border-color: var(--hall); color: var(--hall); }
+  .band .hall-action:hover { background: var(--hall); color: var(--slate); }
+  .band .hall-action:focus-visible { outline-color: var(--hall); }
 
-  /* Contact row: icon + small caps label + value. One column on a phone, 3 + 2 on a tablet, five in a line from 1200px. */
+  /* Contact: icon + small caps label + value. One column on a phone, 3 x 2 from 40rem, six in a line from 75rem. */
   .contact {
     list-style: none;
     margin: 0;
-    padding: var(--space-5) 0 0;
-    border-top: var(--hairline);
+    padding: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5) var(--space-5);
+    gap: var(--space-5);
   }
-  .contact li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); margin: 0; }
+  .contact > li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); margin: 0; }
   .ico { color: var(--alert); line-height: 0; padding-top: 0.1rem; }
   .tag { color: var(--muted); margin: 0 0 var(--space-1); }
   .val { margin: 0; overflow-wrap: anywhere; }
   .nb { display: block; white-space: nowrap; }
   .note { margin: var(--space-1) 0 0; font-size: 0.75rem; color: var(--muted); }
-  @media (min-width: 40rem) { .contact { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  /* From 1200px the address column is wider (1.6fr) so the address takes two or three lines. */
-  @media (min-width: 75rem) { .contact { grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); } }
-
-  .cols {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5) var(--space-4);
-    margin-block: var(--space-5);
-    border-top: var(--hairline);
-    padding-top: var(--space-5);
-  }
-  @media (min-width: 56rem) {
-    .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-  .footer-heading {
-    color: var(--muted);
-    margin: 0 0 var(--space-3);
-  }
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  li + li { margin-top: var(--space-2); }
-  .contact li + li { margin-top: 0; }
-  .langs { display: flex; gap: var(--space-4); margin-bottom: var(--space-4); }
-  .langs li + li { margin-top: 0; }
-  .langs a { color: var(--muted); text-decoration: none; }
-  .langs a:hover { text-decoration: underline; }
-  .langs a[aria-current='page'] { color: inherit; }
-  .cookie-settings { margin: 0 0 var(--space-4); }
-  .cookie-settings button {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
+  .val a { white-space: nowrap; text-decoration: none; transition: text-decoration-color 0.2s ease; }
+  .val a:hover, .val a:focus-visible {
     text-decoration: underline;
-    text-underline-offset: 0.2em;
-    cursor: pointer;
+    text-decoration-color: var(--alert);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
   }
-  .fine {
-    border-top: var(--hairline);
-    padding-top: var(--space-4);
+  /* Follow us: no icon of its own, so its content sits in the value column like the others. */
+  .follow > div { grid-column: 2; }
+  .social { list-style: none; margin: 0 0 0 calc(var(--space-3) * -1); padding: 0; display: flex; flex-wrap: wrap; }
+  .social a {
+    display: flex; align-items: center; justify-content: center;
+    width: 2.75rem; height: 2.75rem; /* 24px icon, 44px target */
+    color: var(--hall); text-decoration: none; transition: color 0.2s ease;
+  }
+  .social a:hover, .social a:focus-visible { color: var(--alert); }
+  @media (min-width: 40rem) { .contact { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* The hours column is the widest line (kept whole), so it gets more room; Follow us only needs its two icons. */
+  /* In the six-column row a longer line (the Spanish hours) may wrap instead of running into the next column. */
+  @media (min-width: 80rem) { .nb { white-space: normal; } }
+  @media (min-width: 80rem) { .contact { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.05fr) minmax(0, 1.12fr) minmax(0, 1.15fr) minmax(0, 1.2fr) minmax(0, 0.8fr); column-gap: var(--space-4); } }
+
+  /* ---------- Quiet zone ---------- */
+  .quiet { padding-block: var(--space-5) var(--space-4); }
+  .rows { display: grid; gap: var(--space-2); }
+  .row { display: flex; flex-direction: column; gap: var(--space-1); }
+  .row-label {
+    margin: 0;
+    flex: none;
+    width: 8.5rem;
+    padding-top: 0.15rem;
+    font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+    font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.5;
     color: var(--muted);
+  }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .links { display: flex; flex-wrap: wrap; font-size: var(--step--1); line-height: 1.6; color: var(--steel-dark); }
+  .links li + li { margin: 0; }
+  .links li:not(:last-child)::after { content: '·' / ''; margin-inline: 0.55em; color: var(--steel-light); }
+  .links a, .fine a, .langs a { text-decoration: none; }
+  /* Touch target of at least 24 px (WCAG 2.2) without changing the look of the line. */
+  .links a, .langs a { display: inline-block; min-height: 24px; line-height: 24px; }
+  .links a:hover, .links a:focus-visible,
+  .fine a:hover, .fine a:focus-visible,
+  .langs a:hover, .langs a:focus-visible {
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em;
+  }
+  @media (min-width: 40rem) {
+    .row { flex-direction: row; align-items: baseline; gap: var(--space-3); }
+  }
+
+  .fine {
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: var(--hairline);
+    display: flex; flex-direction: column; gap: var(--space-3);
+    color: var(--steel-dark);
     font-size: 0.75rem;
   }
   .fine p { margin: 0; }
-  .fine p + p { margin-top: var(--space-2); }
-  /* Legal text on the left, social icons on the right of the same strip; the icons drop below the text on a phone. */
-  .fine { display: flex; flex-direction: column; gap: var(--space-4); }
+  .fine p + p { margin-top: var(--space-1); }
   .fine-text { min-width: 0; }
-  .social { display: flex; gap: var(--space-3); align-items: center; }
-  .social li + li { margin-top: 0; }
-  .social a { display: flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; color: var(--muted); text-decoration: none; transition: color 0.2s ease; }
-  .social a:hover, .social a:focus-visible { color: var(--alert); }
-  @media (min-width: 40rem) {
+  .fine-side { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+  .langs { display: flex; gap: var(--space-3); font-family: var(--font-mono, ui-monospace), ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+  .langs li + li { margin-top: 0; }
+  .langs a[aria-current='page'] { color: var(--ink); }
+  @media (min-width: 56rem) {
     .fine { flex-direction: row; justify-content: space-between; align-items: flex-end; }
+    .fine-side { flex: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .val a, .social a { transition: none; }
   }
 </style>

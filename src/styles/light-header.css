@@ -1,0 +1,19 @@
+/* The shared header on a light page with a text-only hero (.hero-light, see components/TextHero.astro): the solid light look it has on the
+   home page (the home keeps its own copy of these rules in src/pages/index.astro). Only active while a .hero-light is on the page. */
+body:has(.hero-light) .site-header {
+  --hall: #1a1f1d;
+  background: #e9ebe8;
+  box-shadow: 0 1px 0 rgba(26, 31, 29, 0.12);
+}
+body:has(.hero-light) .site-header::before { display: none; }
+body:has(.hero-light) .site-header.is-scrolled {
+  background: rgba(233, 235, 232, 0.94);
+  box-shadow: 0 1px 0 rgba(26, 31, 29, 0.12), 0 8px 24px -16px rgba(26, 31, 29, 0.35);
+}
+body:has(.hero-light) .site-header:has(.menu[open]) { background: #e9ebe8; }
+body:has(.hero-light) .site-header .logo img { filter: invert(1) hue-rotate(180deg) saturate(1.15); }
+body:has(.hero-light) .site-header .langs a { color: rgba(26, 31, 29, 0.62); }
+body:has(.hero-light) .site-header .sep { background: rgba(26, 31, 29, 0.35); }
+body:has(.hero-light) .site-header .menu > summary { border-color: rgba(26, 31, 29, 0.5); }
+body:has(.hero-light) .site-header .menu-panel,
+body:has(.hero-light) .site-header .sub { background: #e9ebe8; }

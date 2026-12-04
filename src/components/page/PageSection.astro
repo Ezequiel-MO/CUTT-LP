@@ -1,20 +1,61 @@
 ---
-// One section of an interior page: the existing "hall" pattern, heading left, content right.
+// One section of an interior page: the existing "hall" pattern, heading left, content right (no `title`: no heading, only the slots).
+// Optional slots: "wide" is a full-width block under the heading row (the whole common container, not the content column),
+// and "below" is more content in the content column after it.
 interface Props {
-  title: string;
+  title?: string;
   id?: string;
+  // With an id and a title: the heading gets the id "<id>-title" and the section is labelled by it (aria-labelledby).
+  labelled?: boolean;
+  // Mono label with its orange line above the heading (same look as the eyebrow of the page heroes). Needs a title.
+  eyebrow?: string;
 }
 
-const { title, id } = Astro.props;
+const { title, id, labelled = false, eyebrow } = Astro.props;
+const titleId = labelled && id && title ? `${id}-title` : undefined;
+const hasWide = Astro.slots.has('wide');
+const hasBelow = Astro.slots.has('below');
 ---
 
-<section class="hall" id={id}>
+<section class="hall" id={id} aria-labelledby={titleId}>
   <div class="wrap board-grid hall-grid">
-    <div class="hall-head">
-      <h2>{title}</h2>
-    </div>
+    {title && (
+      <div class="hall-head">
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h2 id={titleId}>{title}</h2>
+      </div>
+    )}
     <div class="hall-body">
       <slot />
     </div>
+    {hasWide && (
+      <div class="hall-wide">
+        <slot name="wide" />
+      </div>
+    )}
+    {hasBelow && (
+      <div class="hall-body">
+        <slot name="below" />
+      </div>
+    )}
   </div>
 </section>
+
+<style>
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.78rem;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--alert-text);
+  }
+  .eyebrow::before { content: ''; width: 2.25rem; height: 1px; background: currentColor; flex: none; }
+  /* A full-width row: from the left edge of the container (the logo) to its right edge (the header button). */
+  .hall-wide { grid-column: 1 / -1; margin-top: var(--space-3); }
+</style>

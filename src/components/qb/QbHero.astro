@@ -1,0 +1,86 @@
+---
+// Hero of /quote-buddy/: white ground, title, one sentence and two buttons on the left; on the right the annotated overview inside a browser frame, tilted
+// a little and straightened as the visitor scrolls (a soft parallax). The screenshot is the LCP image: eager, fetchpriority high, with its size.
+import '../../styles/light-header.css';
+import QbIcon from './QbIcon.astro';
+import { langOf, tr, urlFor } from '../../lib/i18n';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  shot: { src: string; width: number; height: number; alt: string };
+}
+const { eyebrow, title, subtitle, shot } = Astro.props;
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const url = urlFor(lang);
+---
+
+<section class="hero hero-light" aria-labelledby="qb-hero-title">
+  <div class="inner">
+    <div class="copy">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1 id="qb-hero-title">{title}</h1>
+      {subtitle && <p class="subtitle">{subtitle}</p>}
+      <p class="actions">
+        <a class="btn primary" href={url.quoteBuddyClient}>{t('See how it works')} <QbIcon name="arrow" size={18} /></a>
+        <a class="btn" href={url.request}>{t('Request a proposal')}</a>
+      </p>
+    </div>
+    <div class="stage">
+      <div class="frame" data-tilt>
+        <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img src={shot.src} width={shot.width} height={shot.height} alt={shot.alt} fetchpriority="high" decoding="async" sizes="(min-width: 56rem) 50vw, 100vw" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { background: var(--paper); color: var(--ink); padding: calc(var(--bar-h) + var(--space-5)) 0 var(--space-7); overflow: hidden; }
+  .inner { width: var(--wrap); margin-inline: auto; display: grid; gap: var(--space-6); align-items: center; }
+  @media (min-width: 56rem) { .inner { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: var(--space-7); } }
+
+  .eyebrow { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 var(--space-3); font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.78rem; line-height: 1; text-transform: uppercase; letter-spacing: 0.18em; color: var(--steel-dark); }
+  .eyebrow::before { content: ''; width: 2.25rem; height: 2px; background: var(--alert); flex: none; }
+  h1 { margin: 0 0 var(--space-3); font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-stretch: normal; font-weight: 600; font-size: var(--fs-h1); line-height: 1.05; letter-spacing: 0; color: var(--ink); }
+  .subtitle { margin: 0; max-width: 34rem; font-family: var(--font-hero-text), system-ui, sans-serif; font-style: italic; font-weight: 300; font-size: var(--fs-sub); line-height: 1.5; }
+  .actions { margin: var(--space-5) 0 0; max-width: none; display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 3rem; padding: 0.75rem 1.4rem; border: 1px solid var(--ink); border-radius: 6px; background: transparent; color: var(--ink); font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: 1.1rem; line-height: 1; letter-spacing: 0.07em; text-transform: uppercase; text-decoration: none; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn.primary { background: var(--alert); border-color: var(--alert); color: var(--on-alert); }
+  .btn.primary:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .btn.primary :global(svg) { transition: transform 0.2s ease; }
+  .btn.primary:hover :global(svg) { transform: translateX(3px); }
+  .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  /* Browser frame, tilted; --p goes from 0 (tilted) to 1 (flat) with the first screens of scroll. */
+  .stage { perspective: 1600px; min-width: 0; }
+  .frame {
+    --p: 0;
+    border-radius: 12px; overflow: hidden; background: var(--paper);
+    border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+    box-shadow: 0 30px 60px -28px rgb(32 40 28 / 0.45), 0 6px 18px -8px rgb(32 40 28 / 0.25);
+    transform: rotateY(calc(-10deg * (1 - var(--p)))) rotateX(calc(4deg * (1 - var(--p)))) rotateZ(calc(-1deg * (1 - var(--p))));
+    transform-origin: 40% 50%;
+    will-change: transform;
+  }
+  .bar { display: flex; gap: 6px; padding: 9px 12px; background: color-mix(in srgb, var(--ink) 7%, var(--paper)); border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+  .bar i { width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 25%, var(--paper)); }
+  .bar i:first-child { background: var(--alert); }
+  .frame img { display: block; width: 100%; height: auto; }
+  @media (prefers-reduced-motion: reduce) { .frame { transform: none; will-change: auto; } .btn, .btn.primary :global(svg) { transition: none; } }
+</style>
+
+<script is:inline>
+  (function () {
+    var f = document.querySelector('[data-tilt]');
+    if (!f) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { f.style.setProperty('--p', '1'); return; }
+    var queued = false;
+    function set() { queued = false; var p = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.5))); f.style.setProperty('--p', p.toFixed(3)); }
+    addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(set); } }, { passive: true });
+    set();
+  })();
+</script>

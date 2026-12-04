@@ -1,12 +1,14 @@
 ---
-title: "Benefits of Hybrid Events: Engaging Audiences in Person and Online | CUTT/events"
-description: "[PENDIENTE: 150-160 caracteres]"
+title: "Benefits of Hybrid Events | CUTT/events"
+description: "Hybrid events combine in-person and online audiences. Discover the benefits for conferences and congresses, and how a DMC can widen your reach worldwide."
 h1: "Benefits of Hybrid Events: Engaging Audiences in Person and Online"
-status: draft
+status: published
 category: industry-news
 date: 2024-11-13
 author: "Minerva"
 readingTime: "2 min read"
+# Header image (optional; also the og:image). Put the file in src/assets/blog/ and uncomment:
+# image: { src: "../../assets/blog/FILE.jpg", alt: "Describe the photo" }
 ---
 
 <!-- Old URL: https://cutt.events/benefits-of-hybrid-events-engaging-audiences-in-person-and-online -->

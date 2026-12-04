@@ -1,0 +1,52 @@
+---
+// Home, "Why CUTT/events": three gates of the board (Gate 01-03), same look as the team page numbers: big mono number, Barlow Condensed title, short text.
+import PageSection from '../page/PageSection.astro';
+import { langOf, tr } from '../../lib/i18n';
+
+const t = tr(langOf(Astro.url));
+const chips = ['QUOTING', 'INSPECTION VISITS', 'PLANNING & SHARED FILES', 'SUPPLIER INVOICES & PAYMENTS', 'CLIENT CONTRACTS'].map(t);
+---
+
+<PageSection title={t('Why CUTT/events')} id="why">
+  <p>{t('Three reasons planners keep coming back.')}</p>
+  <div slot="wide">
+    <ol class="gates">
+      <li>
+        <p class="gate"><span class="word">{t('GATE')}</span> <span class="num">01</span></p>
+        <h3>{t('Local soul, not a catalogue.')}</h3>
+        <p>{t('A boutique DMC rooted in Spain since 2008. We design every programme around places we know, in the cities where we work.')}</p>
+      </li>
+      <li>
+        <p class="gate"><span class="word">{t('GATE')}</span> <span class="num">02</span></p>
+        <h3>{t('The people who run the company run your event.')}</h3>
+        <p>{t('Our three partners supervise every project, from the first brief to the last transfer. You always know who is in charge.')}</p>
+      </li>
+      <li>
+        <p class="gate"><span class="word">{t('GATE')}</span> <span class="num">03</span></p>
+        <h3>{t('Our own software keeps everything in one place.')}</h3>
+        <p>{t('We built our own platform to run projects end to end:')}</p>
+        <ul class="chips">
+          {chips.map((chip) => <li>{chip}</li>)}
+        </ul>
+        <p>{t('Everything in one place, for you and for us.')}</p>
+      </li>
+    </ol>
+    {/* Removed until the team bios exist (/team/ is a draft): <p class="more"><a href="/team/">TALK TO THE PEOPLE WHO RUN IT →</a></p> */}
+  </div>
+</PageSection>
+
+<style>
+  .gates { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-6); }
+  @media (min-width: 56rem) { .gates { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .gates > li { border-top: var(--hairline); padding-top: var(--space-3); }
+  .gate { margin: 0 0 var(--space-2); max-width: none; display: flex; align-items: baseline; gap: 0.6rem; font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; color: var(--steel-dark); }
+  .gate .word { font-size: 0.72rem; letter-spacing: 0.16em; }
+  .gate .num { font-size: clamp(2rem, 1.4rem + 2vw, 3rem); line-height: 1; letter-spacing: 0.04em; color: var(--ink); }
+  h3 { margin: 0 0 var(--space-2); font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: var(--step-1); line-height: 1.12; }
+  .gates > li > p:not(.gate) { margin: 0 0 var(--space-3); max-width: none; font-size: 1rem; line-height: 1.5; text-align: left; hyphens: none; }
+  .chips { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .chips li { border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 2px; padding: 0.3rem 0.5rem; font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.68rem; line-height: 1.2; letter-spacing: 0.1em; }
+  .more { margin: var(--space-5) 0 0; max-width: none; }
+  .more a { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.8rem; letter-spacing: 0.16em; color: var(--alert-text); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s ease; }
+  .more a:hover, .more a:focus-visible { border-bottom-color: var(--alert); }
+</style>

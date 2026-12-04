@@ -1,0 +1,185 @@
+---
+// The team of /team/, generated from src/data/team.ts: a row of 6 equal round faces (one line, 6 equal columns; 3 x 2 under 820 px; first name in condensed caps,
+// short role in mono), then, under a hairline, the card of the selected person across the full width: 4:5 photo (240 px) on the left; on the right the full name (H3),
+// role, email (mailto link), bio and two round arrow buttons (previous / next, cyclic).
+// The first person is selected on load. Choosing another one cross-fades the card (250 ms); the cards are stacked in one grid cell, so the height is always the
+// tallest card's and nothing jumps. Faces are buttons (aria-pressed; Tab, and the arrow keys move and select); the card area is aria-live="polite".
+// Under 820 px the card is one column (photo above the text, 220 px at most).
+// A missing photo is not an error: a neutral box with the initials takes its place. Photos go in src/assets/team/.
+// Without JavaScript every card shows, one under the other (no arrow buttons).
+import { Image } from 'astro:assets';
+import type { TeamMember } from '../../data/team';
+import { langOf, tr } from '../../lib/i18n';
+
+interface Props {
+  people: TeamMember[];
+}
+
+const { people } = Astro.props;
+const t = tr(langOf(Astro.url));
+const photos = import.meta.glob<{ default: ImageMetadata }>('../../assets/team/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const photoOf = (file: string) => photos[`../../assets/team/${file}`]?.default;
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0].toUpperCase()).join('');
+const firstName = (name: string) => name.split(/\s+/)[0];
+// tel: link of a phone written with spaces: "+34 647 80 11 60" -> "tel:+34647801160".
+const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
+// Round face: plain cover crop, the same for everyone; `posFace` (or `pos`) only moves the crop vertically. No zoom-out, no blurred background.
+const facePos = (p: TeamMember) => ((p.posFace ?? p.pos) ? `object-position:${p.posFace ?? p.pos}` : undefined);
+---
+
+<div class="roster" data-roster>
+  <ul class="faces" aria-label={t('Choose a team member')}>
+    {people.map((person, i) => {
+      const photo = photoOf(person.photo);
+      return (
+        <li>
+          <button type="button" class="face" data-face={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <span class="avatar">
+              {photo
+                ? <Image src={photo} alt={`${t('Portrait of')} ${person.name}`} widths={[160, 320]} sizes="128px" loading="lazy" style={facePos(person)} />
+                : <span class="ini" aria-hidden="true">{initials(person.name)}</span>}
+            </span>
+            <span class="first">{firstName(person.name)}</span>
+            <span class="short">{person.shortRole}</span>
+          </button>
+        </li>
+      );
+    })}
+  </ul>
+
+  <div class="sheets" aria-live="polite" data-sheets>
+    {people.map((person, i) => {
+      const photo = photoOf(person.photo);
+      return (
+        <article class:list={['sheet', { 'is-current': i === 0 }]} data-sheet={i}>
+          <div class="shot">
+            {photo
+              ? <Image src={photo} alt={person.name} widths={[240, 480]} sizes="240px" loading="lazy" style={person.pos ? `object-position:${person.pos}` : undefined} />
+              : <span class="ini" aria-hidden="true">{initials(person.name)}</span>}
+          </div>
+          <div class="text">
+            <h3>{person.name}</h3>
+            <p class="role label">{person.role}</p>
+            {person.email && <p class:list={['mail', { 'has-tel': person.phone || person.linkedin }]}><a href={`mailto:${person.email}`}>{person.email}</a></p>}
+            {person.phone && <p class:list={['mail', 'tel', { 'has-tel': person.linkedin }]}><a href={telHref(person.phone)}>{person.phone}</a></p>}
+            {person.linkedin && (
+              <p class="mail in">
+                <a href={person.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${t('LinkedIn profile of')} ${person.name}`}>
+                  <svg class="in-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg><span>LinkedIn</span>
+                </a>
+              </p>
+            )}
+            <p class="bio">{person.bio}</p>
+            <div class="nav">
+              <button type="button" class="arrow" data-prev aria-label={t('Previous team member')}><span aria-hidden="true">←</span></button>
+              <button type="button" class="arrow" data-next aria-label={t('Next team member')}><span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-roster]');
+  if (root) {
+    const faces = [...root.querySelectorAll<HTMLButtonElement>('[data-face]')];
+    const sheets = [...root.querySelectorAll<HTMLElement>('[data-sheet]')];
+    root.classList.add('ready'); // from here the cards are stacked and only the selected one shows
+    const current = () => faces.findIndex((face) => face.getAttribute('aria-pressed') === 'true');
+    const select = (index: number, focus = false) => {
+      const next = (index + faces.length) % faces.length;
+      faces.forEach((face, i) => face.setAttribute('aria-pressed', String(i === next)));
+      sheets.forEach((sheet, i) => {
+        sheet.classList.toggle('is-current', i === next);
+        sheet.toggleAttribute('inert', i !== next);
+        sheet.setAttribute('aria-hidden', String(i !== next));
+      });
+      if (focus) faces[next].focus({ preventScroll: true });
+    };
+    faces.forEach((face, i) => {
+      face.addEventListener('click', () => select(i));
+      face.addEventListener('keydown', (event) => {
+        const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
+        if (event.key === 'Home') { event.preventDefault(); select(0, true); }
+        else if (event.key === 'End') { event.preventDefault(); select(faces.length - 1, true); }
+        else if (step) { event.preventDefault(); select(i + step, true); }
+      });
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-prev]').forEach((b) => b.addEventListener('click', () => select(current() - 1)));
+    root.querySelectorAll<HTMLButtonElement>('[data-next]').forEach((b) => b.addEventListener('click', () => select(current() + 1)));
+    select(0);
+  }
+</script>
+
+<style>
+  .roster { width: var(--wrap); margin-inline: auto; }
+
+  /* ---- Faces: 6 equal columns on one line (3 x 2 under 820 px). The on-site block uses the same grid and the same circle size (8 rem = 128 px). ---- */
+  .faces { list-style: none; margin: 0; padding: var(--space-2) 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); }
+  @media (min-width: 51.25rem) { .faces { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  .face { appearance: none; display: flex; flex-direction: column; align-items: center; width: 100%; padding: 0; border: 0; background: none; color: var(--ink); text-align: center; cursor: pointer; }
+  .avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: 100%;
+    max-width: 8rem;
+    aspect-ratio: 1;
+    margin-bottom: var(--space-3);
+    overflow: hidden;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--steel) 22%, var(--hall));
+    transition: transform 0.3s ease, box-shadow 0.2s ease;
+  }
+  .avatar :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+  .ini { font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; letter-spacing: 0.06em; color: var(--steel-dark); }
+  .avatar .ini { font-size: var(--step-3); }
+  .face:hover .avatar { transform: scale(1.04); }
+  /* The selected face has a ring in the accent colour, with a small gap. */
+  .face[aria-pressed='true'] .avatar { box-shadow: 0 0 0 3px var(--hall), 0 0 0 5px var(--alert); }
+  .face:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
+  .first {
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: var(--step-1);
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .short { margin-top: var(--space-1); font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.68rem; line-height: 1.3; letter-spacing: 0.1em; text-transform: uppercase; color: var(--steel-dark); }
+  @media (prefers-reduced-motion: reduce) { .avatar { transition: none; } .face:hover .avatar { transform: none; } }
+
+  /* ---- Card: full width under a hairline, two columns (photo left, text right) ---- */
+  .sheets { min-width: 0; margin-top: var(--space-6); padding-top: var(--space-6); border-top: var(--hairline); }
+  .sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+  .sheet + .sheet { margin-top: var(--space-6); }
+  @media (min-width: 51.25rem) { .sheet { grid-template-columns: 240px minmax(0, 1fr); gap: var(--space-6); } }
+  .shot { position: relative; display: flex; align-items: center; justify-content: center; width: 220px; max-width: 100%; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 6px; background: color-mix(in srgb, var(--steel) 22%, var(--hall)); }
+  @media (min-width: 51.25rem) { .shot { width: 240px; } }
+  .shot :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+  .shot .ini { font-size: var(--step-4); }
+  h3 { margin: 0 0 var(--space-2); font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: clamp(2.25rem, 5.2vw, 4.5rem); line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); }
+  .role { margin: 0 0 var(--space-2); color: var(--muted); }
+  /* The email in the accent colour, darkened a little so that small mono text reaches AA on the light ground. */
+  .mail { margin: 0 0 var(--space-5); max-width: none; font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.8rem; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+  .mail.has-tel { margin-bottom: var(--space-1); }
+  .mail .in-icon { display: inline-block; vertical-align: -0.1em; margin-right: 0.4em; }
+  .mail a { color: color-mix(in srgb, var(--alert) 65%, var(--ink)); text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 0.2em; }
+  .bio { margin: 0; max-width: none; font-size: clamp(1.125rem, 1.1rem + 0.2vw, 1.3125rem); line-height: 1.55; }
+
+  /* Previous / next: two round buttons under the bio (only with JavaScript). */
+  .nav { display: none; gap: var(--space-3); margin-top: var(--space-5); }
+  .ready .nav { display: flex; }
+  .arrow { appearance: none; display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; padding: 0; border: 1px solid var(--ink); border-radius: 50%; background: none; color: var(--ink); font-size: 1.25rem; line-height: 1; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+  .arrow:hover { background: var(--ink); color: var(--hall); }
+  .arrow:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  /* With JavaScript: all the cards in ONE grid cell (the cell is as tall as the tallest, so the page never jumps); only the selected one shows. */
+  .ready .sheets { display: grid; }
+  .ready .sheet { grid-area: 1 / 1; margin-top: 0; opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0s linear 0.25s; }
+  .ready .sheet.is-current { opacity: 1; visibility: visible; transition: opacity 0.25s ease; }
+  @media (prefers-reduced-motion: reduce) { .ready .sheet, .ready .sheet.is-current { transition: none; } .arrow { transition: none; } }
+</style>

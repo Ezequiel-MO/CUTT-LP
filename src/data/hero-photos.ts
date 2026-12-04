@@ -11,19 +11,21 @@ interface PhotoDef {
   alt: string;
 }
 
+// The first three are chosen by hand: bernabeu, gala-floral, terraza-alella. The rest follow in their previous order:
+// evento-especial, claustro, bodega, cena-exterior, boveda, coctel.
+// "barcelona-incentive-group-dinner-glass-terrace" (Mallorca, traditional dinner) is no longer in the carousel; its files moved to src/assets/interior/.
 const defs: PhotoDef[] = [
-  { src: 'hero-evento-especial', w: 1400, label: 'BARCELONA · SPECIAL EVENT', alt: 'Outdoor gala stage surrounded by climbing plants and flowers' },
-  { src: 'hero-bernabeu', w: 2000, label: 'MADRID · GALA DINNER · REAL MADRID STADIUM', alt: 'Round gala tables set on the pitch of a stadium' },
-  { src: 'hero-cena-exterior-bcn', w: 2000, label: 'BARCELONA · OUTDOOR DINNER', alt: 'Long dinner table by the harbour in Barcelona' },
-  { src: 'hero-gala-bodega', w: 2000, label: 'BARCELONA · GALA DINNER AT CODORNÍU', alt: 'Gala dinner in a historic brick cellar' },
+  { src: 'madrid-bernabeu-stadium-pitch-banquet-tables', w: 2000, label: 'MADRID · GALA DINNER · REAL MADRID STADIUM', alt: "Banquet tables set on the pitch inside a large football stadium in Madrid" },
+  { src: 'granada-gala-dinner-floral-hall-round-tables', w: 2000, label: 'GRANADA · GALA DINNER', alt: "Round banquet tables with floral centrepieces in a bright vaulted hall in Granada" },
+  { src: 'alella-meeting-vineyard-terrace-long-table', w: 2000, label: 'BARCELONA · WINERY LUNCH', alt: "Long table with striped chairs on a terrace overlooking vineyards at sunset" },
+  { src: 'special-event-garden-stage-wildflower-performers', w: 1400, label: 'BARCELONA · SPECIAL EVENT', alt: "Performers in colourful outfits on a garden stage among wildflowers" },
+  { src: 'barcelona-gala-dinner-cloister-pink-lighting', w: 2000, label: 'BARCELONA · GALA DINNER AT CAPELLA', alt: "Round gala tables with white linen in a historic hall lit in warm pink tones" },
+  { src: 'barcelona-gala-dinner-brick-vaulted-cellar', w: 2000, label: 'BARCELONA · GALA DINNER AT CODORNÍU', alt: "Round dinner tables set in a historic brick-vaulted cellar near Barcelona" },
   // { src: 'hero-alicante-teambuilding', w: 2000, label: 'ALICANTE · TEAMBUILDING' }  // PENDIENTE foto
-  { src: 'hero-gala-floral', w: 2000, label: 'GRANADA · GALA DINNER', alt: 'Gala dinner hall with floral decoration' },
-  { src: 'hero-coctel', w: 2000, label: 'BARCELONA · WELCOME COCKTAIL', alt: 'Guests at an evening welcome cocktail on a terrace' },
+  { src: 'barcelona-dinner-table-marina-yachts', w: 2000, label: 'BARCELONA · OUTDOOR DINNER', alt: "Long dinner table on a waterfront terrace facing yachts in Barcelona's marina" },
   // { src: 'hero-malaga-meeting', w: 2000, label: 'MÁLAGA · MEETING' }  // PENDIENTE foto
-  { src: 'hero-terraza-alella', w: 2000, label: 'BARCELONA · WINERY LUNCH', alt: 'Table set for lunch among vineyards' },
-  { src: 'hero-cena-privada-boveda', w: 1620, label: 'MADRID · PRIVATE DINNER', alt: 'Private dinner under a brick vaulted ceiling' },
-  { src: 'hero-cena-grupo', w: 2000, label: 'MALLORCA · TRADITIONAL DINNER', alt: 'Group dinner in a Mallorcan restaurant' },
-  { src: 'hero-gala-claustro', w: 2000, label: 'BARCELONA · GALA DINNER AT CAPELLA', alt: 'Gala dinner in a stone cloister' },
+  { src: 'barcelona-private-dinner-brick-vaulted-cellar', w: 1620, label: 'MADRID · PRIVATE DINNER', alt: "Long banquet table inside a brick vaulted cellar lit by warm wall lights" },
+  { src: 'special-event-cocktail-reception-overhead-crowd', w: 2000, label: 'BARCELONA · WELCOME COCKTAIL', alt: "Overhead view of guests mingling at a cocktail reception on a wooden terrace" },
 ];
 
 export interface HeroPhoto extends PhotoDef {
@@ -32,7 +34,7 @@ export interface HeroPhoto extends PhotoDef {
   large: ImageMetadata; // WebP, `w` px wide
 }
 
-const files = import.meta.glob<ImageMetadata>('../assets/hero/hero-*.{webp,jpg}', { eager: true, import: 'default' });
+const files = import.meta.glob<ImageMetadata>('../assets/hero/*.{webp,jpg}', { eager: true, import: 'default' });
 const file = (name: string): ImageMetadata => {
   const found = files[`../assets/hero/${name}`];
   if (!found) throw new Error(`Hero photo missing in src/assets/hero: ${name}`);
@@ -46,5 +48,3 @@ export const heroPhotos: HeroPhoto[] = defs.map((d) => ({
   large: file(`${d.src}-${d.w}.webp`),
 }));
 
-export const heroSrcset = (p: HeroPhoto) => `${p.small.src} 1000w, ${p.large.src} ${p.w}w`;
-export const heroCaption = (p: HeroPhoto) => p.label;

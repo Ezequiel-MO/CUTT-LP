@@ -7,6 +7,9 @@
   --slate: #1a1f1d;
   --steel: #6b7178;
   --alert: #e85830;
+  /* Small orange text on a light ground (4.6:1 on --hall; --alert itself gives 3:1) and the ink for text ON --alert (5:1). */
+  --alert-text: #b8401c;
+  --on-alert: #111611;
 
   /* Steel tints for small secondary text (same hue): -dark on --hall, -light on --slate. */
   --steel-dark: #5e6369;
@@ -37,6 +40,19 @@
   --step-3: clamp(2rem, 1.4rem + 2vw, 3rem);
   --step-4: clamp(2.75rem, 1.6rem + 4vw, 4.5rem);
   --step-5: clamp(3.5rem, 2rem + 5.5vw, 6rem);
+
+  /* Type tokens: the single source of truth for heading, paragraph and hero-subtitle sizes. No component overrides them. */
+  --fs-h1: clamp(2.5rem, 1.2rem + 2.9vw, 4rem);
+  --fs-h2: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --fs-body: 1rem;
+  --lh-body: 1.55; /* 24.8px at 16px */
+  /* Hero subtitle: the current fluid size, capped at 1.15 x body. */
+  --fs-sub: clamp(1rem, 0.7rem + 0.7vw, 1.15rem);
+  --measure: none; /* one text max-width for every paragraph: the width of its column */
+
+  /* Vertical rhythm: padding of every <section> (top and bottom), and the one gap between paragraphs. */
+  --space-section: clamp(28px, 3.5vw, 40px);
+  --space-p: var(--space-4);
 
   /* The header is fixed: this is its height at the top of the page and once scrolled. Heroes pad their top by --bar-h. */
   --bar-h: 5.5rem;

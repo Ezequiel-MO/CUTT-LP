@@ -1,8 +1,8 @@
 ---
 title: "Team Building in Spain & Europe | CUTT/events"
-description: "[PENDIENTE: 150-160 caracteres]"
+description: "Team building in Spain and Europe with a local DMC: catamaran days, winery cellars, MasterChef contests and more, designed around your group by CUTT/events."
 h1: "Team building in Spain and Europe"
-status: "draft"
+status: "published"
 shortName: "Team building"
 order: 3
 included:
@@ -17,14 +17,28 @@ ideas:
 destinations: []
 related: []
 faq:
-  - q: "[PENDIENTE: pregunta 1]"
-    a: "[PENDIENTE: respuesta 1]"
-  - q: "[PENDIENTE: pregunta 2]"
-    a: "[PENDIENTE: respuesta 2]"
-  - q: "[PENDIENTE: pregunta 3]"
-    a: "[PENDIENTE: respuesta 3]"
-  - q: "[PENDIENTE: pregunta 4]"
-    a: "[PENDIENTE: respuesta 4]"
+  - q: "How far in advance should we book?"
+    a: "Every programme is tailor-made, so the earlier the better. We recommend at least one month to design and coordinate everything."
+  - q: "How much does it cost?"
+    a: "The price depends on the activity and on the number of participants. Tell us your group size, the goal and an approximate budget, and we'll send you a tailored proposal."
+  - q: "How many people can take part?"
+    a: "Our standard minimum is 15 people. The maximum depends on the activity: creative workshops usually work best with 50 to 60 people, while outdoor activities such as tours or CSR actions can host 250 to 300."
+  - q: "How long does an activity last?"
+    a: "Usually 3 to 4 hours, including the initial briefing."
+  - q: "Are the activities suitable for everyone, and in which languages?"
+    a: "Most activities are suitable for all ages, as company teams are usually mixed. We run them in Spanish and English, and if you need another language we bring in staff who speak it."
+  - q: "What happens if it rains?"
+    a: "It depends on the activity. Some can go ahead with a raincoat, others can move indoors, and a few, such as kayak trips or hot-air balloon flights, have to be cancelled when the weather doesn't allow them."
+  - q: "Can the activity be customised?"
+    a: "Always. Every programme is designed around your group and your objectives."
+  - q: "Competitive or collaborative?"
+    a: "Either. We design each activity to order, so we can make it more competitive or more collaborative depending on what you want."
+  - q: "Are the activities safe and insured?"
+    a: "Yes. We and all our suppliers have the required insurance in place, and every activity starts with a safety briefing."
+  - q: "Which activities do clients choose most?"
+    a: "Food experiences such as tapas tours and paella competitions, catamaran trips, bike and e-bike tours, flamenco workshops and mosaic workshops."
+  - q: "What do you need to prepare a proposal?"
+    a: "The number of participants, the objective of the activity and an approximate budget."
 ---
 
 <!-- Old URL: https://cutt.events/teambuilding-activities -->

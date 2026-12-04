@@ -1,5 +1,9 @@
 ---
-// Blog posts as hairline-topped cards: category, title, date and reading time.
+// Blog posts as hairline-topped cards: an optional photo (the article's `image`, 3:2), category, title, and at the foot the date and reading time.
+// Cards of a row have the same height: the text block takes the free space and the date line is pinned to the bottom (under a hairline), so the
+// dates line up across the row whether a card has a photo or not. While NO article of the list has a photo the cards are plain text (compact, no image block,
+// no placeholder). As soon as one has, the cards without a photo get a quiet dark cover with the brand slash (same 3:2 size), so a mixed row never shows an empty gap.
+import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Txt from '../Txt.astro';
 import { blogCategories, url } from '../../lib/content';
@@ -10,30 +14,51 @@ interface Props {
 
 const { posts } = Astro.props;
 const label = (slug: string) => blogCategories.find((c) => c.slug === slug)?.label ?? slug;
-const when = (date: Date) => date.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+// Short month in the cards ('13 Nov 2024'), so the date and the reading time stay on one line in a narrow card.
+const when = (date: Date) => date.toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+const anyPhoto = posts.some((p) => p.data.image);
 ---
 
-{posts.length === 0 ? (
-  <p><Txt text="[PENDIENTE: artículos del blog]" /></p>
-) : (
+{posts.length > 0 && (
   <ul class="posts">
-    {posts.map((post) => (
-      <li>
-        <p class="label meta">{label(post.data.category)}</p>
-        <h3><a href={url.blogPost(post.id)}><Txt text={post.data.h1} /></a></h3>
-        <p class="label meta"><time datetime={post.data.date.toISOString().slice(0, 10)}>{when(post.data.date)}</time> · <Txt text={post.data.readingTime} /></p>
-      </li>
-    ))}
+    {posts.map((post) => {
+      const image = post.data.image;
+      return (
+        <li>
+          {/* The photo links to the article too, but for keyboards and screen readers the title link is the one: this one is skipped. */}
+          {image && (
+            <a class="photo" href={url.blogPost(post.id)} tabindex="-1" aria-hidden="true">
+              <Image src={image.src} alt="" widths={[480, 800]} sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 92vw" loading="lazy" />
+            </a>
+          )}
+          {!image && anyPhoto && <a class="photo cover" href={url.blogPost(post.id)} tabindex="-1" aria-hidden="true"><span class="slash">/</span></a>}
+          <div class="text">
+            <p class="label meta">{label(post.data.category)}</p>
+            <h3><a href={url.blogPost(post.id)}><Txt text={post.data.h1} /></a></h3>
+          </div>
+          <p class="label meta foot"><time datetime={post.data.date.toISOString().slice(0, 10)}>{when(post.data.date)}</time> · <Txt text={post.data.readingTime} /></p>
+        </li>
+      );
+    })}
   </ul>
 )}
 
 <style>
   .posts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--space-6); }
-  li { border-top: var(--hairline); padding-block: var(--space-4) var(--space-5); }
-  h3 { font-size: var(--step-1); margin: var(--space-2) 0; }
+  /* A grid row is as tall as its tallest card; every card stretches to it. */
+  li { display: flex; flex-direction: column; min-width: 0; border-top: var(--hairline); padding-block: var(--space-4) var(--space-5); }
+  .photo { display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 6px; margin-bottom: var(--space-3); background: color-mix(in srgb, var(--steel) 22%, var(--hall)); }
+  /* The cover of a card without a photo (only drawn when other cards of the list have one): the ink green of the site and the slash of the logo. */
+  .cover { position: relative; display: grid; place-items: center; background: var(--ink); }
+  .slash { font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: clamp(5rem, 12vw, 8rem); line-height: 1; color: var(--alert); transform: skewX(-8deg); }
+  .photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .text { flex: 1 1 auto; }
+  h3 { font-size: var(--step-1); margin: var(--space-2) 0 var(--space-3); }
   h3 a { text-decoration: none; }
   h3 a:hover { text-decoration: underline; }
   .meta { color: var(--muted); margin: 0; }
+  /* The date and reading time, pinned to the bottom of the card. */
+  .foot { margin-top: auto; padding-top: var(--space-3); border-top: var(--hairline); }
   @media (min-width: 40rem) { .posts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 64rem) { .posts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>

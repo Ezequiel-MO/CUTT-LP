@@ -1,0 +1,111 @@
+---
+// Cases with no `images` (city pages) show as a framed text card with the type pill, never a photo.
+// "Programmes we've delivered" on the incentive page: case stories in a 2 x 2 grid (one column on a phone). Each card is a photo carousel
+// that only moves on hover or focus (tap on touch screens), then: the mono line (place · year · group), a title, a short text and,
+// when there is one, "The challenge". The entries come from the `cases` collection (frontmatter: images, place, year, group, challenge).
+import CaseCarousel from './CaseCarousel.astro';
+import { caseType } from '../lib/cases';
+import '../styles/type-tag.css';
+import type { CollectionEntry } from 'astro:content';
+
+// `showType` (/work/): the programme-type pill under each photo (same pill as the /programmes/ photo row) and a data-programme attribute
+// on each card, for the filter of that page. `sizes`: the width the photo takes (for the srcset).
+interface Props {
+  entries: CollectionEntry<'cases'>[];
+  showType?: boolean;
+  sizes?: string;
+  // Names of photos the same page already shows (e.g. in its cards): they get alt="" here so the page never repeats an alt.
+  skipAlt?: string[];
+}
+
+const { entries, showType = false, sizes = '(max-width: 767px) 100vw, 420px', skipAlt = [] } = Astro.props;
+// The text of a case can have several paragraphs, separated by a blank line.
+const paragraphs = (text: string) => text.split('\n\n');
+const line = (d: CollectionEntry<'cases'>['data']) => [d.place, d.year, d.group].filter(Boolean).join(' · ');
+---
+
+<ul class="stories">
+  {entries.map((entry) => (
+    <li class:list={['story', { 'no-photo': entry.data.images.length === 0 }]} data-programme={showType ? caseType(entry).key : undefined}>
+      {entry.data.images.length > 0 && (
+        <CaseCarousel
+          images={skipAlt.length ? entry.data.images.map((i) => (skipAlt.includes(i.src) ? { ...i, alt: '' } : i)) : entry.data.images}
+          title={entry.data.title}
+          trigger="hover"
+          maxHeight="none"
+          sizes={sizes}
+        />
+      )}
+      {showType && <p class="kind"><span class={`type-tag t-${caseType(entry).type}`}>{caseType(entry).label}</span></p>}
+      {/* Same order as the cards of /work/: pill, title, mono line (subtitle), text. */}
+      {entry.data.showTitle && <h3>{entry.data.title}</h3>}
+      {line(entry.data) && <p class="meta">{line(entry.data)}</p>}
+      {paragraphs(entry.data.summary).map((para) => <p class="text">{para}</p>)}
+      {entry.data.challenge && (
+        <p class="challenge"><span class="challenge-label">The challenge</span><em>{entry.data.challenge}</em></p>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .stories { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7) var(--space-5); }
+  .story { min-width: 0; }
+  /* A case without photos (city pages): text only, framed, with the type pill on top. Never a stock photo. */
+  .story.no-photo { padding: var(--space-4); border: var(--hairline); border-radius: 2px; align-self: start; }
+  .story.no-photo .kind { margin-top: 0; }
+  .kind { margin: var(--space-3) 0 0; max-width: none; line-height: 0; }
+  .meta {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--steel-dark);
+  }
+  h3 {
+    margin: var(--space-3) 0 var(--space-2);
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.3rem, 1.15rem + 0.45vw, 1.5rem);
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--ink);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  .text { margin: 0; max-width: var(--measure); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink); }
+  .text + .text { margin-top: var(--space-3); }
+  .challenge { margin: var(--space-3) 0 0; max-width: none; padding-left: var(--space-3); border-left: 2px solid var(--alert); }
+  .challenge-label {
+    display: block;
+    margin-bottom: 0.15rem;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--steel-dark);
+  }
+  .challenge em {
+    font-family: var(--font-hero-accent), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.15rem;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  @media (min-width: 40rem) {
+    .stories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* Justified text on desktop, like the rest of the page body. */
+  @media (min-width: 64rem) {
+    .text { text-align: justify; hyphens: auto; text-wrap: pretty; }
+  }
+</style>

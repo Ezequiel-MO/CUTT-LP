@@ -1,0 +1,110 @@
+---
+// Text-only hero of the programmes pages (/programmes/, incentive travel, meetings & congresses, team building, special events).
+// No photo, no band, no box: the text sits on the normal page background, left-aligned on the common container (the same margins as the
+// logo and the header button), and the header takes the light solid look it has on the home page.
+// Composition: orange line + mono eyebrow, H1 on two lines (all Barlow Condensed, dark green; the second line a little lighter), one-line
+// subtitle, and a thin orange line under it that runs from the left edge of the page to the right one. No call to action here: the header has it.
+// Props: eyebrow, titleLine1, titleLine2, subtitle. The two title lines are one H1. `cta` (optional, /for-agencies/): one orange button under the subtitle.
+import '../styles/light-header.css';
+
+interface Props {
+  eyebrow: string;
+  titleLine1: string;
+  titleLine2?: string;
+  subtitle?: string;
+  cta?: { label: string; href: string };
+}
+
+const { eyebrow, titleLine1, titleLine2, subtitle, cta } = Astro.props;
+---
+
+<section class="hero-light" aria-labelledby="text-hero-title">
+  <div class="inner">
+    <p class="eyebrow">{eyebrow}</p>
+    <h1 id="text-hero-title">
+      <span class="line1">{titleLine1}</span>{titleLine2 && ' '}
+      {titleLine2 && <span class="line2">{titleLine2}</span>}
+    </h1>
+    {subtitle && <p class="subtitle">{subtitle}</p>}
+    {cta && <p class="cta"><a class="btn" href={cta.href}>{cta.label}</a></p>}
+  </div>
+  <div class="rule" aria-hidden="true"></div>
+</section>
+
+<style>
+  .hero-light {
+    --gap: 0.8rem;
+    /* No background of its own: the page's. The header is fixed over the top, so pad by its height (as the home hero does). */
+    padding: calc(var(--bar-h) + var(--space-4)) 0 0;
+    color: var(--ink);
+  }
+  .inner { width: var(--wrap); margin-inline: auto; }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 var(--gap);
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.78rem;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--alert-text);
+  }
+  .eyebrow::before { content: ''; width: 2.25rem; height: 1px; background: currentColor; flex: none; }
+
+  /* The home hero's size scale. */
+  h1 {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-stretch: normal;
+    font-weight: 600;
+    font-size: var(--fs-h1);
+    line-height: 1.05;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+  .line1, .line2 { display: block; }
+  /* Same family: a lighter weight and a softer green for the second line. */
+  .line2 { font-weight: 500; color: color-mix(in srgb, var(--ink) 70%, var(--hall)); }
+
+  .subtitle {
+    margin: 0;
+    max-width: none;
+    font-family: var(--font-hero-text), system-ui, sans-serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: var(--fs-sub);
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+
+  /* The optional button (same orange button as the photo hero). */
+  .cta { margin: var(--space-4) 0 0; max-width: none; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid var(--alert);
+    border-radius: 6px;
+    background: var(--alert);
+    color: var(--slate);
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    line-height: 1;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .btn:hover { background: color-mix(in srgb, var(--alert) 85%, white); border-color: color-mix(in srgb, var(--alert) 85%, white); }
+  .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  /* The thin orange line: the whole width of the section (the page), edge to edge. The gap below is the first section's own --space-section padding. */
+  .rule { width: 100%; height: 1px; margin: var(--gap) 0 0; background: var(--alert); }
+</style>

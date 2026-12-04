@@ -2,59 +2,133 @@
 // /programmes/incentive-travel/: this programme has its own page (the generic template is [id].astro, which skips it).
 // Text comes from the brief for this page; the intro, title, description and lists live in src/content/programmes/incentive-travel.md.
 // The page never names the white-label clients.
-import { getEntry, render } from 'astro:content';
 import PageLayout from '../../layouts/PageLayout.astro';
-import PageHero from '../../components/page/PageHero.astro';
+import TextHero from '../../components/TextHero.astro';
+import PhotoFlapRow from '../../components/PhotoFlapRow.astro';
 import PageSection from '../../components/page/PageSection.astro';
+import DarkBand from '../../components/page/DarkBand.astro';
 import LinkList from '../../components/page/LinkList.astro';
-import CardGrid from '../../components/page/CardGrid.astro';
-import CtaBand from '../../components/page/CtaBand.astro';
-import CaseGrid from '../../components/page/CaseGrid.astro';
+import FeaturedCases from '../../components/work/FeaturedCases.astro';
 import WhyUs from '../../components/page/WhyUs.astro';
 import WhereWeDeliver from '../../components/page/WhereWeDeliver.astro';
-import { url } from '../../lib/content';
-import { publishedCases } from '../../lib/cases';
+import Faq from '../../components/sections/Faq.astro';
+import DeparturesBoard from '../../components/DeparturesBoard.astro';
+import RecentProjects from '../../components/page/RecentProjects.astro';
+import { en } from '../../i18n/en';
+import { departures, boardOrder } from '../../data/departures';
+import { localEntry } from '../../lib/content';
+import { es } from '../../i18n/es';
+import { langOf, tr, urlFor } from '../../lib/i18n';
+import { featuredCases } from '../../lib/cases';
+import { faqJsonLd, breadcrumbJsonLd, serviceJsonLd, howToJsonLd } from '../../lib/seo';
+import { heroSubtitle, splitTitle } from '../../lib/hero';
 
-const entry = (await getEntry('programmes', 'incentive-travel'))!;
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const url = urlFor(lang);
+const site = lang === 'es' ? es : en;
+const entry = (await localEntry('programmes', 'incentive-travel', lang))!;
 const d = entry.data;
-const { Content } = await render(entry);
-// Cases come from the `cases` collection (src/content/cases/), filtered by programme.
-const cases = await publishedCases('incentive');
+// Hero (text only): the page's H1, split on two lines, and the first sentence of its intro (src/content/programmes/incentive-travel.md).
+const subtitle = heroSubtitle(entry.body);
+const heroTitle = splitTitle(d.h1, lang === 'es' ? ' en España' : ' in Spain');
+// Case stories come from the `cases` collection (src/content/cases/): incentive cases that have photos (frontmatter `images`).
+const stories = await featuredCases('incentive', lang);
+// Rows of the board: only INCENTIVE projects, live ones first, then newest to oldest (no client names, month and year only).
+// A row is left out when its highlight already appears in one of the case cards above (title, summary or badge), so the panel
+// never repeats a card. "10+ YEARS TOGETHER" matches the badge "Ten years together".
+const plain = (text: string) =>
+  text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\b10\+?/g, 'ten').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const shown = stories.map((c) => plain(`${c.data.title} ${c.data.summary ?? ''} ${c.data.badge ?? ''}`));
+const incentiveRows = boardOrder(
+  departures.filter((row) => row.type === 'INCENTIVE' && !shown.some((text) => text.includes(plain(row.highlight)))),
+);
 const path = url.programme(entry.id);
 const crumbs = [
-  { label: 'Home', href: '/' },
-  { label: 'Programmes', href: url.programmes },
+  { label: t('Home'), href: url.home },
+  { label: t('Programmes'), href: url.programmes },
   { label: d.shortName, href: path },
 ];
 
 const steps = [
-  { title: 'Brief.', body: 'We start with your objective (reward, motivation, client loyalty) and who is travelling: profile, interests and expectations.' },
-  { title: 'Destination and concept.', body: 'We choose where and when according to your brand, the season and how easy it is to reach.' },
-  { title: 'Signature moments.', body: 'Private venues, local experts and behind-the-scenes access, balanced between culture, gastronomy, leisure and team connection.' },
-  { title: 'Delivery.', body: 'Our team is with you on site to look after every detail, from the welcome to the farewell dinner.' },
+  { title: t('Brief.'), body: t('We start with your objective (reward, motivation, client loyalty) and who is travelling: profile, interests and expectations.') },
+  { title: t('Destination and concept.'), body: t('We choose where and when according to your brand, the season and how easy it is to reach.') },
+  { title: t('Signature moments.'), body: t('Private venues, local experts and behind-the-scenes access, balanced between culture, gastronomy, leisure and team connection.') },
+  { title: t('Delivery.'), body: t('Our team is with you on site to look after every detail, from the welcome to the farewell dinner.') },
 ];
 
+// "How an annual incentive reward trip works": five steps. Words in `links` are turned into links to their destination page (first occurrence only).
+const rewardTitle = t('How an annual incentive reward trip works');
+const rewardSteps = [
+  { title: t('Welcome dinner'), body: t('An informal evening at a restaurant or venue, with a strong sense of the destination: traditional food, wine and live entertainment. In Barcelona it can open with castellers; in Madrid, with chotis; flamenco and tuna work in both.'), links: { Barcelona: url.destination('spain/barcelona') } },
+  { title: t('The meeting'), body: t('Some groups hold a formal meeting. Others prefer a trade-fair format, with decorated stations where teams share information in a more relaxed way.') },
+  { title: t('Tours and experiences'), body: t('Guided visits, activities and free time for shopping, with transfers and hostesses coordinating every move.') },
+  { title: t('The gala dinner'), body: t('Usually in a historic building in the city centre. Guests are seated by country, courses alternate with shows and games, and the awards are presented. In Barcelona, La Llotja works well: its courtyard hosts the cocktail, with covered arches if it rains, and it is separate from the dining hall so guests never see the set-up.'), links: { Barcelona: url.destination('spain/barcelona') } },
+  { title: t('After the dinner'), body: t('Most groups return to the hotel; some end the night with a DJ and photo moments, such as a photocall or a 360° booth.') },
+];
+// Splits a text into plain pieces and links (for the words in `links`).
+const withLinks = (text: string, links: Record<string, string> = {}) => {
+  const [word] = Object.keys(links);
+  if (!word) return [{ text }];
+  const i = text.indexOf(word);
+  return i < 0 ? [{ text }] : [{ text: text.slice(0, i) }, { text: word, href: links[word] }, { text: text.slice(i + word.length) }];
+};
+const rewardLd = howToJsonLd({ name: rewardTitle, steps: rewardSteps.map((s) => ({ name: s.title, text: s.body })) }, lang);
 
 {/* CONFIRMAR con Minerva: vuelos y otros servicios incluidos (What's included) */}
-
-const responsible = [
-  { title: 'Suppliers with a sustainability policy.', body: 'When we compare suppliers, we give preference to those who can show it: local, zero-kilometre food, recyclable materials and low-impact choices wherever possible.' },
-  { title: 'Team building with purpose.', body: 'We work with organisations to create CSR team-building activities, for example workshops with mouth and foot painting artists, where your team connects while supporting a social cause.' },
-];
-
 ---
 
-<PageLayout title={d.title} description={d.description} path={path} status={d.status}>
-  <PageHero h1={d.h1} crumbs={crumbs} noMedia>
-    <Content />
-    <a class="cta" href={url.request}>Request a proposal</a>
-  </PageHero>
+<PageLayout title={d.title} description={d.description} path={path} status={d.status} jsonLd={[...faqJsonLd(d.faq, d.status, lang), ...serviceJsonLd({ name: d.shortName, description: d.description, path }, Astro.site!, lang), ...rewardLd, ...breadcrumbJsonLd(crumbs, Astro.site!, lang)]} heroFonts>
+  <TextHero eyebrow={t('INCENTIVE TRAVEL')} titleLine1={heroTitle.title} titleLine2={heroTitle.accent} subtitle={subtitle} />
+  <DarkBand>
+    <PhotoFlapRow types={['incentive']} skip={stories.flatMap((c) => c.data.images.map((i) => i.src))} />
+  </DarkBand>
 
-  <PageSection title="What is an incentive programme?">
-    <p>An incentive programme is a trip designed to recognise performance, motivate teams and strengthen the bond with employees, clients or partners. The best ones are not a list of activities: they are a story, built around a destination that means something and moments made for your group.</p>
+    <PageSection title={t('What is incentive travel?')}>
+      <p>{t('An incentive programme is a trip designed to recognise performance, motivate teams and strengthen the bond with employees, clients or partners. The best ones are not a list of activities: they are a story, built around a destination that means something and moments made for your group.')}</p>
+    </PageSection>
+
+  <PageSection title={t("Programmes we've delivered")}>
+    <p>{t('Some of the experiences we have created for our clients.')}</p>
+    <div slot="wide"><FeaturedCases entries={stories} label={t('See all incentive projects')} filter="incentive" /></div>
+    {/* Replaced by the standard "Recent and upcoming incentive programmes" section below (same board as the home). Previous version, kept for reference:
+    <div slot="wide" class="recent">
+      <h3 class="kicker">MORE RECENT INCENTIVE PROGRAMMES</h3>
+      <DeparturesBoard
+        data={incentiveRows}
+        trimBlank
+        tabletHide={['from']}
+        phoneGroups={[['date', 'city', 'status'], ['highlight'], ['from', 'guests']]}
+        liveLine="INCENTIVE PROGRAMMES · LAST 24 MONTHS"
+        caption="More recent incentive programmes"
+      />
+    </div>
+    */}
   </PageSection>
 
-  <PageSection title="How we design it">
+  <PageSection id="how-a-reward-trip-works" eyebrow={t('INCENTIVE TRAVEL')} title={rewardTitle}>
+    <p>{t('The programmes above share a pattern. Many companies run an incentive all year: employees who reach their targets earn a trip, so every detail is planned to feel like a reward: a five-star hotel, a gala dinner and time to enjoy the city. This is how a typical programme unfolds.')}</p>
+    <ol class="timeline">
+      {rewardSteps.map((step, i) => (
+        <li>
+          <span class="tl-num label" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div>
+            <h3>{step.title}</h3>
+            <p>{withLinks(step.body, step.links).map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p>{t('We manage the transfers, the hostesses, the guides and the coordination on site, so your team can enjoy the evening with the group.')}</p>
+    <p><a class="hall-action" href={url.request}>{t('Request a proposal')}</a></p>
+    <p class="see-also">{t('See also our incentive destinations:')} <a href={url.destination('spain/barcelona')}>Barcelona</a>, <a href={url.destination('spain/madrid')}>Madrid</a>, <a href={url.destination('spain/bilbao')}>Bilbao</a>.</p>
+  </PageSection>
+
+  <RecentProjects title={t('Recent and upcoming incentive programmes')} types={['INCENTIVE']} />
+
+  <PageSection title={t("What's included")}><LinkList items={d.included.map((label) => ({ label }))} /></PageSection>
+
+  <PageSection title={t('How we design')}>
     <ol class="steps">
       {steps.map((step, i) => (
         <li>
@@ -70,39 +144,38 @@ const responsible = [
 
   <WhyUs />
 
-  <PageSection title="What's included"><LinkList items={d.included.map((label) => ({ label }))} /></PageSection>
-
-  <PageSection title="Programmes we've delivered">
-    <p>Some of the experiences we have created for our clients.</p>
-    <CaseGrid entries={cases} />
-  </PageSection>
-
   <WhereWeDeliver />
 
-  <PageSection title="Responsible by design"><CardGrid items={responsible} /></PageSection>
-
-  <CtaBand title="Plan your programme" label="Request a proposal" href={url.request} />
+  {d.faq.length > 0 && <Faq copy={{ h2: t('FAQ'), items: d.faq, show: site.faq.show, hide: site.faq.hide }} />}
 </PageLayout>
 
 <style>
-  .cta {
-    display: inline-block;
-    margin-top: var(--space-3);
-    padding: var(--space-3) var(--space-5);
-    background: var(--alert);
-    border: 1px solid var(--alert);
-    border-radius: 2px;
-    color: var(--slate);
-    font-weight: 700;
-    text-decoration: none;
+  /* The panel is a full-width block of the section (from the logo's edge to the header button's edge). */
+  .kicker {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--steel-dark);
   }
-  .cta:hover { background: color-mix(in srgb, var(--alert) 85%, white); }
-  .cta:focus-visible { outline: 2px solid var(--hall); outline-offset: 3px; }
+  .recent { margin-top: var(--space-5); }
   p a { font-weight: 700; }
   .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--space-6); counter-reset: step; }
   .steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-4); border-top: var(--hairline); padding-block: var(--space-4) var(--space-5); }
   .num { font-family: var(--font-hero-display), var(--font-display), sans-serif; font-size: var(--step-3); line-height: 1; color: var(--steel-dark); }
   .steps h3 { font-size: var(--step-1); margin: 0 0 var(--space-2); }
   .steps p { margin: 0; }
+  /* "How an annual incentive reward trip works": a vertical timeline, one step per row (number in mono, a thin line running down the left). */
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); column-gap: var(--space-3); border-top: var(--hairline); padding-block: var(--space-4) var(--space-5); }
+  .timeline li::before { content: ''; position: absolute; left: 0.45rem; top: 3.1rem; bottom: 0.4rem; width: 1px; background: var(--steel-dark); opacity: 0.35; }
+  .timeline li:last-child::before { display: none; }
+  .tl-num { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.78rem; letter-spacing: 0.14em; line-height: 1.6; color: var(--alert-text); }
+  .timeline h3 { font-size: var(--step-1); margin: 0 0 var(--space-2); }
+  .timeline p { margin: 0; }
+  .see-also { font-size: 0.95rem; }
   @media (min-width: 40rem) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

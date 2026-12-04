@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { LandingCopy, Lang } from '../../i18n/types';
 import { contact, locales } from '../../data/site';
+import { twinPath } from '../../lib/i18n';
 import logo from '../../assets/brand/cutt-logo-landscape-negative-400.png';
 
 interface Props {
@@ -11,6 +12,12 @@ interface Props {
 
 const { copy, lang } = Astro.props;
 const home = locales.find((l) => l.code === lang)!.href;
+// The language switch goes to the same page in the other language; with no twin, to the home page of that language.
+// The English 404 page is /404.html (there is no /404/ address), so its twin link goes to the home page instead.
+const switchHref = (code: Lang) => {
+  const twin = code === lang ? Astro.url.pathname : twinPath(Astro.url.pathname, code);
+  return twin === '/404/' ? '/' : twin;
+};
 const mailto = `mailto:${contact.email}`;
 const emailName = `${lang === 'es' ? 'Correo' : 'Email'} ${contact.email}`;
 ---
@@ -44,10 +51,10 @@ const emailName = `${lang === 'es' ? 'Correo' : 'Email'} ${contact.email}`;
             <li>
               <a
                 class="label"
-                href={l.href}
-                hreflang={l.code}
+                href={switchHref(l.code)}
+                hreflang={l.hreflang}
                 lang={l.code}
-                aria-label={l.name}
+                aria-label={`${l.label} · ${l.name}`}
                 aria-current={l.code === lang ? 'true' : undefined}
               >{l.label}</a>
             </li>
@@ -91,10 +98,10 @@ const emailName = `${lang === 'es' ? 'Correo' : 'Email'} ${contact.email}`;
                 <li>
                   <a
                     class="label"
-                    href={l.href}
-                    hreflang={l.code}
+                    href={switchHref(l.code)}
+                    hreflang={l.hreflang}
                     lang={l.code}
-                    aria-label={l.name}
+                    aria-label={`${l.label} · ${l.name}`}
                     aria-current={l.code === lang ? 'true' : undefined}
                   >{l.label}</a>
                 </li>

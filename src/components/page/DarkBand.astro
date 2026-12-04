@@ -1,0 +1,38 @@
+---
+// Dark rounded band (the same dark green as the Departures panels: --ink) that holds the PHOTO STRIP of a programme page, right under the hero.
+// Wrap the strip in it: <DarkBand><PhotoFlapRow … /></DarkBand>.
+//  - Same container as the rest of the page (var(--wrap)); the strip inside fills the band's content box and loses its own vertical padding.
+//  - Padding --space-5 (--space-4 on a phone). The band starts one --space-section below the hero, the space the strip had on its own;
+//    the block under it brings its own top padding.
+//  - Inside, the colour tokens are inverted (--ink light) and the photo labels are white at 85 %. The coloured type pills keep their colours.
+---
+
+<div class="wrap dark-band">
+  <div class="inner">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .dark-band {
+    margin-top: var(--space-section);
+    padding: var(--space-4);
+    border-radius: clamp(14px, 1.8vw, 24px);
+    background: var(--ink);
+    color: #fff;
+  }
+  @media (min-width: 40rem) {
+    .dark-band { padding: var(--space-5); }
+  }
+
+  /* The ground inside the band is dark: invert the tokens the strip reads (focus rings…). */
+  .inner {
+    --wrap: 100%;
+    --ink: #f2eee8;
+    --steel-dark: rgba(255, 255, 255, 0.72);
+    --muted: rgba(255, 255, 255, 0.72);
+  }
+  .inner :global(.flap-strip) { padding-block: 0; }
+  .inner :global(.lab) { color: rgba(255, 255, 255, 0.85); }
+  .inner :global(a.tile-link:hover .lab) { color: #fff; }
+</style>

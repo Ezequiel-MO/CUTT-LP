@@ -1,12 +1,14 @@
 ---
-title: "The Latest Trends in Corporate Events for 2025 in Spain and Portugal | CUTT/events"
-description: "Explore the latest corporate event trends for 2025, including sustainability, immersive cultural experiences, and hybrid formats."
+title: "Corporate Event Trends 2025, Spain & Portugal | CUTT/events"
+description: "Corporate event trends for 2025 in Spain and Portugal: sustainability, immersive cultural experiences and hybrid formats. Read the CUTT/events guide."
 h1: "The Latest Trends in Corporate Events for 2025 in Spain and Portugal"
-status: draft
+status: published
 category: industry-news
 date: 2025-03-31
 author: "Minerva"
 readingTime: "3 min read"
+# Header image (optional; also the og:image). Put the file in src/assets/blog/ and uncomment:
+# image: { src: "../../assets/blog/FILE.jpg", alt: "Describe the photo" }
 ---
 
 <!-- Old URL: https://cutt.events/corporate-event-trends-2025-spain-portugal -->

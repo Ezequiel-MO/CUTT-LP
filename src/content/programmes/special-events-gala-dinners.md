@@ -1,8 +1,8 @@
 ---
 title: "Special Events & Gala Dinners | CUTT/events"
-description: "[PENDIENTE: 150-160 caracteres]"
-h1: "Special events and gala dinners"
-status: "draft"
+description: "Special events and gala dinners in Spain and Europe: castellers welcomes, historic venues and black-tie nights, designed and run by CUTT/events, a boutique DMC."
+h1: "Special events & gala dinners"
+status: "published"
 shortName: "Special events & gala dinners"
 order: 4
 included:
@@ -17,14 +17,26 @@ ideas:
 destinations: []
 related: []
 faq:
-  - q: "[PENDIENTE: pregunta 1]"
-    a: "[PENDIENTE: respuesta 1]"
-  - q: "[PENDIENTE: pregunta 2]"
-    a: "[PENDIENTE: respuesta 2]"
-  - q: "[PENDIENTE: pregunta 3]"
-    a: "[PENDIENTE: respuesta 3]"
-  - q: "[PENDIENTE: pregunta 4]"
-    a: "[PENDIENTE: respuesta 4]"
+  - q: "How far in advance should we book a gala dinner or special event?"
+    a: "As early as possible. For a gala dinner we recommend at least 4 to 5 months, and more if you have specific dates in mind, since some dates are in high demand."
+  - q: "How much does a gala dinner cost, and what does the price depend on?"
+    a: "It depends on the venue, the number of guests, the menu, the audiovisual production and the entertainment. Every gala is designed to measure, so we start from your number of guests, the goal of the event and an approximate budget, and propose options that fit."
+  - q: "What is the minimum and maximum number of guests?"
+    a: "From around 15 to 20 guests up to 1,000 and beyond. There is no real maximum: we always find the right venue for each occasion."
+  - q: "What does a gala dinner include?"
+    a: "Everything the evening needs: the venue, the catering, the entertainment, the audiovisual production, and the decoration and branding. Each element is designed to measure."
+  - q: "How do you choose the right venue for a gala dinner?"
+    a: "Together with you, based on the number of guests, the style of the event and practical aspects such as capacity, access and the production the space needs. We have worked in places as different as a Gothic chapel in Barcelona's old town, a historic rural estate, a historic building with a courtyard and a municipal pavilion. Historic spaces give a gala its character and often need very little production to be impressive."
+  - q: "What if the venue is hard to reach (old town, no coach access)?"
+    a: "We plan the access in advance. It can be solved with smaller vehicles or a short walk. At one gala in Barcelona's old town, the guests walked about 10 minutes, all dressed in white, and arrived ready to have a good time."
+  - q: "What happens if the weather is bad for an outdoor event?"
+    a: "We prepare a plan B. For the Gala of Les Viles Florides in Encamp, with bad weather forecast, the gala took place at the municipal pavilion."
+  - q: "Can you run an awards ceremony?"
+    a: "Yes. We take care of the script and its adjustments, rehearsals with the host, the ballet and the hostesses, the gala itself and the distribution of gifts."
+  - q: "What kind of entertainment can you provide?"
+    a: "All kinds. We work with the best entertainment and production suppliers, and choose what fits your guests and the occasion."
+  - q: "What information do you need to prepare a proposal?"
+    a: "The number of guests, the goal of the event and an approximate budget."
 ---
 
 <!-- Old URL: https://cutt.events/special-events-themed-dinners -->

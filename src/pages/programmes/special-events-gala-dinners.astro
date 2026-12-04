@@ -1,0 +1,61 @@
+---
+// /programmes/special-events-gala-dinners/: this programme has its own page (the generic template is [id].astro, which skips it).
+// Skeleton, same blocks and components as /programmes/meetings-congresses/: hero, photo row, intro, case stories,
+// FAQ (from the frontmatter `faq` of the programme), "Where we deliver it". Case stories come from the `cases` collection (programme
+// "special-events", with photos in frontmatter `images`), so they appear on their own once those cases exist.
+import PageLayout from '../../layouts/PageLayout.astro';
+import TextHero from '../../components/TextHero.astro';
+import PhotoFlapRow from '../../components/PhotoFlapRow.astro';
+import PageSection from '../../components/page/PageSection.astro';
+import DarkBand from '../../components/page/DarkBand.astro';
+import FeaturedCases from '../../components/work/FeaturedCases.astro';
+import RecentProjects from '../../components/page/RecentProjects.astro';
+import WhereWeDeliver from '../../components/page/WhereWeDeliver.astro';
+import Faq from '../../components/sections/Faq.astro';
+import { en } from '../../i18n/en';
+import { localEntry } from '../../lib/content';
+import { es } from '../../i18n/es';
+import { langOf, tr, urlFor } from '../../lib/i18n';
+import { featuredCases } from '../../lib/cases';
+import { faqJsonLd, breadcrumbJsonLd, serviceJsonLd } from '../../lib/seo';
+import { heroSubtitle, splitTitle } from '../../lib/hero';
+
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const url = urlFor(lang);
+const site = lang === 'es' ? es : en;
+const entry = (await localEntry('programmes', 'special-events-gala-dinners', lang))!;
+const d = entry.data;
+const subtitle = heroSubtitle(entry.body);
+const heroTitle = splitTitle(d.h1, lang === 'es' ? ' y ' : ' & ');
+const path = url.programme(entry.id);
+const stories = await featuredCases('special-events', lang);
+const crumbs = [
+  { label: t('Home'), href: url.home },
+  { label: t('Programmes'), href: url.programmes },
+  { label: d.shortName, href: path },
+];
+---
+
+<PageLayout title={d.title} description={d.description} path={path} status={d.status} jsonLd={[...faqJsonLd(d.faq, d.status, lang), ...serviceJsonLd({ name: d.shortName, description: d.description, path }, Astro.site!, lang), ...breadcrumbJsonLd(crumbs, Astro.site!, lang)]} heroFonts>
+  <TextHero eyebrow={t('SPECIAL EVENTS')} titleLine1={heroTitle.title} titleLine2={heroTitle.accent} subtitle={subtitle} />
+  <DarkBand>
+    <PhotoFlapRow types={['special-event']} skip={stories.flatMap((c) => c.data.images.map((i) => i.src))} />
+  </DarkBand>
+
+    <PageSection title={t('The big occasions')}>
+      <p>{t('Special events can be part of an incentive or meeting programme, or stand on their own as a one-off occasion.')}</p>
+      <p>{t('As standalone events, we organise full-day celebrations such as the annual Gala of Les Viles Florides: an awards ceremony with a complete day of activities, lunch, gala and dinner. We also create team-spirit days, company anniversaries and Christmas dinners for local businesses.')}</p>
+      <p>{t('And for multi-day programmes with international guests, we design the gala dinner as the grand finale: a venue chosen for the occasion, a spectacular audiovisual production, the best entertainment and, of course, outstanding gastronomy.')}</p>
+    </PageSection>
+
+  <PageSection title={t('Related work')}>
+    <div slot="wide"><FeaturedCases entries={stories} label={t('See all special events projects')} filter="special-events" /></div>
+  </PageSection>
+
+  <RecentProjects title={t('Recent and upcoming special events')} types={['SPECIAL EVENT']} />
+
+  <Faq copy={{ h2: t('FAQ'), items: d.faq, show: site.faq.show, hide: site.faq.hide }} />
+
+  <WhereWeDeliver />
+</PageLayout>

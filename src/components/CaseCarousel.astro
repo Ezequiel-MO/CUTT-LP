@@ -1,0 +1,32 @@
+---
+// Photo carousel of a case page (collection "cases", frontmatter `images`): the shared PhotoCarousel with the case photos.
+// Same effect and behaviour as the home's. Full container width but never wider than the smallest native photo (nothing is upscaled),
+// 3:2 and at most 60vh tall (the photos are cropped with object-fit: cover).
+import PhotoCarousel from './PhotoCarousel.astro';
+import { caseSlides, type CaseImage } from '../lib/case-images';
+
+interface Props {
+  images: CaseImage[];
+  title?: string;
+  trigger?: 'auto' | 'hover';
+  maxHeight?: string;
+  sizes?: string;
+  // The carousel at the top of a case page is the LCP image; the ones in cards lower down are lazy.
+  priority?: boolean;
+}
+
+const { images, title, trigger = 'auto', maxHeight = '60vh', sizes = '(max-width: 1290px) 100vw, 1290px', priority = false } = Astro.props;
+const slides = caseSlides(images);
+const maxWidth = `${Math.min(...slides.map((s) => s.w))}px`;
+---
+
+<PhotoCarousel
+  images={slides}
+  aspectRatio="3 / 2"
+  maxHeight={maxHeight}
+  maxWidth={maxWidth}
+  trigger={trigger}
+  ariaLabel={title ? `Photos of ${title}` : 'Photos of the project'}
+  sizes={sizes}
+  priority={priority}
+/>

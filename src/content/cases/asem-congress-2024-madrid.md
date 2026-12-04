@@ -3,6 +3,7 @@ title: "ASEM Congress 2024, Madrid"
 client: "ASEM"
 tag: "Hotel Exe Convention Plaza, Madrid"
 date: "2024"
+city: ["madrid"]
 programme: ["meetings"]
 subprogramme: "meetings"
 summary: "We handled registration and attendee control, with a smooth check-in and personalised accreditation for each participant. We built a dedicated event website and designed the promotional materials, including custom photocalls, so every element reflected the client's goals."

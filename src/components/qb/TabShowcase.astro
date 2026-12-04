@@ -1,0 +1,85 @@
+---
+// "What your client sees": tabs over a set of annotated screenshots with a one-line caption each. Tap a tab to change the screenshot; tap the screenshot for the lightbox
+// (the shared Lightbox component handles `button[data-shot]`). Without JS all the screenshots are shown one under the other.
+interface Shot { src: string; width: number; height: number; alt: string }
+interface Props {
+  title: string;
+  tabsLabel: string;
+  tabs: { label: string; caption: string; shot: Shot }[];
+  enlarge: string;
+}
+const { title, tabsLabel, tabs, enlarge } = Astro.props;
+---
+
+<section class="show" aria-labelledby="qb-show-t" style="--accent:#e6cf94;--on:#20281c">
+  <div class="wrap">
+    <h2 id="qb-show-t" class="rv">{title}</h2>
+    <div class="tabs rv" data-qtabs>
+      <div class="tablist" role="tablist" aria-label={tabsLabel} data-tablist hidden>
+        {tabs.map((tb, i) => (
+          <button type="button" role="tab" id={`qb-tab-${i}`} aria-controls={`qb-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+            <span class="k">{i + 1}</span> {tb.label}
+          </button>
+        ))}
+      </div>
+      {tabs.map((tb, i) => (
+        <figure class="panel" role="tabpanel" id={`qb-panel-${i}`} aria-labelledby={`qb-tab-${i}`} data-panel>
+          <button type="button" class="shot" data-shot data-full={tb.shot.src} data-alt={tb.shot.alt} data-caption={tb.caption} aria-haspopup="dialog" aria-label={`${enlarge}: ${tb.label}`}>
+            <img src={tb.shot.src} width={tb.shot.width} height={tb.shot.height} alt={tb.shot.alt} loading="lazy" decoding="async" />
+          </button>
+          <figcaption>{tb.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .show { background: var(--paper); padding-block: var(--space-7); }
+  h2 { margin: 0 0 var(--space-5); font-size: var(--step-3); line-height: 1; }
+  .tablist { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; padding-bottom: var(--space-3); }
+  .tablist::-webkit-scrollbar { display: none; }
+  .tablist[hidden] { display: none; }
+  .tablist button { flex: none; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.4rem 1rem; border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 4px; background: transparent; color: var(--ink); font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: 1.05rem; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease; }
+  .tablist .k { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.7rem; letter-spacing: 0.1em; opacity: 0.7; }
+  .tablist button:hover { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+  .tablist button[aria-selected='true'] { background: var(--accent); border-color: var(--accent); }
+  .tablist button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .panel { margin: 0 0 var(--space-5); }
+  .panel[hidden] { display: none; }
+  .panel:not([hidden]) { animation: swap 0.45s ease; }
+  @keyframes swap { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .shot { display: block; width: 100%; padding: 0; border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); border-radius: 10px; overflow: hidden; background: var(--paper); box-shadow: 0 24px 44px -28px rgb(32 40 28 / 0.5); cursor: zoom-in; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+  .shot:hover { transform: translateY(-3px); }
+  .shot:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .shot img { display: block; width: 100%; height: auto; }
+  figcaption { margin-top: var(--space-3); font-size: 1.0625rem; line-height: 1.4; }
+  @media (prefers-reduced-motion: reduce) { .panel:not([hidden]) { animation: none; } .shot, .tablist button { transition: none; } .shot:hover { transform: none; } }
+</style>
+
+<script is:inline>
+  (function () {
+    document.querySelectorAll('[data-qtabs]').forEach(function (box) {
+      var list = box.querySelector('[data-tablist]');
+      var tabs = Array.prototype.slice.call(box.querySelectorAll('[role=tab]'));
+      var panels = Array.prototype.slice.call(box.querySelectorAll('[data-panel]'));
+      if (!list || !tabs.length) return;
+      list.hidden = false;
+      function show(i, focus) {
+        tabs.forEach(function (t, j) { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+        panels.forEach(function (p, j) { p.hidden = i !== j; });
+        if (focus) tabs[i].focus();
+      }
+      tabs.forEach(function (t, i) {
+        t.addEventListener('click', function () { show(i); });
+        t.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowRight') { e.preventDefault(); show((i + 1) % tabs.length, true); }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); show((i - 1 + tabs.length) % tabs.length, true); }
+          else if (e.key === 'Home') { e.preventDefault(); show(0, true); }
+          else if (e.key === 'End') { e.preventDefault(); show(tabs.length - 1, true); }
+        });
+      });
+      show(0);
+    });
+  })();
+</script>

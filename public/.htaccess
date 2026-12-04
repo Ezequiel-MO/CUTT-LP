@@ -1,0 +1,121 @@
+# CUTT/events: rules for the Apache of the hosting (IONOS). Astro copies this file to the root of dist/.
+# Keep it in UTF-8.
+# FOR REVIEW before launch: sections 1 (HTTPS and host), 2 (old-site pages) and the template at the end of the redirect block.
+
+# LAUNCH-ONLY-BEGIN (the build removes everything up to LAUNCH-ONLY-END unless it is a launch build: a test/preview build must not force HTTPS or redirect www)
+# 1. HTTPS and one single host. Chosen version: https://cutt.events (WITHOUT www), the same as the canonical and sitemap addresses of the site.
+# www.cutt.events goes straight to https://cutt.events in ONE 301 (no double hop); plain http goes to https keeping the host.
+# If IONOS already forces HTTPS in its panel (SSL / Always use HTTPS), these rules are harmless duplicates.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.cutt\.events$ [NC]
+RewriteRule ^(.*)$ https://cutt.events/$1 [R=301,L]
+# Loop guards: a request counts as secure if Apache says HTTPS is on, OR the port is 443, OR a proxy in front says it came over https.
+# Redirect only when none of the three is true, so a hosting that terminates TLS in front of Apache can never loop.
+RewriteCond %{HTTPS} !=on
+RewriteCond %{SERVER_PORT} !^443$
+RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+</IfModule>
+# LAUNCH-ONLY-END
+
+# 2. 301 redirects: the blog articles of the previous website (their URLs were at the site root) to their new address.
+# The same list exists as redirect pages in astro.config.mjs (a fallback when this file is not active); keep both in step.
+# Each rule matches with or without the closing slash and ignores the case.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# ✨ at the start of the old URL: the browser sends it as %e2%9c%a8, Apache matches the decoded character.
+RewriteRule ^(?:✨|%e2%9c%a8)gala-viles-florides-2025/?$ /blog/viles-florides-gala-2025/ [R=301,L,NC]
+RewriteRule ^corporate-event-trends-2025-spain-portugal/?$ /blog/corporate-event-trends-2025-spain-portugal/ [R=301,L,NC]
+RewriteRule ^understanding-the-new-royal-decree-933-2021-what-it-means-for-tourism/?$ /blog/royal-decree-933-2021-tourism/ [R=301,L,NC]
+RewriteRule ^culinary-experiences-to-wow-your-event-guests/?$ /blog/culinary-experiences-for-event-guests/ [R=301,L,NC]
+RewriteRule ^team-building-spain-portugal/?$ /blog/unusual-team-building-activities-spain-portugal/ [R=301,L,NC]
+RewriteRule ^benefits-of-hybrid-events-engaging-audiences-in-person-and-online/?$ /blog/hybrid-events-benefits/ [R=301,L,NC]
+RewriteRule ^event-planning-essentials-tips-for-a-seamless-corporate-event-in-europe/?$ /blog/event-planning-essentials-corporate-event-europe/ [R=301,L,NC]
+RewriteRule ^the-crypt-of-gaudis-guell-colony/?$ /blog/crypt-of-gaudis-guell-colony/ [R=301,L,NC]
+
+# Pages of the previous website (snapshot of March 2026), same list as astro.config.mjs. REVIEW each target before launch.
+RewriteRule ^incentive-travel-spain/?$ /programmes/incentive-travel/ [R=301,L,NC]
+RewriteRule ^meetings-congresses-spain/?$ /programmes/meetings-congresses/ [R=301,L,NC]
+RewriteRule ^team-building-spain/?$ /programmes/team-building/ [R=301,L,NC]
+RewriteRule ^special-events-gala-dinners-spain/?$ /programmes/special-events-gala-dinners/ [R=301,L,NC]
+RewriteRule ^meetings/?$ /programmes/meetings-congresses/ [R=301,L,NC]
+RewriteRule ^services-success-stories/?$ /programmes/meetings-congresses/ [R=301,L,NC]
+RewriteRule ^teambuilding-activities/?$ /programmes/team-building/ [R=301,L,NC]
+RewriteRule ^motivate-reward-inspire-corporate-incentive-trips/?$ /programmes/incentive-travel/ [R=301,L,NC]
+RewriteRule ^special-events-themed-dinners/?$ /programmes/special-events-gala-dinners/ [R=301,L,NC]
+RewriteRule ^case-studies/?$ /work/ [R=301,L,NC]
+RewriteRule ^about/?$ /team/ [R=301,L,NC]
+RewriteRule ^our-team-your-team/?$ /team/ [R=301,L,NC]
+RewriteRule ^es/dmc-espana/?$ /es/ [R=301,L,NC]
+# Country hubs that have no page of their own.
+RewriteRule ^destinations/(portugal|italy|czech-republic)(/prague)?/?$ /destinations/ [R=301,L,NC]
+RewriteRule ^es/destinos/(portugal|italia)/?$ /es/destinos/ [R=301,L,NC]
+
+# Typical WordPress addresses of the previous website. The slugs of its categories/tags/authors are NOT known: every line marked
+# REVISAR has a destination that is a best guess and has to be confirmed (ideally against Search Console or the old sitemap).
+# /blog/ itself keeps its address (it is a page of the new site), so it has no rule.
+# REVISAR: old categories assumed to have the same slug as the new ones; "visits-events" has no published article yet, so it goes to /blog/
+RewriteRule ^category/(destination-guides|industry-news|our-projects)/?$ /blog/category/$1/ [R=301,L,NC]
+# REVISAR: any other old category, and every tag, goes to the blog home (the tags do not exist on the new site)
+RewriteRule ^category/[^/]+(/page/[0-9]+)?/?$ /blog/ [R=301,L,NC]
+RewriteRule ^tag/.+$ /blog/ [R=301,L,NC]
+# REVISAR: WordPress author pages -> the team page
+RewriteRule ^author/.+$ /team/ [R=301,L,NC]
+# REVISAR: RSS feeds (the new site has none) -> the blog home
+RewriteRule ^(?:blog/|comments/|category/[^/]+/)?feed(?:/(?:rss2?|atom|rdf))?/?$ /blog/ [R=301,L,NC]
+# REVISAR: pagination of the old blog (/page/2/, /blog/page/2/) -> the blog home
+RewriteRule ^(?:blog/)?page/[0-9]+/?$ /blog/ [R=301,L,NC]
+# REVISAR: files of the old media library cannot be mapped one by one: 410 Gone tells search engines to drop them.
+# If some of those images are linked from other websites, replace this with 301 rules to the matching new photos.
+RewriteRule ^wp-content/uploads/ - [G,L]
+# WordPress back doors that do not exist any more: 410 Gone (no redirect to the home page: it would look like a soft 404).
+RewriteRule ^(?:wp-login\.php|wp-admin(?:/.*)?|xmlrpc\.php|wp-json(?:/.*)?)$ - [G,L,NC]
+
+# TEMPLATE for any other old address found in Search Console / the old sitemap (copy, remove the leading # and fill in both addresses):
+# RewriteRule ^old-path-without-leading-slash/?$ /new-path/ [R=301,L,NC]  # REVISAR
+</IfModule>
+
+# ---------------------------------------------------------------------------------------------
+# Speed: compression and browser cache (IONOS / Apache). Each block is wrapped in IfModule, so a missing module never breaks the site.
+# ---------------------------------------------------------------------------------------------
+
+# Compression: Brotli when the server has it, gzip (mod_deflate) always. Images, video and fonts (woff2) are already compressed and left alone.
+<IfModule mod_brotli.c>
+AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/xml application/xml application/xhtml+xml application/javascript text/javascript application/json application/ld+json application/rss+xml image/svg+xml
+</IfModule>
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/xml application/xhtml+xml application/javascript text/javascript application/json application/ld+json application/rss+xml image/svg+xml
+</IfModule>
+
+# Cache-Control.
+<IfModule mod_headers.c>
+# Files in /_astro/ have the hash of their content in the name: they never change, so one year and immutable.
+<If "%{REQUEST_URI} =~ m#^/_astro/#">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</If>
+# Images, video posters and fonts of /public (their names do not change with their content): one year and immutable, as asked.
+# If one of these files is ever replaced, give the new file a new name (or its old address keeps showing the old file for a year).
+<FilesMatch "\.(?i:jpe?g|png|webp|avif|gif|svg|ico|woff2?|mp4|webm)$">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+# HTML and the other pages' data: always ask the server if it changed (a 304 answer costs almost nothing); a new deploy shows at once.
+<FilesMatch "\.(?i:html?|xml|txt|json)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>
+
+# Pages without extension (/team/ is served from /team/index.html): the DirectoryIndex file is HTML too.
+<IfModule mod_headers.c>
+<If "%{REQUEST_URI} =~ m#/$#">
+Header set Cache-Control "no-cache"
+</If>
+</IfModule>
+
+# 404 pages: /404.html for the English site and /es/404/ for the Spanish one (both are real 404 answers, not redirects).
+ErrorDocument 404 /404.html
+<If "%{REQUEST_URI} =~ m#^/es(/|$)#">
+ErrorDocument 404 /es/404/index.html
+</If>

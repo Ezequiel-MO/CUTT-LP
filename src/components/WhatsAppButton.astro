@@ -1,12 +1,14 @@
 ---
 // "Chat on WhatsApp": a plain link with the WhatsApp icon (no floating button, no third-party script). Opens in a new tab.
 import Icon from './Icon.astro';
-import { contact } from '../data/site';
+import { whatsappFor } from '../data/site';
+import { langOf } from '../lib/i18n';
+const lang = langOf(Astro.url);
 ---
 
-<a class="wa" href={contact.whatsappHref} target="_blank" rel="noopener">
+<a class="wa" href={whatsappFor(lang)} target="_blank" rel="noopener noreferrer">
   <Icon name="whatsapp" label="WhatsApp" size={20} />
-  <span>Chat on WhatsApp</span>
+  <span>{lang === 'es' ? 'Escríbenos por WhatsApp' : 'Chat on WhatsApp'}</span>
 </a>
 
 <style>

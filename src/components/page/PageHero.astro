@@ -9,27 +9,24 @@ interface Props {
   h1: string;
   crumbs: { label: string; href: string }[];
   image?: { src: ImageMetadata; alt: string };
-  // A plain dark hero with no image frame (not even the placeholder).
+  // A plain dark hero with no image frame. Without an `image` the frame is not drawn either: no placeholder text, no empty block.
   noMedia?: boolean;
 }
 
 const { h1, crumbs, image, noMedia = false } = Astro.props;
+const showMedia = !noMedia && Boolean(image);
 ---
 
 <section class="page-hero">
   <div class="wrap">
     <Breadcrumbs items={crumbs} />
-    <div class:list={["grid", { solo: noMedia }]}>
+    <div class:list={["grid", { solo: !showMedia }]}>
       <div class="text">
         <h1><Txt text={h1} /></h1>
         <div class="intro"><slot /></div>
       </div>
-      {!noMedia && <figure class="media">
-        {image ? (
-          <Image src={image.src} alt={image.alt} widths={[600, 1200]} sizes="(max-width: 63.99rem) 100vw, 40vw" loading="eager" />
-        ) : (
-          <Txt text="[PENDIENTE: imagen de cabecera]" />
-        )}
+      {showMedia && image && <figure class="media">
+        <Image src={image.src} alt={image.alt} widths={[600, 1200]} sizes="(max-width: 63.99rem) 100vw, 40vw" loading="eager" fetchpriority="high" />
       </figure>}
     </div>
   </div>
@@ -41,7 +38,7 @@ const { h1, crumbs, image, noMedia = false } = Astro.props;
     background: var(--slate);
     color: var(--hall);
     /* The header is fixed over the top of the page: pad by its height. */
-    padding-block: calc(var(--bar-h) + var(--space-5)) var(--space-7);
+    padding-block: calc(var(--bar-h) + var(--space-5)) var(--space-section);
   }
   .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
   h1 { margin: 0 0 var(--space-4); }

@@ -1,12 +1,14 @@
 ---
-title: "Understanding the New Royal Decree 933/2021: What It Means for Tourism | CUTT/events"
-description: "[PENDIENTE: 150-160 caracteres]"
+title: "Royal Decree 933/2021 and Tourism | CUTT/events"
+description: "Royal Decree 933/2021 has applied since 2 December 2024. See what it means for tourism and corporate travel in Spain, and how CUTT/events is adapting."
 h1: "Understanding the New Royal Decree 933/2021: What It Means for Tourism"
-status: draft
+status: published
 category: industry-news
 date: 2024-12-12
 author: "Minerva"
 readingTime: "1 min read"
+# Header image (optional; also the og:image). Put the file in src/assets/blog/ and uncomment:
+# image: { src: "../../assets/blog/FILE.jpg", alt: "Describe the photo" }
 ---
 
 <!-- Old URL: https://cutt.events/understanding-the-new-royal-decree-933-2021-what-it-means-for-tourism -->

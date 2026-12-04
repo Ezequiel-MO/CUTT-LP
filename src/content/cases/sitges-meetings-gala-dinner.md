@@ -1,5 +1,6 @@
 ---
 title: "Three days of meetings, activities and a gala dinner in Sitges"
+metaTitle: "Meetings and Gala Dinner in Sitges"
 tag: "Corporate group · Spain · Around 120 guests"
 programme: ["meetings"]
 subprogramme: "meetings"

@@ -1,21 +1,40 @@
 import type { LandingCopy } from './types';
 
-// Las páginas interiores existen solo en inglés por ahora (pendiente de decisión), así que estos
-// enlaces apuntan a las páginas en inglés para que ninguno dé 404.
+// Páginas de la web en español (/es/). Los enlaces coinciden con las rutas de src/lib/routes.mjs.
 const href = {
-  incentive: '/programmes/incentive-travel/',
-  meetings: '/programmes/meetings-congresses/',
-  teamBuilding: '/programmes/team-building/',
-  specialEvents: '/programmes/special-events-gala-dinners/',
-  destinations: '/destinations/',
-  cases: '/work/',
-  about: '/team/',
-  contact: '/contact/',
-  resources: '/blog/',
-  privacy: '/privacy-policy/',
-  cookies: '/cookies-policy/',
-  legal: '/legal-notice/',
+  programmes: '/es/programas/',
+  incentive: '/es/programas/viajes-de-incentivo/',
+  meetings: '/es/programas/reuniones-y-congresos/',
+  teamBuilding: '/es/programas/team-building/',
+  specialEvents: '/es/programas/eventos-especiales-cenas-de-gala/',
+  destinations: '/es/destinos/',
+  cases: '/es/trabajo/',
+  about: '/es/equipo/',
+  agencies: '/es/para-agencias/',
+  request: '/es/solicitar-propuesta/',
+  // /es/blog/ exists (noindex) but is not linked from the menu or the footer until there are Spanish articles.
+  blog: '/es/blog/',
+  contact: '/es/contacto/',
+  resources: '/es/blog/',
+  privacy: '/es/politica-de-privacidad/',
+  cookies: '/es/politica-de-cookies/',
+  legal: '/es/aviso-legal/',
 };
+
+// Páginas de destino, para el menú y el pie.
+const destinationLinks = [
+  { label: 'España', href: '/es/destinos/espana/' },
+  { label: 'Barcelona', href: '/es/destinos/espana/barcelona/' },
+  { label: 'Madrid', href: '/es/destinos/espana/madrid/' },
+  { label: 'Valencia', href: '/es/destinos/espana/valencia/' },
+  { label: 'Mallorca', href: '/es/destinos/espana/mallorca/' },
+  { label: 'Málaga', href: '/es/destinos/espana/malaga/' },
+  { label: 'Sevilla', href: '/es/destinos/espana/sevilla/' },
+  { label: 'Bilbao', href: '/es/destinos/espana/bilbao/' },
+  { label: 'Alicante', href: '/es/destinos/espana/alicante/' },
+  { label: 'Lisboa', href: '/es/destinos/portugal/lisboa/' },
+  { label: 'Milán', href: '/es/destinos/italia/milan/' },
+];
 
 const services = [
   {
@@ -43,27 +62,45 @@ const services = [
 export const es: LandingCopy = {
   lang: 'es',
   meta: {
-    title: 'DMC España | Incentivos y eventos corporativos | CUTT/events',
+    title: 'DMC en España | Viajes de incentivo y eventos | CUTT/events',
     description:
-      'DMC boutique en España desde 2007. Viajes de incentivo, reuniones, team building y cenas de gala para agencias y empresas. Cuéntanos tu evento.',
+      'DMC boutique en España desde 2008. Viajes de incentivo, congresos y reuniones, team building y cenas de gala para agencias y empresas. Cuéntanos tu evento.',
   },
   header: {
     nav: [
-      { label: 'Programas', href: '#services' },
-      { label: 'Destinos', href: '#destinations' },
-      { label: 'Proyectos', href: '#work' },
-      { label: 'Equipo', href: '#team' },
+      { label: 'Programas', href: href.programmes, children: services.map((s) => ({ label: s.title, href: s.link.href })) },
+      { label: 'Destinos', href: href.destinations, children: destinationLinks },
+      { label: 'Proyectos', href: href.cases },
+      { label: 'Equipo', href: href.about },
     ],
-    cta: { label: 'Pedir propuesta', href: '#brief' },
+    cta: { label: 'Solicitar propuesta', href: href.request },
     overview: 'Resumen',
     languageLabel: 'Idioma',
     menuLabel: 'Menú',
     navLabel: 'Secciones',
   },
+  heroCastells: {
+    eyebrow: 'DMC España y Europa',
+    h1: 'Eventos corporativos y viajes de incentivo,',
+    accent: 'con esencia local',
+    subtitle: 'Nos ocupamos de todo lo demás para que tú te centres en tus invitados.',
+    destinations: ['Barcelona', 'Madrid', 'Valencia', 'Mallorca', 'Lisboa', 'Milán'],
+    primary: { label: 'Solicitar propuesta', href: href.request },
+    secondary: { label: 'Ver nuestros proyectos', href: href.cases },
+    scrollLabel: 'Ir a la siguiente sección',
+    legal: {
+      copyright: '© CUTT/events',
+      links: [
+        { label: 'Política de privacidad', href: href.privacy },
+        { label: 'Política de cookies', href: href.cookies },
+        { label: 'Aviso legal', href: href.legal },
+      ],
+    },
+  },
   hero: {
     h1: 'DMC España: eventos corporativos e incentivos con esencia local',
     support: 'Conocemos el destino a fondo. Tú te centras en tus invitados; nosotros nos ocupamos de todo lo demás.',
-    sub: 'CUTT/events es una DMC boutique con sede en Barcelona. Desde 2007 diseñamos y ejecutamos viajes de incentivo, reuniones y congresos, team building y cenas de gala en España y el sur de Europa para agencias internacionales, incentive houses y planificadores corporativos.',
+    sub: 'CUTT/events es una DMC boutique con sede en Barcelona. Desde 2008 diseñamos y ejecutamos viajes de incentivo, reuniones y congresos, team building y cenas de gala en España y el sur de Europa para agencias internacionales, incentive houses y planificadores corporativos.',
     experience: { figure: 'Casi 20 años', label: 'de experiencia en el sector de eventos en España' },
     media: { label: '[DATO A CONFIRMAR: vídeo o imagen de portada]' },
     primary: { label: 'Pedir propuesta', href: '#brief' },
@@ -145,7 +182,7 @@ export const es: LandingCopy = {
     },
   },
   proof: [
-    { figure: '2007', label: 'Fundada en Valencia; oficina en Barcelona desde alrededor de 2010' },
+    { figure: '2008', label: 'Fundada en Valencia; oficina en Barcelona desde alrededor de 2010' },
     {
       figure: '150–300',
       label: 'Participantes en los grupos de incentivo que hemos gestionado en Barcelona, Madrid, Bilbao y Milán',
@@ -161,18 +198,18 @@ export const es: LandingCopy = {
     cards: [
       {
         title: 'Agencias internacionales',
-        body: 'Tú aportas el cliente y el brief. Nosotros ponemos el equipo local: recintos, proveedores, logística y ejecución en destino. [DATO A CONFIRMAR: condiciones para agencias: tarifas netas o comisión]',
+        body: 'Tú aportas el cliente y el brief. Nosotros ponemos el equipo local: recintos, proveedores, logística y ejecución en destino.',
       },
       {
-        title: 'Incentive houses',
-        body: 'Programas para grupos de 150 a 300 participantes en ciudades como Barcelona, Madrid, Bilbao o Milán, con experiencias exclusivas y una logística impecable.',
+        title: 'Empresas de incentivos',
+        body: 'Programas para grupos de 20 a 650 participantes en ciudades como Barcelona, Madrid, Bilbao o Milán, con experiencias exclusivas y una logística impecable.',
       },
       {
         title: 'Planificadores corporativos',
         body: 'Desde consejos de dirección hasta conferencias internacionales, con web del evento, registro y formatos híbridos cuando los necesites.',
       },
     ],
-    link: { label: 'Cómo trabajamos con agencias', href: '#process' },
+    link: { label: 'Cómo trabajamos con agencias', href: href.agencies },
   },
   services: {
     more: { label: 'Todos los programas', href: '/programmes/' },
@@ -188,7 +225,7 @@ export const es: LandingCopy = {
     spain: [
       'Barcelona (nuestro centro operativo)',
       'Madrid',
-      'Valencia (donde nació CUTT en 2007)',
+      'Valencia (donde nació CUTT en 2008)',
       'Málaga',
       'Mallorca',
       'Sevilla',
@@ -216,7 +253,7 @@ export const es: LandingCopy = {
     pillars: [
       {
         title: 'Conocimiento local, no un directorio',
-        body: 'Empezamos en Valencia en 2007 y operamos desde Barcelona desde [DATO A CONFIRMAR: año exacto de la oficina de Barcelona]. Sabemos qué recinto encaja con cada grupo porque llevamos casi 20 años trabajando con los mismos proveedores locales.',
+        body: 'Empezamos en Valencia en 2008 y operamos desde Barcelona desde [DATO A CONFIRMAR: año exacto de la oficina de Barcelona]. Sabemos qué recinto encaja con cada grupo porque llevamos casi 20 años trabajando con los mismos proveedores locales.',
       },
       {
         title:
@@ -244,7 +281,7 @@ export const es: LandingCopy = {
       },
       {
         title: 'Propuesta',
-        body: 'Volvemos con un programa, opciones de recinto y un presupuesto desglosado en [DATO A CONFIRMAR: plazo de primera propuesta].',
+        body: 'Volvemos con un programa, opciones de recinto y un presupuesto desglosado.',
       },
       {
         title: 'Ajuste',
@@ -255,7 +292,7 @@ export const es: LandingCopy = {
         body: 'Nuestro equipo dirige el evento en destino y la facturación sale del mismo presupuesto.',
       },
     ],
-    cta: { label: 'Empieza con un brief', href: '#brief' },
+    cta: { label: 'Empieza con un brief', href: href.request },
   },
   work: {
     h2: 'Proyectos recientes',
@@ -373,7 +410,7 @@ export const es: LandingCopy = {
       },
       {
         q: '¿Qué tamaño de grupo podéis gestionar?',
-        a: 'Hemos gestionado viajes de incentivo para grupos de 150 a 300 participantes en Barcelona, Madrid, Bilbao y Milán. [DATO A CONFIRMAR: tamaño mínimo y máximo de grupo]',
+        a: 'Hemos gestionado viajes de incentivo para grupos de 20 a 650 invitados en Barcelona, Madrid, Bilbao y Milán.',
       },
       {
         q: '¿Con cuánta antelación debo contactaros?',
@@ -481,30 +518,29 @@ export const es: LandingCopy = {
     },
     button: 'Enviar mi brief',
     success:
-      'Gracias, {name}. Hemos recibido tu brief. [DATO A CONFIRMAR: nombre de quien responde] te escribirá a {email} en [DATO A CONFIRMAR: plazo de respuesta]. ¿Necesitas hablar antes? Escríbenos por WhatsApp al [DATO A CONFIRMAR: nº WhatsApp Business].',
+      'Gracias, {name}. Hemos recibido tu brief. [DATO A CONFIRMAR: nombre de quien responde] te escribirá a {email} en [DATO A CONFIRMAR: plazo de respuesta]. ¿Necesitas hablar antes? Escríbenos por WhatsApp al +34 647 80 11 60.',
     error: 'Algo ha fallado y no hemos podido enviar tu brief. Inténtalo de nuevo o escríbenos a hola@cutt.events.',
     alternatives: { email: '¿Prefieres escribir?', call: 'Llama al', whatsapp: 'WhatsApp' },
   },
   footer: {
     languageLabel: 'Idioma',
     tagline: 'Eventos corporativos con propósito, estilo y esencia local.',
-    address: 'Vallsolana Garden Business Park, Camí de Can Camps, 17-19, 08174 Sant Cugat del Vallès, Barcelona',
-    labels: { visit: 'Visítanos', call: 'Llámanos', email: 'Escríbenos', whatsapp: 'WhatsApp', hours: 'Horario' },
+    address: 'Camí de Can Camps, 17, Vallsolana Garden Business Park, 08174 Sant Cugat del Vallès, Barcelona',
+    labels: { visit: 'Visítanos', call: 'Llámanos', email: 'Escríbenos', whatsapp: 'WhatsApp', hours: 'Horario', follow: 'Síguenos' },
+    chat: 'Escríbenos por WhatsApp',
     hours: 'De lunes a viernes, 9:00–18:00 (hora de España)',
     urgent: 'Para urgencias fuera de horario.',
-    cta: { label: 'Pedir propuesta', href: '#brief' },
+    cta: { label: 'Solicitar propuesta', href: href.request },
     columns: [
-      { heading: 'Servicios', items: services.map((s) => ({ label: s.title, href: s.link.href })) },
-      {
-        heading: 'Destinos',
-        items: ['Barcelona', 'Madrid', 'Valencia', 'Málaga', 'Mallorca', 'Sevilla', 'Bilbao'],
-      },
+      { heading: 'Programas', items: services.map((s) => ({ label: s.title, href: s.link.href })) },
+      { heading: 'Destinos', items: destinationLinks },
       {
         heading: 'Empresa',
         items: [
-          { label: 'Nosotros', href: href.about },
-          { label: 'Casos', href: href.cases },
-          { label: 'Guías', href: href.resources },
+          { label: 'Equipo', href: href.about },
+          { label: 'Proyectos', href: href.cases },
+          { label: 'Para agencias', href: href.agencies },
+          { label: 'QUOTE/buddy', href: '/es/quote-buddy/' },
           { label: 'Contacto', href: href.contact },
         ],
       },
@@ -512,7 +548,7 @@ export const es: LandingCopy = {
         heading: 'Legal',
         items: [
           { label: 'Política de privacidad', href: href.privacy },
-          { label: 'Cookies', href: href.cookies },
+          { label: 'Política de cookies', href: href.cookies },
           { label: 'Aviso legal', href: href.legal },
         ],
       },

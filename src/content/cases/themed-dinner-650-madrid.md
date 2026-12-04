@@ -1,5 +1,6 @@
 ---
 title: "A themed dinner for 650 at the Santiago Bernabéu, Madrid"
+metaTitle: "Themed Dinner for 650 at the Bernabéu"
 tag: "Corporate event · Spain · 650 guests"
 programme: ["special-events"]
 summary: "One of Madrid's most iconic venues, home of Real Madrid, turned into the setting for a themed dinner for 650 guests."

@@ -1,12 +1,14 @@
 ---
-title: "Event Planning Essentials: Tips for a Seamless Corporate Event in Europe | CUTT/events"
-description: "[PENDIENTE: 150-160 caracteres]"
+title: "Event Planning Essentials for Europe | CUTT/events"
+description: "Event planning essentials for a seamless corporate event, congress or incentive trip in Europe: practical tips from a destination management company. Read more."
 h1: "Event Planning Essentials: Tips for a Seamless Corporate Event in Europe"
-status: draft
+status: published
 category: industry-news
 date: 2024-11-13
 author: "Minerva"
 readingTime: "4 min read"
+# Header image (optional; also the og:image). Put the file in src/assets/blog/ and uncomment:
+# image: { src: "../../assets/blog/FILE.jpg", alt: "Describe the photo" }
 ---
 
 <!-- Old URL: https://cutt.events/event-planning-essentials-tips-for-a-seamless-corporate-event-in-europe -->

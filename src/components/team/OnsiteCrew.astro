@@ -1,0 +1,76 @@
+---
+// "ON-SITE TEAM" block of /team/, under the main team and lighter than it: a lot of space above, a hairline across the container, a left-aligned header
+// (mono label with its orange line), then a row of small round faces (same size and same 6-column grid as the main team's) with the full name in condensed caps underneath,
+// then the title (smaller than the page's H1) and a paragraph, about 36 px between label, faces and title. Not interactive: no hover, no selection, no links. Any number of people: 3 per row on a phone,
+// all in one row from a tablet up. Photos in src/assets/team/ (a missing one shows a round neutral box with the initials, never a build error).
+// The alt of a photo is the person's name.
+import { Image } from 'astro:assets';
+import type { OnsiteMember } from '../../data/team';
+
+interface Props {
+  intro: { label: string; title: string; text: string };
+  people: OnsiteMember[];
+}
+
+const { intro, people } = Astro.props;
+const photos = import.meta.glob<{ default: ImageMetadata }>('../../assets/team/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const photoOf = (file: string) => photos[`../../assets/team/${file}`]?.default;
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0].toUpperCase()).join('');
+---
+
+<section class="onsite" aria-labelledby="onsite-title">
+  <div class="inner">
+    <p class="eyebrow">{intro.label}</p>
+    <ul class="crew">
+      {people.map((person) => {
+        const photo = photoOf(person.photo);
+        return (
+          <li>
+            <span class="avatar">
+              {photo
+                ? <Image src={photo} alt={person.name} widths={[200, 400]} sizes="128px" loading="lazy" style={person.pos ? `object-position:${person.pos}` : undefined} />
+                : <span class="ini" role="img" aria-label={person.name}><span aria-hidden="true">{initials(person.name)}</span></span>}
+            </span>
+            <span class="name">{person.name}</span>
+          </li>
+        );
+      })}
+    </ul>
+    <h2 id="onsite-title">{intro.title}</h2>
+    <p class="text">{intro.text}</p>
+  </div>
+</section>
+
+<style>
+  /* About 40 px of air above the line (32 on a phone), then the hairline over the container's width. */
+  .onsite { padding-top: 2rem; }
+  @media (min-width: 64rem) { .onsite { padding-top: 2.5rem; } }
+  .inner { width: var(--wrap); margin-inline: auto; padding-block: 1.5rem var(--space-8); border-top: var(--hairline); }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 2.25rem;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.78rem;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--alert-text);
+  }
+  .eyebrow::before { content: ''; width: 2.25rem; height: 1px; background: currentColor; flex: none; }
+  h2 { margin: 2.25rem 0 var(--space-3); font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: var(--step-3); line-height: 1.05; letter-spacing: 0; color: var(--ink); }
+  /* One line on a desktop: no reading width, the whole container. */
+  .text { margin: 0; max-width: none; }
+
+  /* The SAME grid as the main team's faces (6 equal columns, same gap; 3 columns under 820 px) and the same circle size (8 rem), so each face sits in the column of the one above. */
+  .crew { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); }
+  @media (min-width: 51.25rem) { .crew { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  .crew li { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+  .avatar { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; max-width: 8rem; aspect-ratio: 1; margin-bottom: var(--space-3); overflow: hidden; border-radius: 50%; background: color-mix(in srgb, var(--steel) 22%, var(--hall)); }
+  .avatar :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+  .ini { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: var(--step-2); letter-spacing: 0.06em; color: var(--steel-dark); }
+  .name { font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: var(--step-1); line-height: 1.1; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); overflow-wrap: anywhere; }
+</style>

@@ -1,12 +1,14 @@
 ---
-title: "The Crypt of Gaudi's Güell Colony: A Hidden Architectural Gem | CUTT/events"
-description: "[PENDIENTE: 150-160 caracteres]"
+title: "Gaudí's Crypt at the Güell Colony | CUTT/events"
+description: "Gaudí's crypt at the Güell Colony near Barcelona, built between 1898 and 1914: a hidden architectural gem that can host private events. Read our guide."
 h1: "The Crypt of Gaudi's Güell Colony: A Hidden Architectural Gem"
-status: draft
+status: published
 category: destination-guides
 date: 2023-04-03
 author: "Minerva"
 readingTime: "1 min read"
+# Header image (optional; also the og:image). Put the file in src/assets/blog/ and uncomment:
+# image: { src: "../../assets/blog/FILE.jpg", alt: "Describe the photo" }
 ---
 
 <!-- Old URL: https://cutt.events/the-crypt-of-gaudis-guell-colony -->

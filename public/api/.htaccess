@@ -1,0 +1,7 @@
+# Los archivos de configuración y los datos no se sirven nunca al público.
+<FilesMatch "^config(\.example)?\.php$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "\.(json|log|key)$">
+    Require all denied
+</FilesMatch>

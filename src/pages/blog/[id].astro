@@ -8,7 +8,8 @@ import PostList from '../../components/page/PostList.astro';
 import CtaBand from '../../components/page/CtaBand.astro';
 import Txt from '../../components/Txt.astro';
 import { allEntries, listableEntries, blogCategories, url } from '../../lib/content';
-import { articleJsonLd } from '../../lib/seo';
+import { blogPostingJsonLd } from '../../lib/seo';
+import { team } from '../../data/team';
 
 export async function getStaticPaths() {
   const entries = await allEntries('blog');
@@ -20,7 +21,9 @@ const d = entry.data;
 const { Content } = await render(entry);
 const path = url.blogPost(entry.id);
 const category = blogCategories.find((c) => c.slug === d.category)!;
-const related = (await listableEntries('blog')).filter((p) => p.data.category === d.category && p.id !== entry.id).slice(0, 3);
+// Related articles: the newest of the same category first; if it has fewer than 3 others, the newest of the other categories fill the rest.
+const others = (await listableEntries('blog')).filter((p) => p.id !== entry.id).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const related = [...others.filter((p) => p.data.category === d.category), ...others.filter((p) => p.data.category !== d.category)].slice(0, 3);
 const absolute = new URL(path, Astro.site).href;
 const crumbs = [
   { label: 'Home', href: '/' },
@@ -28,6 +31,11 @@ const crumbs = [
   { label: category.label, href: url.blogCategory(category.slug) },
   { label: d.h1, href: path },
 ];
+// Structured data: the author is a Person only when this full name is on the team page (src/data/team.ts); otherwise the company.
+const AUTHOR_FULL_NAME = 'Minerva Mateo';
+const teamAuthor = team.find((p) => p.name === AUTHOR_FULL_NAME);
+const author = teamAuthor ? { name: teamAuthor.name, person: true } : { name: 'CUTT/events', person: false };
+const imageUrl = d.image ? new URL(d.image.src.src, Astro.site).href : undefined;
 const when = d.date.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
 ---
 
@@ -36,7 +44,9 @@ const when = d.date.toLocaleDateString('en-GB', { year: 'numeric', month: 'long'
   description={d.description}
   path={path}
   status={d.status}
-  jsonLd={articleJsonLd(d, absolute, new URL('/', Astro.site).href)}
+  jsonLd={blogPostingJsonLd(d, { pageUrl: absolute, siteUrl: new URL('/', Astro.site).href, author, imageUrl })}
+  ogImage={d.image?.src.src}
+  ogAlt={d.image?.alt}
 >
   <PageHero h1={d.h1} crumbs={crumbs} image={d.image}>
     <p class="label">
@@ -60,7 +70,7 @@ const when = d.date.toLocaleDateString('en-GB', { year: 'numeric', month: 'long'
     </div>
   </article>
 
-  <PageSection title="Related articles"><PostList posts={related} /></PageSection>
+  {related.length > 0 && <PageSection title="Related articles"><PostList posts={related} /></PageSection>}
   <CtaBand title="Plan your event" label="Request a proposal" href={url.request} />
 </PageLayout>
 

@@ -28,9 +28,12 @@ const destinationLinks = [
   { label: 'Madrid', href: '/destinations/spain/madrid/' },
   { label: 'Valencia', href: '/destinations/spain/valencia/' },
   { label: 'Mallorca', href: '/destinations/spain/mallorca/' },
+  { label: 'Málaga', href: '/destinations/spain/malaga/' },
+  { label: 'Sevilla', href: '/destinations/spain/sevilla/' },
+  { label: 'Bilbao', href: '/destinations/spain/bilbao/' },
+  { label: 'Alicante', href: '/destinations/spain/alicante/' },
   { label: 'Lisbon', href: '/destinations/portugal/lisbon/' },
   { label: 'Milan', href: '/destinations/italy/milan/' },
-  { label: 'Prague', href: '/destinations/czech-republic/prague/' },
 ];
 
 const services = [
@@ -59,9 +62,9 @@ const services = [
 export const en: LandingCopy = {
   lang: 'en',
   meta: {
-    title: 'DMC Spain | Incentive Travel & Corporate Events | CUTT/events',
+    title: 'DMC Spain: Incentive Travel & Corporate Events | CUTT/events',
     description:
-      'Boutique DMC in Spain since 2007. Incentive trips, meetings, team building and gala dinners for agencies and corporates. Send your brief to CUTT/events.',
+      'Boutique DMC in Spain since 2008. Incentive trips, meetings, team building and gala dinners for agencies and corporates. Send your brief to CUTT/events.',
   },
   header: {
     nav: [
@@ -98,7 +101,7 @@ export const en: LandingCopy = {
   hero: {
     h1: 'DMC Spain: Corporate Events & Incentive Travel, Crafted with Local Soul',
     support: 'We know the destination inside out. You focus on your guests; we take care of everything else.',
-    sub: 'CUTT/events is a boutique destination management company based in Barcelona. Since 2007 we have designed and delivered incentive trips, meetings and congresses, team building and gala dinners in Spain and Southern Europe for international agencies, incentive houses and corporate planners.',
+    sub: 'CUTT/events is a boutique destination management company based in Barcelona. Since 2008 we have designed and delivered incentive trips, meetings and congresses, team building and gala dinners in Spain and Southern Europe for international agencies, incentive houses and corporate planners.',
     experience: { figure: 'Nearly 20 years', label: "of experience in Spain's events sector" },
     media: { label: '[DATO A CONFIRMAR: vídeo o imagen de portada]' },
     primary: { label: 'Request a proposal', href: '#brief' },
@@ -180,7 +183,7 @@ export const en: LandingCopy = {
     },
   },
   proof: [
-    { figure: '2007', label: 'Founded in Valencia; Barcelona office open since around 2010' },
+    { figure: '2008', label: 'Founded in Valencia; Barcelona office open since around 2010' },
     {
       figure: '150–300',
       label: 'Participants in the incentive groups we have run in Barcelona, Madrid, Bilbao and Milan',
@@ -196,11 +199,11 @@ export const en: LandingCopy = {
     cards: [
       {
         title: 'International agencies',
-        body: 'You bring the client and the brief. We bring the local ground team: venues, suppliers, logistics and on-site delivery. [DATO A CONFIRMAR: condiciones para agencias: tarifas netas o comisión]',
+        body: 'You bring the client and the brief. We bring the local ground team: venues, suppliers, logistics and on-site delivery.',
       },
       {
         title: 'Incentive houses',
-        body: 'Programmes for groups of 150 to 300 participants in cities such as Barcelona, Madrid, Bilbao or Milan, built around exclusive experiences and flawless logistics.',
+        body: 'Programmes for groups of 20 to 650 participants in cities such as Barcelona, Madrid, Bilbao or Milan, built around exclusive experiences and flawless logistics.',
       },
       {
         title: 'Corporate planners',
@@ -223,7 +226,7 @@ export const en: LandingCopy = {
     spain: [
       'Barcelona (our operational hub)',
       'Madrid',
-      'Valencia (where CUTT began in 2007)',
+      'Valencia (where CUTT began in 2008)',
       'Málaga',
       'Mallorca',
       'Seville',
@@ -251,7 +254,7 @@ export const en: LandingCopy = {
     pillars: [
       {
         title: 'Local knowledge, not a directory',
-        body: 'We started in Valencia in 2007 and have worked from Barcelona since [DATO A CONFIRMAR: año exacto de la oficina de Barcelona]. We know which venue suits which group, because we have worked with the same local suppliers for nearly 20 years.',
+        body: 'We started in Valencia in 2008 and have worked from Barcelona since [DATO A CONFIRMAR: año exacto de la oficina de Barcelona]. We know which venue suits which group, because we have worked with the same local suppliers for nearly 20 years.',
       },
       {
         title:
@@ -401,11 +404,11 @@ export const en: LandingCopy = {
       },
       {
         q: 'Which destinations do you cover?',
-        a: 'Mainly Spain (Barcelona, Madrid, Valencia, Mallorca and Málaga, among others), plus Lisbon, Milan, Prague and other European cities.',
+        a: 'Mainly Spain (Barcelona, Madrid, Valencia, Mallorca and Málaga, among others), plus Lisbon, Milan and other European cities.',
       },
       {
         q: 'What group sizes can you handle?',
-        a: 'We have run incentive trips for groups of 150 to 300 participants in Barcelona, Madrid, Bilbao and Milan. [DATO A CONFIRMAR: tamaño mínimo y máximo de grupo]',
+        a: 'We have run incentive trips for groups of 20 to 650 guests in Barcelona, Madrid, Bilbao and Milan.',
       },
       {
         q: 'How far in advance should I contact you?',
@@ -436,27 +439,27 @@ export const en: LandingCopy = {
     items: {
       barcelona: {
         place: 'Barcelona',
-        alt: 'Barcelona seen from Parc Güell on a hazy morning: the Eixample grid of rooftops, cranes at the Sagrada Família and the sea on the horizon.',
+        alt: "Barcelona skyline seen from Park Güell with the sea and the Sagrada Família in the distance",
       },
       madrid: {
         place: 'Madrid',
-        alt: 'Rooftops in central Madrid in daylight, with an ornate stone building and a clock on its colonnade and a flag in the foreground, and a tall tower in the distance.',
+        alt: "Madrid skyline over historic rooftops in warm evening light",
       },
       valencia: {
         place: 'Valencia',
-        alt: 'The City of Arts and Sciences in Valencia at dusk, with its long white buildings beside a turquoise pool.',
+        alt: "Hemisfèric and the reflecting pool at the City of Arts and Sciences in Valencia",
       },
       bilbao: {
         place: 'Bilbao',
-        alt: 'The Nervión river in Bilbao on an overcast day, with the Ribera market and the riverside housing.',
+        alt: "Colourful buildings along the Nervión river in Bilbao on a grey day",
       },
       'sant-benet': {
         place: 'Sant Benet de Bages',
-        alt: 'The Monastery of Sant Benet de Bages seen across open ground under a blue sky, with its stone walls, round apse and bell towers.',
+        alt: "Romanesque monastery of Sant Benet de Bages with stone walls and bell towers",
       },
       penedes: {
         place: 'Penedès',
-        alt: 'Rows of vines in the Penedès wine country, with a rust-coloured track and low hills under a pale sky.',
+        alt: "Rows of vines on red soil in the Penedès wine region of Catalonia",
       },
     },
   },
@@ -513,15 +516,16 @@ export const en: LandingCopy = {
     },
     button: 'Send my brief',
     success:
-      'Thank you, {name}. We have your brief. [DATO A CONFIRMAR: nombre de quien responde] will write to {email} within [DATO A CONFIRMAR: plazo de respuesta]. Need to talk sooner? WhatsApp us on [DATO A CONFIRMAR: nº WhatsApp Business].',
+      'Thank you, {name}. We have your brief. [DATO A CONFIRMAR: nombre de quien responde] will write to {email} within [DATO A CONFIRMAR: plazo de respuesta]. Need to talk sooner? WhatsApp us on +34 647 80 11 60.',
     error: 'Something went wrong and your brief was not sent. Please try again or email hola@cutt.events.',
     alternatives: { email: 'Prefer to email?', call: 'Call', whatsapp: 'WhatsApp' },
   },
   footer: {
     languageLabel: 'Language',
     tagline: 'Corporate events with purpose, style and local soul.',
-    address: 'Vallsolana Garden Business Park, Camí de Can Camps, 17-19, 08174 Sant Cugat del Vallès, Barcelona',
-    labels: { visit: 'Visit us', call: 'Call us', email: 'Email us', whatsapp: 'WhatsApp', hours: 'Office hours' },
+    address: 'Camí de Can Camps, 17, Vallsolana Garden Business Park, 08174 Sant Cugat del Vallès, Barcelona',
+    labels: { visit: 'Visit us', call: 'Call us', email: 'Email us', whatsapp: 'WhatsApp', hours: 'Office hours', follow: 'Follow us' },
+    chat: 'Chat on WhatsApp',
     hours: 'Monday to Friday, 9:00–18:00 (Spain time)',
     urgent: 'For urgent matters outside office hours.',
     cta: { label: 'Request a proposal', href: href.request },
@@ -534,6 +538,7 @@ export const en: LandingCopy = {
           { label: 'Team', href: href.about },
           { label: 'Work', href: href.cases },
           { label: 'For agencies', href: href.agencies },
+          { label: 'QUOTE/buddy', href: '/quote-buddy/' },
           { label: 'Blog', href: href.blog },
           { label: 'Contact', href: href.contact },
         ],

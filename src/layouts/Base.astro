@@ -1,11 +1,12 @@
 ---
 import type { LandingCopy } from '../i18n/types';
-import { Font, getImage } from 'astro:assets';
-import { contact, locales } from '../data/site';
-import logoAsset from '../assets/brand/cutt-logo-square-positive.png';
-import CookieConsent from '../components/CookieConsent.astro';
+import { Font } from 'astro:assets';
+import { contact, locales, address, social } from '../data/site';
+import { ogFor } from '../data/og-images';
 import '../styles/tokens.css';
 import '../styles/global.css';
+import WhatsAppBubble from '../components/WhatsAppBubble.astro';
+import { hasTwin, twinPath } from '../lib/i18n';
 
 interface Props {
   copy: LandingCopy;
@@ -16,19 +17,21 @@ interface Props {
   path?: string;
   // Draft pages ask search engines not to index.
   noindex?: boolean;
-  // hreflang only links / and /es/. Interior pages have no Spanish twin, so they turn it off.
+  // hreflang between the English and the Spanish page. On by default: it is only written when the page has a twin (src/lib/routes.mjs).
+  // Pages without a twin turn it off (the 404 page, for example).
   alternates?: boolean;
   // Extra JSON-LD blocks (BreadcrumbList, Article, FAQPage…).
   jsonLd?: object[];
-  // Social preview image (1200x630), a path from the site root. Still missing for launch: without it the cards are text only.
+  // Social preview image (1200x630), a path from the site root. Default: the one of the page in src/data/og-images.ts (else the home one).
   ogImage?: string;
+  ogAlt?: string;
   // The castells hero also uses an italic serif and an italic sans (self-hosted, like the others); only the landing that shows it loads them.
   heroFonts?: boolean;
-  // Replaces the automatic robots tag with this exact value (the /alt/ test page: "noindex, nofollow" on every build).
+  // Replaces the automatic robots tag with this exact value (for a page that must be "noindex, nofollow" on every build).
   robots?: string;
 }
 
-const { copy, title = copy.meta.title, description = copy.meta.description, path, noindex = false, alternates = true, jsonLd = [], ogImage, heroFonts = false, robots } = Astro.props;
+const { copy, title = copy.meta.title, description = copy.meta.description, path, noindex = false, alternates = true, jsonLd = [], ogImage: ogImageProp, ogAlt: ogAltProp, heroFonts = false, robots } = Astro.props;
 
 if (!Astro.site) {
   throw new Error('Set `site` in astro.config.mjs: canonical and hreflang URLs must be absolute.');
@@ -36,6 +39,13 @@ if (!Astro.site) {
 const site = Astro.site;
 const current = locales.find((l) => l.code === copy.lang)!;
 const canonical = new URL(path ?? current.href, site).href;
+// Social image: the one passed in, else the page's own (src/data/og-images.ts), else the home one.
+const og = ogImageProp ? { file: ogImageProp, alt: ogAltProp ?? title } : ogFor(path ?? current.href, copy.lang);
+// hreflang pairs (en-GB / es-ES) when this page exists in both languages, plus x-default pointing at the English one.
+const pagePath = path ?? current.href;
+const pairs = alternates && hasTwin(pagePath) ? locales.map((l) => ({ code: l.hreflang, href: new URL(twinPath(pagePath, l.code), site).href })) : [];
+const xDefault = pairs.length ? new URL(twinPath(pagePath, 'en'), site).href : '';
+const ogImage = og.file;
 const others = locales.filter((l) => l.code !== copy.lang);
 
 // Draft builds ask search engines not to index: the copy still has placeholders.
@@ -47,8 +57,9 @@ const allowIndexing = import.meta.env.ALLOW_INDEXING === 'true';
 // hreflang (@astrojs/sitemap, behind ALLOW_INDEXING); logo, streetAddress and
 // sameAs in the JSON-LD below (P-05, P-26).
 
-// Logo as an absolute URL (the square positive mark, built into /_astro/).
-const logo = new URL((await getImage({ src: logoAsset, format: 'png' })).src, site).href;
+// Logo as an absolute URL: the square positive mark, a fixed file in /public (https://cutt.events/cutt-logo.png). Not the processed asset: in dev
+// that one has a local disk path.
+const logo = new URL('/cutt-logo.png', site).href;
 
 // Only confirmed facts. Description is still a placeholder: a launch build fails the placeholder check until it is written.
 const organization = {
@@ -58,12 +69,20 @@ const organization = {
   alternateName: 'Cutting Edge Events',
   url: new URL('/', site).href,
   logo,
-  description: '[PENDIENTE: descripción corta de la empresa]',
-  foundingDate: '2007',
+  description: copy.lang === 'es'
+    ? 'DMC boutique en España y Europa: organizamos reuniones, viajes de incentivo, team building y eventos especiales desde 2008.'
+    : 'Boutique DMC for Spain and Europe, organising meetings, incentives, team building and special events since 2008.',
+  foundingDate: '2008',
   email: contact.email,
   telephone: contact.phone,
-  address: { '@type': 'PostalAddress', addressLocality: 'Barcelona', addressCountry: 'ES' },
+  address: { '@type': 'PostalAddress', ...address },
+  // The same confirmed profiles as the footer (src/data/site.ts).
+  sameAs: social.map((s) => s.href),
 };
+// Spanish pages also say so in their own WebPage block (inLanguage es-ES).
+const webPage = copy.lang === 'es'
+  ? { '@context': 'https://schema.org', '@type': 'WebPage', inLanguage: 'es-ES', name: title, description, url: canonical, isPartOf: { '@type': 'WebSite', name: 'CUTT/events', url: new URL('/es/', site).href, inLanguage: 'es-ES' } }
+  : null;
 ---
 
 <!doctype html>
@@ -77,36 +96,43 @@ const organization = {
     {!robots && !allowIndexing && <meta name="robots" content="noindex, nofollow" />}
     {!robots && allowIndexing && noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
-    {alternates && locales.map((l) => <link rel="alternate" hreflang={l.code} href={new URL(l.href, site).href} />)}
-    {alternates && <link rel="alternate" hreflang="x-default" href={new URL('/', site).href} />}
+    {pairs.map((p) => <link rel="alternate" hreflang={p.code} href={p.href} />)}
+    {xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CUTT/events" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    {ogImage && <meta property="og:image" content={new URL(ogImage, site).href} />}
-    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta property="og:image" content={new URL(ogImage, site).href} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={og.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    {ogImage && <meta name="twitter:image" content={new URL(ogImage, site).href} />}
+    <meta name="twitter:image" content={new URL(ogImage, site).href} />
+    <meta name="twitter:image:alt" content={og.alt} />
     <meta property="og:locale" content={current.ogLocale} />
-    {others.map((l) => <meta property="og:locale:alternate" content={l.ogLocale} />)}
+    {pairs.length > 0 && others.map((l) => <meta property="og:locale:alternate" content={l.ogLocale} />)}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <Font cssVariable="--font-display" preload={[{ subset: 'latin', weight: '700 800', style: 'normal' }]} />
-    <Font cssVariable="--font-text" />
+    {/* The fonts of the first screen are preloaded (latin only): the body text and the condensed one of the header and titles. The others load when used. */}
+    <Font cssVariable="--font-text" preload={[{ subset: 'latin', weight: '400', style: 'normal' }]} />
     <Font cssVariable="--font-mono" />
     {/* Barlow Condensed is also the voice of the header, so every page loads it. */}
-    <Font cssVariable="--font-hero-display" />
+    <Font cssVariable="--font-hero-display" preload={[{ subset: 'latin', weight: '600', style: 'normal' }]} />
     {heroFonts && <Font cssVariable="--font-hero-accent" />}
     {heroFonts && <Font cssVariable="--font-hero-text" />}
     <meta name="generator" content={Astro.generator} />
     <script type="application/ld+json" set:html={JSON.stringify(organization)} />
+    {webPage && <script type="application/ld+json" set:html={JSON.stringify(webPage)} />}
     {jsonLd.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
   </head>
   <body>
     <slot />
-    <CookieConsent lang={copy.lang} />
+    <WhatsAppBubble lang={copy.lang} />
     <script is:inline>
       // UTM support: keep the first campaign tags of the visit so the request form can send them with the enquiry.
       // sessionStorage only, kept for the session, and nothing is sent anywhere by this script.

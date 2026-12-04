@@ -1,0 +1,21 @@
+/* The programme-type pill of the departures board (same mono small caps and colours): under the photos of /programmes/ (PhotoFlapRow)
+   and under the case photos of /work/ (CaseStories). Classes: .type-tag + .t-incentive | .t-meeting | .t-teambuilding | .t-special-event. */
+.type-tag {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 0.625rem;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: var(--alert);
+  color: #111611;
+}
+.type-tag.t-meeting { background: #a9c9a2; color: #20281c; }
+.type-tag.t-teambuilding { background: #1f6f78; color: #f2eee8; }
+.type-tag.t-special-event { background: #e6cf94; color: #20281c; }

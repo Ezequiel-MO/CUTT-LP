@@ -1,0 +1,116 @@
+---
+// Hero of a city page (/destinations/spain/barcelona/ ...). Not the programmes hero: a departures-board look.
+//   variant "B" (the one chosen, the default): a photo of the city behind a soft dark overlay; the city name in one row of big Barlow
+//   Condensed capitals whose letters flip once on load (same split-flap effect as the photo row, see lib/flap-text.ts), and under it the
+//   subtitle "Corporate events in {city}". The header is transparent over the photo and solid once scrolled (Header.astro does that on its own).
+//   Other variants (A, C) would be added here as more branches of `variant`; nothing else on the page depends on it.
+// Without JS the name is already in the HTML; with prefers-reduced-motion it does not flip. The H1 carries the full page heading ("DMC Barcelona")
+// as its accessible name, and the flipping letters are hidden from screen readers.
+import { Image } from 'astro:assets';
+import PhotoCredit from '../PhotoCredit.astro';
+import { langOf, tr } from '../../lib/i18n';
+
+interface Props {
+  variant?: 'B';
+  city: string;
+  // The H1 of the page (e.g. "DMC Barcelona"): the accessible name of the heading.
+  heading: string;
+  photo: { src: ImageMetadata; alt: string };
+  eyebrow?: string;
+  // Own subtitle (default: "Corporate events in {city}"), e.g. the Spain page.
+  subtitle?: string;
+  // Own colour of the small label (the Spain page: orange, with a dark halo so it stays readable over the photo).
+  eyebrowColor?: string;
+  // CSS object-position of the photo (which part stays visible in the low strip), e.g. "50% 15%" for the top of a tall photo.
+  focus?: string;
+  // Slug of the photo in src/assets/photos/manifest.json when its licence asks for a visible credit (Wikimedia): "Photo: author, licence, Wikimedia Commons".
+  creditSlug?: 'barcelona' | 'madrid' | 'valencia' | 'bilbao' | 'sant-benet' | 'penedes';
+}
+
+const t = tr(langOf(Astro.url));
+const { variant = 'B', city, heading, photo, eyebrow = t('DESTINATIONS'), subtitle, eyebrowColor, focus, creditSlug } = Astro.props;
+---
+
+<section class={`dest-hero v-${variant}`} style={focus ? `--focus:${focus}` : undefined} aria-labelledby="dest-hero-title">
+  <Image class="bg" src={photo.src} alt={photo.alt} widths={[480, 800, 1200, 1800, 2400]} quality={70} sizes="100vw" loading="eager" fetchpriority="high" />
+  <div class="shade" aria-hidden="true"></div>
+  <div class="content">
+    <p class="eyebrow" style={eyebrowColor ? `color:${eyebrowColor};text-shadow:0 1px 3px rgba(0,0,0,0.85),0 0 12px rgba(0,0,0,0.55)` : undefined}>{eyebrow}</p>
+    <h1 id="dest-hero-title" aria-label={heading}><span class="board" aria-hidden="true" data-flap-name>{city.toUpperCase()}</span></h1>
+    <p class="subtitle">{subtitle ?? `${t('Corporate events in')} ${city}`}</p>
+  </div>
+  {creditSlug && <div class="hero-credit"><PhotoCredit slug={creditSlug} label={t('Photo')} /></div>}
+</section>
+
+<style>
+  .dest-hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    /* Low strip: the photo area under the header is clamp(225px, 27.5vh, 300px) tall (the fixed header covers the top --bar-h of it). */
+    min-height: calc(var(--bar-h) + clamp(225px, 27.5vh, 300px));
+    padding: var(--bar-h) var(--edge) clamp(1rem, 2.5vw, 1.75rem);
+    overflow: hidden;
+    isolation: isolate;
+    color: #f7f2ea;
+    background: #1a1f1d;
+  }
+  .bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, center 40%); }
+  /* Soft dark overlay: lighter at the top, darker where the text sits. */
+  .shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to top, rgba(26, 31, 29, 0.72) 0%, rgba(26, 31, 29, 0.38) 45%, rgba(26, 31, 29, 0.22) 100%);
+  }
+  .content { max-width: 100%; }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 0.5rem;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.78rem;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: #f7f2ea;
+  }
+  .eyebrow::before { content: ''; width: 2.25rem; height: 1px; background: currentColor; flex: none; }
+  h1 {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: clamp(2.5rem, 1rem + 5.5vw, 5rem);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+    color: #f7f2ea;
+    overflow-wrap: anywhere;
+  }
+  .board { display: block; }
+  /* Visible photo credit (CC BY-SA): small, bottom right, light text over the dark overlay. */
+  .hero-credit { position: absolute; right: var(--edge); bottom: 0.5rem; max-width: calc(100% - 2 * var(--edge)); text-align: right; z-index: 1; }
+  .hero-credit :global(.photo-credit) { color: rgba(247, 242, 234, 0.9); font-size: 0.72rem; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+  .subtitle {
+    margin: 0;
+    max-width: none;
+    font-family: var(--font-hero-text), system-ui, sans-serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: var(--fs-sub);
+    line-height: 1.5;
+  }
+</style>
+
+<script>
+  import { flapText } from '../../lib/flap-text';
+
+  // The letters flip once, when the page loads (not at all with prefers-reduced-motion).
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-flap-name]').forEach((el) => {
+    if (reduced) return;
+    const name = el.textContent || '';
+    window.setTimeout(() => flapText(el, name), 250);
+  });
+</script>

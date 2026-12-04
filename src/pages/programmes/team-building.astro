@@ -1,0 +1,86 @@
+---
+// /programmes/team-building/: this programme has its own page (the generic template is [id].astro, which skips it).
+// Same blocks as the template (hero, photo row, sections, where we deliver it, related work, FAQ), with the texts of the brief.
+// Case stories come from the `cases` collection (src/content/cases/teambuilding-*.md), like the incentive and meetings pages.
+import PageLayout from '../../layouts/PageLayout.astro';
+import TextHero from '../../components/TextHero.astro';
+import PhotoFlapRow from '../../components/PhotoFlapRow.astro';
+import PageSection from '../../components/page/PageSection.astro';
+import DarkBand from '../../components/page/DarkBand.astro';
+import ActivityGrid from '../../components/page/ActivityGrid.astro';
+import WhereWeDeliver from '../../components/page/WhereWeDeliver.astro';
+import FeaturedCases from '../../components/work/FeaturedCases.astro';
+import RecentProjects from '../../components/page/RecentProjects.astro';
+import Faq from '../../components/sections/Faq.astro';
+import { en } from '../../i18n/en';
+import { localEntry } from '../../lib/content';
+import { es } from '../../i18n/es';
+import { langOf, tr, urlFor } from '../../lib/i18n';
+import { featuredCases } from '../../lib/cases';
+import { faqJsonLd, breadcrumbJsonLd, serviceJsonLd } from '../../lib/seo';
+import { heroSubtitle, splitTitle } from '../../lib/hero';
+
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const url = urlFor(lang);
+const site = lang === 'es' ? es : en;
+const entry = (await localEntry('programmes', 'team-building', lang))!;
+const d = entry.data;
+const subtitle = heroSubtitle(entry.body);
+const heroTitle = splitTitle(d.h1, lang === 'es' ? ' en ' : ' in ');
+const path = url.programme(entry.id);
+
+// Case stories: the team building cases that have photos (frontmatter `images`), in their order.
+const stories = await featuredCases('team-building', lang);
+const crumbs = [
+  { label: t('Home'), href: url.home },
+  { label: t('Programmes'), href: url.programmes },
+  { label: d.shortName, href: path },
+];
+
+// "What can you do?": exact texts of the brief.
+const activities = [
+  { title: t('Food & Drink'), tagline: t('Cook it, taste it, win it'), items: [t('Tapas cooking'), t('Paella competition'), t('Pasta challenge'), t('Masterchef'), t('Beer tasting'), t('Olive oil tasting'), t('Wine tasting'), t('Create your own wine'), t('Cocktail workshop'), t('Tailor-made tapas tours')] },
+  { title: t('Speed & Sport'), tagline: t('For the competitive ones'), items: [t('Football clinics'), t('Golf'), t('Kart racing'), t('High-end car driving'), t('Hot-air balloon')] },
+  { title: t('Outdoors'), tagline: t('Fresh air, big views'), items: [t('E-bike tours'), t('Hiking'), t('Kayak'), t('Coasteering'), t('Catamaran'), t('Regatta')] },
+  { title: t('Teamwork'), tagline: t('Everyone pulls together'), items: [t('Haka'), t('Butterfly effect'), t('Gincanas'), t('Inflatable games')] },
+  { title: t('Creative'), tagline: t('Make something together'), items: [t('Graffiti'), t('Mosaics'), t('Neon lighting art'), t('Group weaving')] },
+  { title: t('Games & Mystery'), tagline: t('Solve it as a team'), items: [t('Escape room'), t('Cluedo-style mystery'), t("Who's who game"), t('iPad rally'), t('Theatrical city tours'), t('Squid Game-inspired games'), t('Harry Potter-inspired games')] },
+  { title: t('Music & Culture'), tagline: t('Feel the rhythm'), items: [t('Batucada'), t('Flamenco'), t('Castanets'), t('Musical bingo'), t('Castells workshop')] },
+  { title: t('Giving Back'), tagline: t('Fun with a purpose'), items: [t('Social CSR'), t('Environmental CSR')] },
+];
+---
+
+<PageLayout title={d.title} description={d.description} path={path} status={d.status} jsonLd={[...faqJsonLd(d.faq, d.status, lang), ...serviceJsonLd({ name: d.shortName, description: d.description, path }, Astro.site!, lang), ...breadcrumbJsonLd(crumbs, Astro.site!, lang)]} heroFonts>
+  <TextHero eyebrow={t('TEAM BUILDING')} titleLine1={heroTitle.title} titleLine2={heroTitle.accent} subtitle={subtitle} />
+  <DarkBand>
+    <PhotoFlapRow types={['teambuilding']} skip={stories.flatMap((c) => c.data.images.map((i) => i.src))} />
+  </DarkBand>
+
+    <PageSection title={t('What is team building?')}>
+      <p>{t("Team building is a shared experience designed to bring people closer: to help colleagues communicate, trust each other and see one another in a different light. The best programmes don't feel like a training exercise. They feel like a great day out, with a clear objective behind it.")}</p>
+      <p>{t('At CUTT/events we design team building around your group: its size, its profile and the atmosphere you want to create. A tasting in a winery, a Masterchef competition, a gincana, an afternoon of inflatable games or a castells workshop: every activity is chosen and coordinated so that everyone can take part, whatever their age, fitness or language.')}</p>
+    </PageSection>
+
+  <PageSection title={t('Related work')}>
+    <div slot="wide"><FeaturedCases entries={stories} label={t('See all team building projects')} filter="team-building" /></div>
+    <p class="all-link"><a href={`${url.work}?programme=team-building`}>{t('See all team building projects')} →</a></p>
+  </PageSection>
+
+  {/* Hidden while fewer than 3 TEAM BUILDING rows exist on the board (today none). */}
+  <RecentProjects title={t('Recent and upcoming team building')} types={['TEAM BUILDING']} />
+
+  <PageSection title={t('What can you do?')}>
+    <p>{t('Pick a vibe. We build the day.')}</p>
+    <ActivityGrid slot="wide" groups={activities} closing={t("Not on the list? We'll design it.")} />
+  </PageSection>
+
+  <Faq copy={{ h2: t('Frequently asked questions'), items: d.faq, show: site.faq.show, hide: site.faq.hide }} />
+
+  <WhereWeDeliver />
+</PageLayout>
+
+<style>
+  p a { font-weight: 700; }
+  .all-link { margin: var(--space-5) 0 0; }
+</style>

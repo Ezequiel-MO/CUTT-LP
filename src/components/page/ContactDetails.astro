@@ -1,0 +1,48 @@
+---
+// The contact details of /contact/, one block each: phone, chat (the WhatsApp button, no number: it is the same as the phone) and email. The office address is not confirmed yet:
+// pass it as `address` (lines of text) and a fourth block appears; without it nothing is drawn.
+import { contact } from '../../data/site';
+import WhatsAppButton from '../WhatsAppButton.astro';
+import { langOf, tr } from '../../lib/i18n';
+
+interface Props {
+  address?: string[];
+}
+
+const { address } = Astro.props;
+const t = tr(langOf(Astro.url));
+---
+
+<div class="details">
+  <div class="item">
+    <p class="tag">{t('Call us')}</p>
+    <p class="val"><a href={contact.phoneHref}>{contact.phone}</a></p>
+  </div>
+  <div class="item">
+    <p class="tag">{t('Chat')}</p>
+    <WhatsAppButton />
+  </div>
+  <div class="item">
+    <p class="tag">{t('Email')}</p>
+    <p class="val"><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
+  </div>
+  {address && address.length > 0 && (
+    <div class="item">
+      <p class="tag">{t('Office')}</p>
+      <address class="val">{address.map((line) => <span>{line}</span>)}</address>
+    </div>
+  )}
+</div>
+
+<style>
+  .details { display: grid; gap: var(--space-5); align-content: start; }
+  @media (min-width: 40rem) { .details { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .item { display: grid; gap: var(--space-2); justify-items: start; }
+  .tag { margin: 0; font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--steel-dark); }
+  .val { margin: 0; max-width: none; font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: var(--step-2); line-height: 1.15; font-style: normal; overflow-wrap: anywhere; }
+  .val a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--alert); }
+  .val a:hover { color: var(--alert); }
+  .val a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  address.val span { display: block; }
+  .item :global(.wa) { color: var(--ink); }
+</style>

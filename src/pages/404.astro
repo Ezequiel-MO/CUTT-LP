@@ -1,22 +1,29 @@
 ---
+// Page not found. The same template serves /404/ and /es/404/ (the language comes from the URL).
 import PageLayout from '../layouts/PageLayout.astro';
 import PageHero from '../components/page/PageHero.astro';
 import PageSection from '../components/page/PageSection.astro';
 import LinkList from '../components/page/LinkList.astro';
-import { url } from '../lib/content';
+import { langOf, tr, urlFor, L } from '../lib/i18n';
+
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const url = urlFor(lang);
+// The English page is built as /404.html (there is no /404/ address), so its own link and canonical point there.
+const path = lang === 'en' ? '/404.html' : L('/404/', lang);
 ---
 
-<PageLayout title="Page not found | CUTT/events" description="The page you are looking for does not exist." path="/404/" status="draft">
-  <PageHero h1="Page not found" crumbs={[{ label: 'Home', href: '/' }, { label: 'Page not found', href: '/404/' }]}>
-    <p>The page you are looking for does not exist or has moved.</p>
+<PageLayout title={`${t('Page not found')} | CUTT/events`} description={t('The page you are looking for does not exist.')} path={path} status="draft">
+  <PageHero h1={t('Page not found')} crumbs={[{ label: t('Home'), href: url.home }, { label: t('Page not found'), href: path }]}>
+    <p>{t('The page you are looking for does not exist or has moved.')}</p>
   </PageHero>
-  <PageSection title="Where to next">
+  <PageSection title={t('Where to next')}>
     <LinkList items={[
-      { label: 'Home', href: '/' },
-      { label: 'Programmes', href: url.programmes },
-      { label: 'Destinations', href: url.destinations },
-      { label: 'Our work', href: url.work },
-      { label: 'Request a proposal', href: url.request },
+      { label: t('Home'), href: url.home },
+      { label: t('Programmes'), href: url.programmes },
+      { label: t('Destinations'), href: url.destinations },
+      { label: t('Our work'), href: url.work },
+      { label: t('Request a proposal'), href: url.request },
     ]} />
   </PageSection>
 </PageLayout>

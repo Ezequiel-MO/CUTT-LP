@@ -4,12 +4,14 @@ import Txt from '../Txt.astro';
 
 interface Props {
   items: { title: string; body: string; href?: string }[];
+  // Most columns on a desktop (default 3): two cards side by side use 2.
+  max?: 2 | 3;
 }
 
-const { items } = Astro.props;
+const { items, max = 3 } = Astro.props;
 ---
 
-<ul class="cards">
+<ul class:list={['cards', { 'max-2': max === 2 }]}>
   {items.map((item) => (
     <li>
       <h3>{item.href ? <a href={item.href}><Txt text={item.title} /></a> : <Txt text={item.title} />}</h3>
@@ -33,5 +35,5 @@ const { items } = Astro.props;
   h3 a:hover { text-decoration: underline; }
   li p { margin: 0; }
   @media (min-width: 40rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 64rem) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cards.max-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

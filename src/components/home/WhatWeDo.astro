@@ -1,0 +1,60 @@
+---
+// Home, "What we do": the four programmes as numbered gates, each card a photo, a title, one line and an arrow. The whole card is the link.
+// Photos come from the photo bank (public/, already optimised, all 3:2): the same files the programme pages and /programmes/ use.
+import PageSection from '../page/PageSection.astro';
+import { PHOTO_BANK } from '../../data/photo-bank';
+import { langOf, tr, urlFor } from '../../lib/i18n';
+import { photoText } from '../../data/photo-text-es';
+
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const url = urlFor(lang);
+const items = [
+  { n: '01', id: 'incentive-travel', title: t('Incentive travel'), text: t('Trips that reward and inspire, designed around the destination.'), photo: '/carrusel/barcelona-dinner-table-marina-yachts' },
+  { n: '02', id: 'meetings-congresses', title: t('Meetings & congresses'), text: t('From boardrooms to full congresses, with the logistics handled.'), photo: '/banco-fotos/barcelona-meeting-room-round-tables-screen' },
+  { n: '03', id: 'team-building', title: t('Team building'), text: t('Activities that bring teams together, indoors or out.'), photo: '/carrusel/alicante-team-building-yellow-drums-circle' },
+  { n: '04', id: 'special-events-gala-dinners', title: t('Special events'), text: t('Galas and one-off events in venues with character.'), photo: '/carrusel/barcelona-gala-dinner-cloister-pink-lighting' },
+].map((item) => ({ ...item, alt: photoText(item.photo, lang, { label: '', alt: PHOTO_BANK.find((p) => p.src === item.photo)?.alt ?? '' }).alt }));
+---
+
+<PageSection title={t('What we do')} id="what-we-do">
+  <p>{t('Four kinds of programme, one team behind all of them.')}</p>
+  <div slot="wide">
+    <ul class="cards">
+      {items.map((item) => (
+        <li>
+          <a class="card" href={url.programme(item.id)}>
+            <span class="photo">
+              <picture>
+                <source type="image/webp" srcset={`${item.photo}-1000.webp`} />
+                <img src={`${item.photo}-1000.jpg`} alt={item.alt} width="1000" height="667" loading="lazy" decoding="async" />
+              </picture>
+            </span>{' '}
+            <span class="gate" aria-hidden="true">{item.n}</span>{' '}
+            <span class="title">{item.title}</span>{' '}
+            <span class="text">{item.text}</span>{' '}
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</PageSection>
+
+<style>
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); }
+  @media (min-width: 64rem) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); } }
+  .card { position: relative; display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; border-top: var(--hairline); padding-top: var(--space-3); }
+  .photo { display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 2px; margin-bottom: var(--space-3); background: #e9ebe8; }
+  .photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+  .card:hover .photo img, .card:focus-visible .photo img { transform: scale(1.03); }
+  .gate { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.72rem; letter-spacing: 0.16em; color: var(--steel-dark); transition: color 0.2s ease; }
+  .card:hover .gate, .card:focus-visible .gate { color: var(--alert); }
+  .title { margin-top: 0.35rem; font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: var(--step-1); line-height: 1.1; }
+  .text { margin-top: 0.4rem; font-size: 0.95rem; line-height: 1.45; }
+  .arrow { margin-top: auto; padding-top: var(--space-3); font-size: 1.2rem; color: var(--alert); transition: transform 0.2s ease; }
+  .card:hover .arrow { transform: translateX(4px); }
+  .card:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  @media (max-width: 39.99rem) { .title { font-size: 1.15rem; } .text { font-size: 0.88rem; } }
+  @media (prefers-reduced-motion: reduce) { .photo img, .arrow, .gate { transition: none; } .card:hover .photo img { transform: none; } .card:hover .arrow { transform: none; } }
+</style>

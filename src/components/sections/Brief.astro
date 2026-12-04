@@ -128,7 +128,7 @@ const seg = pass.segments;
       <aside class="brief-aside">
         <p>{copy.alternatives.email} <a href={`mailto:${contact.email}`}>{contact.email}</a></p>
         <p>{copy.alternatives.call} <a href={contact.phoneHref}>{contact.phone}</a></p>
-        <p>{copy.alternatives.whatsapp} <Txt text={contact.whatsapp} /></p>
+        <p><a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer">{copy.alternatives.whatsapp}</a></p>
       </aside>
     </div>
   </div>

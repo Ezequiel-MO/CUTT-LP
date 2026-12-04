@@ -1,0 +1,29 @@
+---
+// "Recent and upcoming ..." section of a programme page: the SAME departures board as the home (components/DeparturesBoard.astro, default
+// config: green theme, 6 rows, 6 seconds, all seven columns), fed with the rows of the home's own list (data/departures.ts, `boardRows`)
+// filtered by project type. Nothing is copied: the home and these pages read the same rows.
+// With fewer than MIN_ROWS matching rows the whole section is left out (never an empty or half-empty board).
+import PageSection from './PageSection.astro';
+import DeparturesBoard from '../DeparturesBoard.astro';
+import { boardRows } from '../../data/departures';
+import { langOf } from '../../lib/i18n';
+
+interface Props {
+  title: string;
+  // Project types to show, as they are written in the rows ("MEETING", "CONGRESS", "TEAM BUILDING"...).
+  types: string[];
+  id?: string;
+}
+
+const MIN_ROWS = 3;
+const { title, types, id = 'recent-projects' } = Astro.props;
+const es = langOf(Astro.url) === 'es';
+const rows = boardRows.filter((row) => types.includes(row.type as string));
+---
+
+{rows.length >= MIN_ROWS && (
+  <PageSection title={title} id={id}>
+    <p>{es ? 'Una vista en directo de los grupos que estamos operando y de los que hemos realizado hace poco.' : 'A live view of the groups we are running and have recently delivered.'}</p>
+    <div slot="wide"><DeparturesBoard data={rows} /></div>
+  </PageSection>
+)}

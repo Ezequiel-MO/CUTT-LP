@@ -1,76 +1,180 @@
 ---
-import { getEntry, render } from 'astro:content';
 import PageLayout from '../../layouts/PageLayout.astro';
-import PageHero from '../../components/page/PageHero.astro';
+import TextHero from '../../components/TextHero.astro';
 import PageSection from '../../components/page/PageSection.astro';
-import CtaBand from '../../components/page/CtaBand.astro';
+import DarkBand from '../../components/page/DarkBand.astro';
 import Process from '../../components/sections/Process.astro';
+import PhotoFlapRow from '../../components/PhotoFlapRow.astro';
+import DeparturesBoard from '../../components/DeparturesBoard.astro';
+import Figures from '../../components/home/Figures.astro';
+import FeaturedCases from '../../components/work/FeaturedCases.astro';
+import HomeFaq from '../../components/home/HomeFaq.astro';
 import { en } from '../../i18n/en';
-import { listableEntries, url } from '../../lib/content';
+import { es } from '../../i18n/es';
+import { langOf, tr, urlFor } from '../../lib/i18n';
+import { allEntries, listableEntries, localEntry } from '../../lib/content';
+import { breadcrumbJsonLd, faqJsonLd } from '../../lib/seo';
+import { featuredCases } from '../../lib/cases';
+import { PHOTO_BANK } from '../../data/photo-bank';
+import { photoText } from '../../data/photo-text-es';
+import { programmesFaqFor } from '../../data/programmes-faq';
+import { heroSubtitle, splitTitle } from '../../lib/hero';
 
-const page = (await getEntry('pages', 'programmes'))!;
-const { Content } = await render(page);
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const url = urlFor(lang);
+const site = lang === 'es' ? es : en;
+const programmesFaq = programmesFaqFor(lang);
+const page = (await localEntry('pages', 'programmes', lang))!;
+const subtitle = heroSubtitle(page.body);
 const d = page.data;
-const programmes = (await listableEntries('programmes')).sort((a, b) => a.data.order - b.data.order);
-const crumbs = [{ label: 'Home', href: '/' }, { label: 'Programmes', href: url.programmes }];
+const heroTitle = splitTitle(d.h1, lang === 'es' ? ' y viajes de incentivo' : ' & Incentive');
+const programmes = (await listableEntries('programmes', lang)).sort((a, b) => a.data.order - b.data.order);
+const crumbs = [{ label: t('Home'), href: url.home }, { label: t('Programmes'), href: url.programmes }];
 
 // Card texts for this page only (the programme pages keep their own descriptions).
 const cardText: Record<string, string> = {
-  'incentive-travel': 'Tailor-made incentive travel in Spain and Europe for groups of 20 to 650 guests. Private venues, local experiences and on-site coordination.',
-  'meetings-congresses': 'Fully customised meetings and congresses in Spain and Europe: venue, logistics, AV, registration, hybrid formats and an on-site team for every detail.',
-  'team-building': "City exploration, department-focused formats and activities with a CSR component, designed around your team's goals and your destination in Spain or Europe.",
-  'special-events-gala-dinners': 'Corporate gala dinners, awards ceremonies, themed dinners and product launches, from stadiums to historic venues, designed and run to the last detail.',
+  'incentive-travel': t('Tailor-made incentive travel in Spain and Europe. Private venues, local experiences and on-site coordination.'),
+  'meetings-congresses': t('Fully customised meetings and congresses in Spain and Europe: venue, logistics, AV, registration, hybrid formats and an on-site team for every detail.'),
+  'team-building': t("City exploration, department-focused formats and activities with a CSR component, designed around your team's goals and your destination in Spain or Europe."),
+  'special-events-gala-dinners': t('Corporate gala dinners, awards ceremonies, themed dinners and product launches, from stadiums to historic venues, designed and run to the last detail.'),
 };
 
-// Process copy for this page only: the Proposal step has its own text here, without the pending marker.
-const process = {
-  ...en.process,
-  steps: en.process.steps.map((step) =>
-    step.title === 'Proposal'
-      ? { ...step, body: 'We come back with a programme and venue options, staying in close contact while we refine it together.' }
-      : step,
-  ),
+// Process copy for this page only: the Proposal, Fine-tune and Delivery steps have their own texts here.
+const stepText: Record<string, string> = {
+  Proposal: t('We come back with a programme and venue options, staying in close contact while we refine it together.'),
+  'Fine-tune': t('We adjust the programme with you until it fits your objectives and budget.'),
+  Delivery: t('Our team runs the event on site, with one team and one point of contact from brief to final invoice.'),
 };
+stepText.Propuesta = stepText.Proposal;
+stepText.Ajuste = stepText['Fine-tune'];
+stepText['Ejecución'] = stepText.Delivery;
+const process = { ...site.process, steps: site.process.steps.map((step) => (stepText[step.title] ? { ...step, body: stepText[step.title] } : step)) };
+
+// Card photo: the first photo of each programme type in the bank (the one that opens that programme's own photo strip).
+const typeOf: Record<string, 'incentive' | 'meeting' | 'teambuilding' | 'special-event'> = {
+  'incentive-travel': 'incentive', 'meetings-congresses': 'meeting', 'team-building': 'teambuilding', 'special-events-gala-dinners': 'special-event',
+};
+const cardPhoto = (id: string) => PHOTO_BANK.find((p) => p.type === typeOf[id])!;
+const cardPhotoNames = programmes.map((e) => cardPhoto(e.id).src.split('/').pop()!);
+// The strip opens with a Madrid photo and then a Malaga one instead of the Barcelona meeting room (the bank itself keeps its order).
+const stripPrefer = ['madrid-meeting-private-dining-room-table', 'malaga-meeting-venue-open-hall'];
+
+// Where we run them: the same ten destinations and pages as "Where we work" on the home.
+const placeIds = ['spain/barcelona', 'spain/madrid', 'spain/valencia', 'spain/malaga', 'spain/mallorca', 'spain/sevilla', 'spain/bilbao', 'spain/alicante', 'portugal/lisbon', 'italy/milan'];
+const allDest = await allEntries('destinations', lang);
+const places = placeIds.flatMap((id) => { const e = allDest.find((x) => x.id === id); return e ? [{ name: e.data.name, href: url.destination(id) }] : []; });
+
+// ItemList of the four programmes (name and url), next to the breadcrumb.
+const recentCases = await featuredCases('index', lang);
+const itemList = [{
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: programmes.map((e, i) => ({ '@type': 'ListItem', position: i + 1, name: e.data.shortName, url: new URL(url.programme(e.id), Astro.site!).href })),
+}];
 ---
 
-<PageLayout title={d.title} description={d.description} path={url.programmes} status={d.status}>
-  <PageHero h1={d.h1} crumbs={crumbs} noMedia><Content /></PageHero>
-  <PageSection title="Our programmes">
-    <ul class="programmes">
-      {programmes.map((e) => (
-        <li>
-          <h3>{e.data.shortName}</h3>
-          <p>{cardText[e.id] ?? e.data.description}</p>
-          {/* The whole card is the link: the arrow link stretches over it. */}
-          <a class="see label" href={url.programme(e.id)}>See programme <span aria-hidden="true">→</span><span class="sr"> – {e.data.shortName}</span></a>
-        </li>
-      ))}
+<PageLayout title={d.title} description={d.description} path={url.programmes} status={d.status} jsonLd={[...breadcrumbJsonLd(crumbs, Astro.site!, lang), ...itemList, ...faqJsonLd(programmesFaq, d.status, lang)]} heroFonts>
+  <TextHero eyebrow={t('PROGRAMMES')} titleLine1={heroTitle.title} titleLine2={heroTitle.accent} subtitle={subtitle} />
+  {/* A showcase of the work across all programme types. ?tiles=6 compares 6 against 8 tiles. */}
+  <DarkBand>
+    <PhotoFlapRow count={8} showType prefer={stripPrefer} skip={cardPhotoNames} />
+  </DarkBand>
+    <PageSection title={t('Our programmes')}>
+      <ul class="programmes">
+        {programmes.map((e, i) => (
+          <li>
+            <a class="card" href={url.programme(e.id)}>
+              <span class="photo">
+                <picture>
+                  <source type="image/webp" srcset={`${cardPhoto(e.id).src}-1000.webp`} sizes="(min-width: 56rem) 40vw, 90vw" />
+                  <img src={`${cardPhoto(e.id).src}-1000.jpg`} width="1000" height="667" alt={photoText(cardPhoto(e.id).src, lang, cardPhoto(e.id)).alt} loading={i === 0 ? "eager" : "lazy"} fetchpriority={i === 0 ? "high" : undefined} decoding="async" />
+                </picture>
+              </span>
+              <h3>{e.data.shortName}</h3>
+              <p>{cardText[e.id] ?? e.data.description}</p>
+              <span class="see label">{t('See programme')} <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </PageSection>
+  {/* Programmes are rarely one format: a short block that leads to the work. */}
+  <PageSection title={t('Most programmes combine several formats')} id="combine">
+    <p>{t('Few events are only a meeting or only a trip. Most of our programmes mix formats: a congress with a team building afternoon, an incentive that ends with a gala dinner. In Mallorca, a global group of 120 people combined three days of meetings with a different dinner each night. Tell us your goal and we will design the right mix.')}</p>
+    <p class="more"><a href={url.work}>{t('See our work')} <span aria-hidden="true">→</span></a></p>
+  </PageSection>
+
+  {/* Same figures as the home. */}
+  <Figures />
+  {/* Three cases chosen by hand (`featured: { index: 1|2|3 }` in src/content/cases/), in the card of /work/. */}
+  <PageSection title={t('Recent work')} id="recent-work">
+    <p>{t('A selection of projects across our programmes.')}</p>
+    <div slot="wide"><FeaturedCases entries={recentCases} label={t('See all projects')} /></div>
+  </PageSection>
+
+  {/* Same departures board as the home: every row, every type. */}
+  <PageSection title={t('Recent and upcoming programmes')} id="recent-projects">
+    <p>{t('A live view of the groups we are running and have run.')}</p>
+    <div slot="wide"><DeparturesBoard /></div>
+  </PageSection>
+
+  {/* Moved from the landing: "From brief to delivery". The closing button is the page's own call to action below. */}
+  <Process copy={process} cta={false} />
+
+  <PageSection title={t('Where we run them')} id="where">
+    <p>{t('Spain is our home, and we work across Europe.')}</p>
+    <ul class="places">
+      {places.map((p) => <li><a href={p.href}>{p.name}</a></li>)}
+      <li class="rest">{t('and many more destinations across Spain and Europe.')}</li>
     </ul>
   </PageSection>
-  {/* Moved from the landing: "From brief to delivery". */}
-  <Process copy={process} />
-  <CtaBand title="Plan your programme" label="Request a proposal" href={url.request} />
+
+  <HomeFaq items={programmesFaq} title={t('FAQ')} />
+
+  <PageSection title={t('Ready to plan your next programme?')} id="cta">
+    <p>{t('Tell us your dates, group size and destination, and we will come back with a first proposal.')}</p>
+    <p class="cta-row"><a class="label-cta" href={url.request}>{site.process.cta.label}</a></p>
+  </PageSection>
 </PageLayout>
 
 <style>
   /* Our programmes: one column on a phone and a narrow tablet, 2 x 2 from 56rem (where the heading sits at the left).
      Every card in a row has the same height; the link sits at the foot of the card. */
   .programmes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
-  .programmes li {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    border-top: var(--hairline);
-    padding-top: var(--space-4);
-  }
+  .programmes li { display: flex; }
+  /* The whole card is one link (on the light ground). */
+  .programmes a.card { display: flex; flex-direction: column; width: 100%; color: inherit; text-decoration: none; }
+  .photo { display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: clamp(14px, 1.8vw, 24px); background: #e9ebe8; margin-bottom: var(--space-3); }
+  .photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+  .programmes a.card:hover .photo :global(img) { transform: scale(1.03); }
   .programmes h3 { font-size: var(--step-1); margin: 0 0 var(--space-2); }
   .programmes p { margin: 0 0 var(--space-4); }
-  .see { margin-top: auto; align-self: flex-start; color: inherit; text-decoration: none; transition: color 0.2s ease; }
-  /* Stretched link: the whole card is clickable. */
-  .see::after { content: ''; position: absolute; inset: 0; }
-  .programmes li:hover .see, .see:focus-visible { color: var(--alert); }
-  .see:focus-visible { outline: none; }
-  .programmes li:has(.see:focus-visible) { outline: 2px solid var(--ink); outline-offset: 4px; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .see { margin-top: auto; align-self: flex-start; transition: color 0.2s ease; }
+  .programmes a.card:hover .see { color: var(--alert); }
+  .programmes a.card:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) { .photo :global(img) { transition: none; } .programmes a.card:hover .photo :global(img) { transform: none; } }
+
+  /* "See our work" link, in the mono style of the home's "see all" links. */
+  .more { margin: var(--space-4) 0 0; }
+  .more a { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--alert-text); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s ease; }
+  .more a:hover, .more a:focus-visible { border-bottom-color: var(--alert); }
+
+  /* Destinations: links inside a line of text. */
+  .places { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 0; font-size: 1.1rem; line-height: 1.5; }
+  .places li:not(:last-child)::after { content: ',\00a0'; }
+  .places a { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: var(--alert); text-underline-offset: 0.2em; }
+  .places a:hover { text-decoration-thickness: 2px; }
+
+  /* Closing button: the brand orange of the header's "Request a proposal". */
+  .cta-row { margin: var(--space-4) 0 0; }
+  .label-cta {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.7rem 1.4rem; border-radius: 6px;
+    background: var(--alert); color: var(--slate); text-decoration: none;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: 1.1rem; line-height: 1; letter-spacing: 0.07em;
+    transition: background-color 0.2s ease;
+  }
+  .label-cta:hover { background: color-mix(in srgb, var(--alert) 85%, white); }
+  .label-cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   @media (min-width: 56rem) { .programmes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

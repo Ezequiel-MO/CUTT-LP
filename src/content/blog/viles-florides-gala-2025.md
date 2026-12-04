@@ -1,12 +1,14 @@
 ---
 title: "Viles Florides Gala 2025 | CUTT/events"
-description: "[PENDIENTE: 150-160 caracteres]"
+description: "Viles Florides Gala 2025 at Món Sant Benet: a full day of gymkhana, monastery visit, local lunch and evening gala, organised by CUTT/events for the third year."
 h1: "Viles Florides Gala 2025"
-status: draft
+status: published
 category: our-projects
 date: 2025-10-17
 author: "Minerva"
 readingTime: "2 min read"
+# Header image (optional; also the og:image). Put the file in src/assets/blog/ and uncomment:
+# image: { src: "../../assets/blog/FILE.jpg", alt: "Describe the photo" }
 ---
 
 <!-- Old URL: https://cutt.events/%e2%9c%a8gala-viles-florides-2025 -->

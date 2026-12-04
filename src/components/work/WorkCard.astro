@@ -1,0 +1,188 @@
+---
+// One case of /work/: the ONLY card of the page, the same structure and size for every case (a <li> of the grid in pages/work/index.astro).
+// Order: photo (3:2, split-flap pass with caption and progress bars when the case has several photos) · type pill · title (H3, 2 lines at most)
+// · subtitle (the mono line: place · year · group) · text · "Read more". The title never repeats the subtitle.
+// The text shows the first paragraph in 4 lines at most; "Read more" opens the rest of the summary and "The challenge" inside the same card (aria-expanded /
+// aria-controls). Only the card that opens grows. Without JavaScript (noscript) the whole text is shown and the button is not.
+import PhotoCarousel from '../PhotoCarousel.astro';
+import { caseSlides } from '../../lib/case-images';
+import { caseType } from '../../lib/cases';
+import { langOf, tr } from '../../lib/i18n';
+import '../../styles/type-tag.css';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'cases'>;
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const type = caseType(entry, lang);
+const line = [d.place, d.year, d.group].filter(Boolean).join(' · ');
+const [first, ...rest] = d.summary.split('\n\n');
+const hasMore = rest.length > 0 || Boolean(d.challenge);
+const id = `case-${entry.id}`;
+---
+
+<li class="card" data-card data-programme={type.key} data-more={hasMore ? '' : undefined}>
+  {d.images.length > 0 && (
+    <PhotoCarousel
+      images={caseSlides(d.images)}
+      aspectRatio="3 / 2"
+      maxHeight="none"
+      trigger="hover"
+      ariaLabel={`${t('Photos of')} ${d.title}`}
+      sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+    />
+  )}
+  {d.images.length === 0 && d.cover && (
+    /* A case with videos and no photos: the poster of one of its clips is the cover (same 3:2 frame, same caption). It is only a picture: no link, no play mark. */
+    <div class="cover">
+      <img src={`/videos/work/${d.cover.poster.replace(/\.jpg$/, '-720.webp')}`} alt={d.cover.alt} width="720" height="1280" loading="lazy" decoding="async" />
+      <span class="cap"><span class="cap-text">{d.cover.label}</span></span>
+    </div>
+  )}
+  <p class="kind"><span class={`type-tag t-${type.type}`}>{type.label}</span></p>
+  <h3>{d.title}</h3>
+  <p class="meta">{line}</p>
+  <div class="body">
+    <p class="text clamp" data-clamp>{first}</p>
+    <div class="extra" id={`${id}-more`}>
+      {rest.map((para) => <p class="text">{para}</p>)}
+      {d.challenge && (
+        <p class="challenge"><span class="challenge-label">{t('The challenge')}</span><em>{d.challenge}</em></p>
+      )}
+    </div>
+  </div>
+  <button type="button" class="toggle" data-toggle data-lb-more={t('Read more')} data-lb-less={t('Read less')} aria-expanded="false" aria-controls={`${id}-more`} hidden>
+    <span data-toggle-label>{t('Read more')}</span> <span aria-hidden="true" class="chev">+</span>
+  </button>
+</li>
+
+<style>
+  .card { display: flex; flex-direction: column; min-width: 0; }
+  .card[hidden] { display: none; }
+  /* While one card is open the others keep their own height (they do not stretch to the open one). */
+  :global([data-work-grid]:has(.card.is-open)) .card:not(.is-open) { align-self: start; }
+
+  .cover { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 24px; background: #20281c; isolation: isolate; }
+  .cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; filter: saturate(0.9); }
+  .cap { position: absolute; left: clamp(10px, 1.4vw, 18px); bottom: clamp(10px, 1.4vw, 18px); max-width: calc(100% - 2 * clamp(10px, 1.4vw, 18px)); display: flex; align-items: center; min-height: 1.9rem; padding: 0 0.7rem; border-radius: 6px; background: rgba(32, 40, 28, 0.82); }
+  .cap-text { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (min-width: 40rem) { .cap-text { font-size: 0.68rem; letter-spacing: 0.1em; } }
+
+  .kind { margin: var(--space-3) 0 0; max-width: none; line-height: 0; }
+  .meta {
+    margin: 0 0 var(--space-3);
+    /* Room for two lines, so the texts of a row start at the same height. */
+    min-height: calc(2 * 1.4em);
+    max-width: none;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--steel-dark);
+  }
+  h3 {
+    margin: var(--space-2) 0 var(--space-2);
+    min-height: calc(2 * 1.1em);
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.3rem, 1.15rem + 0.45vw, 1.5rem);
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--ink);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  /* Narrow columns (tablet and small desktop): a long title needs a third line, so none is ever cut; wide screens keep two. */
+  @media (max-width: 79.99rem) { h3 { -webkit-line-clamp: 3; line-clamp: 3; } }
+  @media (min-width: 40rem) and (max-width: 79.99rem) { h3 { min-height: calc(3 * 1.1em); } }
+  .text { margin: 0; max-width: none; font-size: 1rem; line-height: 1.5; color: var(--ink); text-align: left; }
+  .text + .text, .extra .text { margin-top: var(--space-3); }
+  .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+  .extra { display: none; }
+  .card.is-open .clamp { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+  .card.is-open .extra { display: block; }
+
+  .challenge { margin: var(--space-3) 0 0; max-width: none; padding-left: var(--space-3); border-left: 2px solid var(--alert); }
+  .challenge-label {
+    display: block;
+    margin-bottom: 0.15rem;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--steel-dark);
+  }
+  .challenge em { font-family: var(--font-hero-accent), Georgia, serif; font-style: italic; font-weight: 500; font-size: 1.1rem; line-height: 1.3; color: var(--ink); }
+
+  .toggle {
+    appearance: none;
+    align-self: flex-start;
+    margin-top: auto;
+    padding: var(--space-3) 0 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .toggle[hidden] { display: none; }
+  .toggle:hover { text-decoration: underline; text-decoration-color: var(--alert); text-underline-offset: 0.3em; }
+  .toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .chev { color: var(--alert); }
+  /* The text sits above the button even when the button is hidden. */
+  .body { margin-bottom: var(--space-1, 0.25rem); }
+</style>
+
+<noscript>
+  <style>
+    .clamp { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; }
+    .extra { display: block !important; }
+    .toggle { display: none !important; }
+  </style>
+</noscript>
+
+<script>
+  // "Read more": opens the rest of the text inside the card. The button only exists for a card that has something more to show:
+  // more paragraphs, a challenge, or a first paragraph that is cut at 4 lines (measured again when the card changes size).
+  const cards = document.querySelectorAll<HTMLElement>('[data-card]');
+  cards.forEach((card) => {
+    const button = card.querySelector<HTMLButtonElement>('[data-toggle]');
+    const label = card.querySelector<HTMLElement>('[data-toggle-label]');
+    const chev = card.querySelector<HTMLElement>('.chev');
+    const clamp = card.querySelector<HTMLElement>('[data-clamp]');
+    if (!button || !label || !clamp) return;
+    const hasExtra = card.hasAttribute('data-more');
+    const update = () => {
+      if (card.classList.contains('is-open')) return;
+      // A card hidden by the filter measures 0: leave the button as it is.
+      if (clamp.clientHeight === 0) return;
+      button.hidden = !(hasExtra || clamp.scrollHeight > clamp.clientHeight + 1);
+    };
+    button.addEventListener('click', () => {
+      const open = !card.classList.contains('is-open');
+      card.classList.toggle('is-open', open);
+      button.setAttribute('aria-expanded', String(open));
+      label.textContent = (open ? btn.dataset.lbLess : btn.dataset.lbMore) ?? '';
+      if (chev) chev.textContent = open ? '−' : '+';
+      if (!open) update();
+    });
+    new ResizeObserver(update).observe(clamp);
+    update();
+  });
+</script>

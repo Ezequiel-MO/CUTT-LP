@@ -2,6 +2,7 @@
 title: "XVI Congress of Myasthenia, Madrid"
 tag: "Association congress · Madrid"
 date: "February 2023"
+city: ["madrid"]
 programme: ["meetings"]
 subprogramme: "meetings"
 summary: "We created the event website with information and registration, and a link to the live stream so viewers could set a reminder. On the day we streamed the congress and monitored the YouTube chat so people at home could take part. The association's general assembly was also hybrid, connected through Zoom so remote members could vote, while attendees in person enjoyed the food and good company."

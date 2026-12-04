@@ -1,0 +1,29 @@
+---
+// The list of destinations (BARCELONA · MADRID · VALENCIA…) that used to sit in the home hero. Not used right now: the "propuesta 2" hero does not show it.
+// Ready to drop into a destinations section lower on the home page: <CityLine cities={['Barcelona', 'Madrid', …]} />.
+interface Props {
+  cities?: string[];
+}
+const { cities = ['Barcelona', 'Madrid', 'Valencia', 'Bilbao', 'Alicante', 'Mallorca', 'Lisbon', 'Milan'] } = Astro.props;
+---
+
+<p class="cities">
+  {cities.map((city, i) => (
+    <><span class="city">{city.toUpperCase()}{i < cities.length - 1 && <span aria-hidden="true"> ·</span>}</span>{' '}</>
+  ))}
+</p>
+
+<style>
+  .cities {
+    margin: 0;
+    max-width: none;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.75rem;
+    line-height: 1.7;
+    letter-spacing: 0.16em;
+    color: var(--steel-dark);
+    text-wrap: balance;
+  }
+  .city { white-space: nowrap; }
+</style>

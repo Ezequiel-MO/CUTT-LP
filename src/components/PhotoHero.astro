@@ -1,0 +1,120 @@
+---
+// Full-bleed hero of an interior page (incentive travel, meetings & congresses): a photo carousel behind the text, same composition as the
+// home hero with the castells photo: min-height one screen, dark gradient over the photo, text left-aligned on the common container (the same
+// margins as the logo and the CTA), the fixed header transparent over the photo and solid once scrolled (Header.astro does that on its own).
+// The carousel is PhotoCarousel (tile flip, 5 s autoplay, no arrows, flap label bottom left, progress bars top right, paused on hover and
+// with the tab hidden, cross-fade with prefers-reduced-motion).
+// Props: images, eyebrow, title (the H1), subtitle, cta (one button).
+import PhotoCarousel from './PhotoCarousel.astro';
+import type { Slide } from '../lib/slide';
+
+interface Props {
+  images: Slide[];
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  cta?: { label: string; href: string };
+  ariaLabel?: string;
+}
+
+const { images, eyebrow, title, subtitle, cta, ariaLabel = 'Photos of our work' } = Astro.props;
+---
+
+<section class="photo-hero" aria-labelledby="photo-hero-title">
+  <PhotoCarousel images={images} fill sizes="100vw" ariaLabel={ariaLabel} priority />
+
+  <div class="content">
+    <p class="eyebrow">{eyebrow}</p>
+    <h1 id="photo-hero-title">{title}</h1>
+    {subtitle && <p class="subtitle">{subtitle}</p>}
+    {cta && <a class="btn" href={cta.href}>{cta.label}</a>}
+  </div>
+</section>
+
+<style>
+  .photo-hero {
+    --hero-text: #f7f2ea;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    /* One screen, like the home hero. The header is fixed over the top (pad by its height); the foot keeps clear of the caption. */
+    min-height: 100svh;
+    padding: calc(var(--bar-h) + 3.5rem) var(--edge) 6rem;
+    overflow: hidden;
+    isolation: isolate;
+    color: var(--hero-text);
+    background: #1a1f1d;
+  }
+  /* The text sits over the carousel; it lets the pointer through (so hovering anywhere pauses the carousel), except the CTA. */
+  .content { position: relative; z-index: 3; max-width: 100%; pointer-events: none; }
+  .btn { pointer-events: auto; }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 1.1rem;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.78rem;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--alert);
+  }
+  .eyebrow::before { content: ''; width: 2.25rem; height: 1px; background: currentColor; flex: none; }
+
+  h1 {
+    margin: 0 0 1.25rem;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-stretch: normal;
+    font-weight: 600;
+    /* The home hero's size scale. */
+    font-size: clamp(2.5rem, 1.76rem + 3.05vw, 4.5rem);
+    line-height: 1.05;
+    letter-spacing: 0;
+    word-spacing: normal;
+    text-wrap: balance;
+    max-width: 46rem;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+  }
+  .subtitle {
+    margin: 0 0 2rem;
+    max-width: 58rem;
+    font-family: var(--font-hero-text), system-ui, sans-serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: var(--fs-sub);
+    line-height: 1.5;
+    color: rgba(247, 242, 234, 0.95);
+    text-shadow: 0 1px 14px rgba(0, 0, 0, 0.5);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid var(--alert);
+    border-radius: 6px;
+    background: var(--alert);
+    color: var(--slate);
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    line-height: 1;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .btn:hover { background: color-mix(in srgb, var(--alert) 85%, white); border-color: color-mix(in srgb, var(--alert) 85%, white); }
+  .btn:focus-visible { outline: 2px solid var(--hero-text); outline-offset: 3px; }
+
+  /* Phone: the copy at the foot of the screen, over the stronger gradient. */
+  @media (max-width: 767px) {
+    .photo-hero { justify-content: flex-end; padding-top: calc(var(--bar-h) + 2rem); padding-bottom: 7.5rem; }
+  }
+</style>

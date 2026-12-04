@@ -1,0 +1,26 @@
+---
+// A sober list: hairline rows, no icons, two columns from 40rem and one on a phone. Each item is a line of text, or a bold title with a
+// line under it. Used for "What we take care of" (meetings & congresses) and "What we can create" (team building).
+interface Props {
+  items: (string | { title: string; text: string })[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="care">
+  {items.map((item) => (
+    <li>{typeof item === 'string' ? item : (<><strong>{item.title}</strong><span class="line">{item.text}</span></>)}</li>
+  ))}
+</ul>
+
+<style>
+  .care { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--space-5); }
+  .care li { border-top: var(--hairline); padding-block: var(--space-3); text-align: left; }
+  .care li:last-child { border-bottom: var(--hairline); }
+  .line { display: block; }
+  @media (min-width: 40rem) {
+    .care { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .care li:nth-last-child(2):nth-child(odd) { border-bottom: var(--hairline); }
+  }
+</style>

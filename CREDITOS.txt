@@ -1,0 +1,137 @@
+CRÉDITOS DE FOTOS — SOLO USO INTERNO
+Este fichero no se publica: no está en public/ ni en src/, y Astro no lo copia a dist/.
+Las fotos no llevan crédito visible en la web.
+
+== Málaga · "What we love" (public/banco-fotos/malaga-*-1000.{jpg,webp}) ==
+Origen: Unsplash. Descarga: https://images.unsplash.com/<ID>?w=2400&q=85&fm=jpg, recortada a 1000x667 (3:2) y exportada a jpg y webp.
+El autor no se pudo leer automáticamente (unsplash.com responde 401 a las consultas automáticas y los ficheros no traen metadatos): completar a mano abriendo cada URL.
+
+1) malaga-street-life-balconies        https://unsplash.com/photos/1744885053964-2266ce3c32af   Autor: (completar)
+2) malaga-food-grilled-sardines        https://unsplash.com/photos/1551014700-0ca41391f312      Autor: (completar)
+3) malaga-art-centre-pompidou-cube     https://unsplash.com/photos/1738680979861-920d2b417d69   Autor: (completar)
+4) malaga-old-town-alcazaba-roman-theatre  https://unsplash.com/photos/1615839236176-146814ebc8a3   Autor: (completar)
+5) malaga-beach-urban-sunny            https://unsplash.com/photos/1726565305996-08a316995026   Autor: (completar)
+6) malaga-province-white-village-sierra  https://unsplash.com/photos/1712075919972-0912a6b714c0   Autor: (completar)
+
+== Sevilla · "What we love" (public/banco-fotos/seville-*-1000.{jpg,webp}) ==
+Mismo proceso que Málaga. Autor: completar a mano (unsplash.com devuelve 401 a las consultas automáticas).
+
+1) seville-alcazar-mudejar-courtyard          https://unsplash.com/photos/1597245718613-3c394f17c07a   Autor: (completar)
+3) seville-food-jamon-tapas                      https://unsplash.com/photos/1656423739016-5de747b2c4fb   Autor: (completar)
+4) seville-flamenco-dancers-dresses              https://unsplash.com/photos/1585873587499-4c2b179c6c51   Autor: (completar)
+5) seville-holy-week-procession-nazarenos     https://unsplash.com/photos/1783371986711-299fc8c386b4   Autor: (completar)
+6) seville-province-olive-groves-countryside     https://unsplash.com/photos/1684862925049-45790b98e310   Autor: (completar)
+No usada: 2) https://unsplash.com/photos/1509840841025-9088ba78a826 (Giralda y Catedral al atardecer): es la misma imagen que el hero de Sevilla (src/assets/destinations/sevilla-giralda-and-cathedral-skyline.jpg), que también sale en la tira de España.
+
+7) seville-plaza-de-espana-tower-canal         https://unsplash.com/photos/1688404808661-92f72f2ea258   Autor: (completar)   [Sevilla · What we love, tarjeta Plaza de España]
+Descartada: https://unsplash.com/photos/1656596297359-7cfc62018427 (es el hero de España).
+
+== Bilbao · "What we love" (public/banco-fotos/bilbao-*-1000.{jpg,webp}) ==
+Mismo proceso que Málaga. Autor: completar a mano (unsplash.com devuelve 401 a las consultas automáticas).
+
+1) bilbao-guggenheim-river-dusk                 https://unsplash.com/photos/1636556590144-7e3189066277   Autor: (completar)
+2) bilbao-food-pintxos-bar-counter              https://unsplash.com/photos/1781115650834-92048869f536   Autor: (completar)
+3) bilbao-old-town-river-facades                https://unsplash.com/photos/1636559050522-89619ff5ce9d   Autor: (completar)
+4) bilbao-culture-san-mames-stadium             https://unsplash.com/photos/1766756467595-fd3f1f62d562   Autor: (completar)
+5) bilbao-zubizuri-bridge-towers                https://unsplash.com/photos/1773092297030-b310828c8153   Autor: (completar)
+6) bilbao-coast-gaztelugatxe                    https://unsplash.com/photos/1588627822815-b4d11220739f   Autor: (completar)
+Descartada: https://unsplash.com/photos/1636556602097-2435ad5198ef (ya está en la tira de España).
+
+Sustituidas en Sevilla (ya no se usan y se borraron): 1774624420045-6779974d3f52 (Alcázar, estanque de Mercurio), 1788979384255-e23a9ef91fe7 (Feria de Abril), 1758384892167-3a6521f14330 (Plaza de España, puente).
+== Alicante · "What we love" (public/banco-fotos/alicante-*-1000.{jpg,webp}) ==
+Mismo proceso que Málaga. Autor: completar a mano (unsplash.com devuelve 401 a las consultas automáticas).
+
+1) alicante-postiguet-beach-castle-mount        https://unsplash.com/photos/1489425993498-a690cb61c597   Autor: (completar)
+2) alicante-santa-barbara-castle-sunset         https://unsplash.com/photos/1680537729376-e05d70776ced   Autor: (completar)
+3) alicante-explanada-mosaic-palms              https://unsplash.com/photos/1656690220696-4c8bb8fce942   Autor: (completar)
+4) alicante-food-seafood-rice-pan               https://unsplash.com/photos/1774978472596-7a19e9d2c3b9   Autor: (completar)
+5) alicante-old-town-santa-cruz-steps           https://unsplash.com/photos/1693835826680-82abb277bf7e   Autor: (completar)
+6) alicante-province-benidorm-bay-island        https://unsplash.com/photos/1775388348925-a1faaab28e66   Autor: (completar)
+Descartada: https://unsplash.com/photos/1707078149804-a8e3b7e2ee7c (ya está en la tira de España).
+
+== Lisboa · "What we love" (public/banco-fotos/lisbon-*-1000.{jpg,webp}) ==
+Mismo proceso que Málaga. Autor: completar a mano (unsplash.com devuelve 401 a las consultas automáticas).
+
+1) lisbon-rooftops-miradouro-view               https://unsplash.com/photos/1650728070206-bac039934b6b   Autor: (completar)
+2) lisbon-food-pasteis-de-nata                  https://unsplash.com/photos/1591107576521-87091dc07797   Autor: (completar)
+3) lisbon-yellow-tram-historic-street           https://unsplash.com/photos/1776187007773-aa0f3e56ef4a   Autor: (completar)
+4) lisbon-belem-tower-sunset                    https://unsplash.com/photos/1702560030824-02cf6c4761ef   Autor: (completar)
+5) lisbon-sintra-pena-palace-forest             https://unsplash.com/photos/1565865735988-fd5752a02846   Autor: (completar)
+6) lisbon-coast-cascais-bay                     https://unsplash.com/photos/1587973878097-ef3aabd5eeaa   Autor: (completar)
+
+== Milán · "What we love" (public/banco-fotos/milan-*-1000.{jpg,webp}) ==
+Mismo proceso que Málaga. Autor: completar a mano (unsplash.com devuelve 401 a las consultas automáticas).
+
+1) milan-duomo-facade-blue-sky                  https://unsplash.com/photos/1610655770557-13da6469c6e7   Autor: (completar)
+2) milan-galleria-vittorio-emanuele             https://unsplash.com/photos/1617102827974-c3f440b2ed70   Autor: (completar)
+3) milan-aperitivo-spritz-snacks                https://unsplash.com/photos/1671180401158-8d9d060d4966   Autor: (completar)
+4) milan-bosco-verticale-porta-nuova            https://unsplash.com/photos/1627896152804-a734bf7087a3   Autor: (completar)
+5) milan-navigli-canal-dusk                     https://unsplash.com/photos/1668784290849-aa5acd24edcd   Autor: (completar)
+6) milan-lake-como-villa-loggia                 https://unsplash.com/photos/1654011905292-c342dd9fc433   Autor: (completar)
+
+== Caso "Incentive and gala dinner in Barcelona" (mayo 2025) · src/assets/cases/incentive-barcelona-2025/ ==
+Fotos propias de CUTT/events, recibidas de Minerva (carpeta WEB NUEVA\incentive\BArcelona 2025\). Sin autor externo: crédito = CUTT/events.
+Minerva aprobó usarlas con las marcas Wealth Summit y "WS 2024" a la vista (sin recortes ni tapados).
+Tamaño: los originales miden 1470 px de ancho (la 1.ª, 465 px); no se amplían. webp y jpg q85.
+
+1) barcelona-incentive-gala-hall-colourful-bunting       <- 56830E80-ED5A-4107-82B9-3A602AFF8734.jpg  (principal, vertical 465x827)
+2) barcelona-incentive-stilt-walkers-winery-welcome      <- 27A2579F-2C66-414C-9D49-FB59AF248887.jpg
+3) barcelona-incentive-gala-table-hand-clappers          <- 2FFD444C-5292-4DD1-8C21-8BB97CE39543.jpg
+4) barcelona-incentive-sangria-bar-cheese-market         <- 73F82791-BC2B-4065-B5B4-D3076E75C00F.jpg
+5) barcelona-incentive-photocall-wine-barrels            <- 8C92DC22-F883-4BF0-A7E0-EE0C90352E4C.jpg
+
+== Caso "Incentive programme in Bilbao and Rioja Alavesa" (mayo 2025) · src/assets/cases/incentive-bilbao-2025/ ==
+Fotos propias de CUTT/events, recibidas de Minerva (carpeta WEB NUEVA\incentive\Bilbao 2025\). Sin autor externo: crédito = CUTT/events.
+Minerva aprobó usar fotos con las marcas del cliente y "TMLS" a la vista (sin recortes ni tapados).
+Tamaño: originales de 1470, 1103 y 620 px de ancho; no se amplían. webp y jpg q85.
+
+1) bilbao-incentive-winery-entrance-vineyard-banners        <- 0427FACD-DE75-435B-B9D0-BC11ADED2321.jpg  (principal)
+2) bilbao-incentive-marquee-dinner-trees-candles            <- 83f177c3-d13d-420b-b28e-a62ec2d006d1.jpg
+3) bilbao-incentive-vintage-cars-tower-entrance             <- IMG_0419.jpg
+4) bilbao-incentive-red-carpet-photocall-stone-porch        <- IMG_0412.jpg
+5) bilbao-incentive-beamed-hall-bunting-round-tables        <- 4A1D09EB-0537-45DA-8EE5-01F9D1FEBB5B.jpg
+6) bilbao-incentive-marquee-long-table-flowers              <- 760795b3-3c05-4e67-94d6-6db04fb5d272.jpg
+NO USADA: c37709a2-acbe-4e24-87fc-6bb17c7d1160.jpg (en realidad es el todoterreno de las Bardenas con el logo de Activa Experience; el viñedo de Ysios sin logo es IMG_6201.jpg, que se pidió no usar).
+
+== Caso "VIP Formula 1 weekend in Barcelona" (2022) · src/assets/cases/incentive-f1-vip-2022/ ==
+Fotos propias de CUTT/events, recibidas de Minerva (carpeta WEB NUEVA\incentive\F1 - VIP suite\). Sin autor externo: crédito = CUTT/events.
+Minerva aprobó usar fotos con marcas del circuito y patrocinadores a la vista y con invitados reconocibles (sin recortes, tapados ni difuminado).
+Procesado: orientación EXIF aplicada, 2400 px de ancho (nunca ampliado; los originales son de 4000 px), 1000 px webp, calidad 85, webp y jpg.
+
+1) barcelona-incentive-f1-grandstand-starting-grid          <- IMG_20220522_145035.jpg  (principal)
+2) barcelona-incentive-f1-suite-interior-circuit-view       <- IMG_20220522_121124.jpg  (vertical, se recorta 3:2 con object-fit: cover)
+3) barcelona-incentive-f1-starting-grid-timing-tower        <- IMG_20220522_112852.jpg
+4) barcelona-incentive-f1-group-dinner-show-restaurant      <- IMG_20220520_210407.jpg
+NO USADA: IMG_20220522_113308.jpg (zona de fans; descartada por Minerva).
+Nota: la foto 4 tiene fecha de cámara del viernes 20 de mayo; el texto dice cena del sábado (pendiente de confirmar, ver CASO-incentive-f1-vip-2022.md).
+
+== Caso "Action-packed incentive in Mallorca: catamaran, winery, bikes and kayaks" (2022) · src/assets/cases/incentive-mallorca-2022/ ==
+Fotos propias de CUTT/events, recibidas de Minerva (carpeta WEB NUEVA\incentive\Mallorca 2022\). Sin autor externo: crédito = CUTT/events.
+Minerva aprobó usar fotos con invitados reconocibles y con el logo de la bodega a la vista (sin recortes, tapados ni difuminado).
+Procesado: orientación EXIF aplicada, 2400 px de ancho (originales de 4000 px), 1000 px webp, calidad 85, webp y jpg.
+
+1) mallorca-incentive-kayak-excursion-marina-group        <- IMG_20220917_093824.jpg  (principal)
+2) mallorca-incentive-bike-tour-palma-cathedral           <- IMG_20220916_153820.jpg
+3) mallorca-incentive-catamaran-banana-boat-paddle        <- IMG_20220915_114340.jpg
+4) mallorca-incentive-vintage-truck-winery-garden         <- IMG_20220917_163415.jpg
+NO USADAS: IMG_20220917_162446.jpg y IMG_20220917_163620.jpg (menos atractivas).
+Nota: las fotos 1, 3 y 4 ya estaban en el banco de fotos de las tiras (public/banco-fotos/: mallorca-incentive-kayaks-at-marina, -inflatable-boats-sea y -vintage-truck-display), recortadas 3:2; no se repiten con ningún otro caso de /work/.
+Nota: las fotos de la bodega son del 17 de septiembre por la tarde, pero el texto cuenta la visita el día 2 (pendiente de confirmar, ver CASO-incentive-mallorca-2022.md).
+
+== Caso "Two-day pharma meeting in Barcelona, with dinner above the city" (marzo 2024) · src/assets/cases/meeting-barcelona-2024/ ==
+Fotos propias de CUTT/events, recibidas de Minerva (carpeta WEB NUEVA\meeting\bcn 2024\). Sin autor externo: crédito = CUTT/events.
+Tamaño: originales de 1278x720 px; NO se amplían (large = 1278 px, small = 1000 px), webp y jpg q85. Sin AVIF (el proyecto no lo usa).
+Nombres de archivo y alt sin cliente, marcas ni venue.
+
+1) meeting-barcelona-2024-terrace-night     <- IMG_20240313_194021.jpg  (portada)
+2) meeting-barcelona-2024-cocktail          <- IMG_20240313_194016.jpg
+3) meeting-barcelona-2024-dinner-room       <- IMG_20240313_191458.jpg
+4) meeting-barcelona-2024-terrace-setup     <- IMG_20240313_190941.jpg
+NO USADA (a la espera de Minerva): IMG_20240313_180209.jpg (sala con pantallas LED; se ve la marca del cliente).
+
+== /team/ · panel de fotos tipo estación (split-flap) (src/assets/team/team-01 … team-13.jpg) ==
+Fotos propias del equipo de CUTT/events (hechas por el equipo; las 01 y 03-06 vienen de sus redes sociales). Sin crédito visible en la web.
+Origen: carpeta del equipo "WEB NUEVA\team". team-07 se redujo a 2400 px de ancho y team-08 a 2400 px de lado largo; el resto va con el tamaño original (no se agrandó ninguna).
+team-02.jpg: se usa tal cual (decisión de Minerva); detrás aparecen logotipos de terceros (vilesflorides, Comú d'Encamp, DIX, Masso Garden, etc.).
+team-13.jpg (856303847_…jpeg): se usa tal cual (se ve una gorra con una marca; decisión de Minerva). Fotos 09-12: 490473441_…jpg y tres imágenes de WhatsApp del equipo, sin tocar.
+No usada (a propósito): 1.jpg.

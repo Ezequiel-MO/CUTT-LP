@@ -2,11 +2,12 @@
 import Txt from '../Txt.astro';
 import PhotoCredit from '../PhotoCredit.astro';
 import { Image } from 'astro:assets';
-import madrid from '../../assets/photos/madrid.jpg';
-import valencia from '../../assets/photos/valencia.jpg';
-import bilbao from '../../assets/photos/bilbao.jpg';
-import santBenet from '../../assets/photos/sant-benet.jpg';
-import penedes from '../../assets/photos/penedes.jpg';
+import madrid from '../../assets/photos/madrid-skyline-historic-rooftops-evening-light.jpg';
+// Previous (Wikimedia, CC BY-SA, needed a visible credit): import valencia from '../../assets/photos/valencia-city-of-arts-and-sciences-pool.jpg';
+import valencia from '../../assets/destinations/valencia-hemisferic-city-of-arts-and-sciences-pool.jpg';
+import bilbao from '../../assets/photos/bilbao-nervion-river-colourful-riverside-buildings.jpg';
+import santBenet from '../../assets/photos/catalonia-sant-benet-romanesque-monastery-cypresses.jpg';
+import penedes from '../../assets/photos/catalonia-penedes-vineyard-rows-red-soil.jpg';
 import type { LandingCopy, PhotoSlug } from '../../i18n/types';
 
 interface Props {
@@ -15,9 +16,9 @@ interface Props {
 }
 
 const { copy, photos } = Astro.props;
-const spainPhotos: { slug: PhotoSlug; src: ImageMetadata }[] = [
+const spainPhotos: { slug: PhotoSlug; src: ImageMetadata; noCredit?: boolean }[] = [
   { slug: 'madrid', src: madrid },
-  { slug: 'valencia', src: valencia },
+  { slug: 'valencia', src: valencia, noCredit: true }, // Unsplash photo: no visible credit
   { slug: 'bilbao', src: bilbao },
 ];
 const cataloniaPhotos: { slug: PhotoSlug; src: ImageMetadata }[] = [
@@ -49,7 +50,7 @@ const body = copy.catalonia.body.charAt(0).toUpperCase() + copy.catalonia.body.s
               <Image src={p.src} alt={photos.items[p.slug].alt} width={600} height={400} widths={[400, 600, 900]} sizes="(min-width: 56rem) 196px, 45vw" />
               <figcaption>
                 <span class="place">{photos.items[p.slug].place}</span>
-                <PhotoCredit slug={p.slug} label={photos.credit} />
+                {!p.noCredit && <PhotoCredit slug={p.slug} label={photos.credit} />}
               </figcaption>
             </figure>
           ))}

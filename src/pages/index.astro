@@ -1,6 +1,439 @@
 ---
-import Landing from '../components/Landing.astro';
+// Home page: a light, editorial split hero (copy left, event photo carousel right) and a departures board of projects.
+// Indexable like the rest of the site (the draft/launch switch is in Base.astro); the previous home (castells photo hero) is in git, tag portada-clasica-2026-11 (see docs/portada.md).
+import Base from '../layouts/Base.astro';
+import Header from '../components/sections/Header.astro';
+import Footer from '../components/sections/Footer.astro';
+import DeparturesBoard from '../components/DeparturesBoard.astro';
+import HeroCarousel from '../components/HeroCarousel.astro';
 import { en } from '../i18n/en';
+import { es } from '../i18n/es';
+import { Image } from 'astro:assets';
+import WhatWeDo from '../components/home/WhatWeDo.astro';
+import WhyCutt from '../components/home/WhyCutt.astro';
+import QuoteBuddyStrip from '../components/home/QuoteBuddyStrip.astro';
+import ContactStrip from '../components/home/ContactStrip.astro';
+import WhereWeWork from '../components/home/WhereWeWork.astro';
+import Figures from '../components/home/Figures.astro';
+import RecentWork from '../components/home/RecentWork.astro';
+import HomeFaq from '../components/home/HomeFaq.astro';
+import { homeFaqFor } from '../data/home-faq';
+import { faqJsonLd } from '../lib/seo';
+import { langOf, tr, urlFor, L } from '../lib/i18n';
+// import CityLine from '../components/CityLine.astro'; // the destinations list taken out of the hero: put it in a destinations section further down (see the comment under the board).
+// Previous hero photo (stadium), kept in the photo bank, no longer used on the home:
+// import heroPhoto from '../assets/hero/madrid-bernabeu-stadium-pitch-banquet-tables-2000.jpg';
+import heroPhoto from '../assets/hero/home-sunset-from-airplane-window.jpg';
+
+// "Propuesta 2" (branch portada-propuesta-2): the home opens with a low full-width photo strip, like the hero of the destination pages.
+// Set to `false` to bring back the previous split hero (copy left, photo carousel right, city list): its code is kept below, switched off.
+const heroV2 = true;
+
+// The same page serves / (English) and /es/ (Spanish): the language comes from the URL (src/pages/es/index.astro renders this file).
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const url = urlFor(lang);
+const site = lang === 'es' ? es : en;
+const copy = site.heroCastells!;
+// Destinations of the hero line (this page only).
+const destinations = ['Barcelona', 'Madrid', 'Valencia', 'Bilbao', 'Alicante', 'Mallorca', t('Lisbon'), t('Milan')];
+// Destinations line under the subtitle of the strip (Propuesta 2): same names and order as the brief, each one links to its destination page.
+const stripDestinations = [
+  { label: 'Barcelona', href: L('/destinations/spain/barcelona/', lang) },
+  { label: 'Madrid', href: L('/destinations/spain/madrid/', lang) },
+  { label: 'Valencia', href: L('/destinations/spain/valencia/', lang) },
+  { label: 'Málaga', href: L('/destinations/spain/malaga/', lang) },
+  { label: 'Mallorca', href: L('/destinations/spain/mallorca/', lang) },
+  { label: 'Bilbao', href: L('/destinations/spain/bilbao/', lang) },
+  { label: t('Lisbon'), href: L('/destinations/portugal/lisbon/', lang) },
+  { label: t('Milan'), href: L('/destinations/italy/milan/', lang) },
+];
 ---
 
-<Landing copy={en} />
+<Base copy={site} heroFonts jsonLd={faqJsonLd(homeFaqFor(lang), 'published', lang)}>
+  <Header copy={site.header} lang={lang} />
+  <main id="main" class:list={['home-main', heroV2 ? 'v2' : 'v1']}>
+    {heroV2 && (
+      <section class="strip" aria-labelledby="home-title">
+        {/* Previous photo (stadium gala): <Image class="bg" src={heroPhoto} alt="Gala dinner with round tables set on the pitch of a large stadium in Madrid, organised by CUTT/events" widths={[900, 1600, 2000]} sizes="100vw" loading="eager" fetchpriority="high" /> */}
+        <Image class="bg" src={heroPhoto} alt={t('Sunset seen from an aircraft window, with the sun on the horizon above the clouds and the wing in the foreground')} widths={[1200, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
+        <div class="shade" aria-hidden="true"></div>
+        <div class="strip-content">
+          <div class="strip-text">
+            <p class="strip-eyebrow"><span>{t('DMC Spain & Europe')} · <span class="nb">{t('Since 2008')}</span></span></p>
+            <h1 id="home-title">
+              <span class="h1-line">{copy.h1}</span>{' '}
+              <span class="accent">{copy.accent}</span>
+            </h1>
+            <p class="strip-subtitle">{copy.subtitle}</p>
+            <p class="strip-cities">
+              {stripDestinations.map((c, i) => (
+                <><a class="strip-city" href={c.href}>{c.label.toUpperCase()}</a>{' '}{i < stripDestinations.length - 1 && <span class="strip-sep" aria-hidden="true"> · </span>}{' '}</>
+              ))}
+            </p>
+            <p class="strip-links">
+              <a href={url.request}>{t('Tell us about your event')} <span class="arr" aria-hidden="true">→</span></a><span class="strip-sep" aria-hidden="true"> · </span>{' '}
+              <a href={url.work}>{t('See our work')} <span class="arr" aria-hidden="true">→</span></a>
+              {/* Removed until the bios exist: <span class="strip-sep" aria-hidden="true"> · </span> <a href={url.team}>Meet the team →</a> */}
+            </p>
+          </div>
+          {/* Removed: the "Request a proposal" button over the photo (the header already has it). Kept for reference:
+          <a class="strip-cta" href={copy.primary.href}>{copy.primary.label}</a> */}
+        </div>
+        {/* Previous label: <p class="strip-label">Madrid · Gala dinner</p> */}
+        {/* Removed: the photo label "From above" (no label on the photo now). Kept for reference:
+        <p class="strip-label">From above</p> */}
+      </section>
+    )}
+    <div class="home-wrap">
+    {!heroV2 && (
+    <section class="split" aria-labelledby="home-title">
+      <div class="copy">
+        <h1 id="home-title">
+          <span class="eyebrow"><span class="eyebrow-text"><span class="part">DMC Spain &amp; Europe<span class="dot" aria-hidden="true"> ·</span></span>{' '}<span class="part">Since 2008</span></span></span>
+          <span class="sr-only"> — </span>
+          <span class="h1-line">{copy.h1}</span>{' '}
+          <span class="accent">{copy.accent}</span>
+        </h1>
+        <p class="subtitle">{copy.subtitle}</p>
+        <p class="cities">
+          {destinations.map((city, i) => (
+            <><span class="city">{city.toUpperCase()}{i < destinations.length - 1 && <span aria-hidden="true"> ·</span>}</span>{' '}</>
+          ))}
+        </p>
+        {/* "Meet our team →" (/team/) goes here once /team/ is published: today it is a draft page (noindex, placeholders). */}
+      </div>
+
+      <div class="photo">
+        <HeroCarousel />
+      </div>
+    </section>
+    )}
+
+    <section class="projects" aria-label={t('Recent and upcoming projects')}>
+      <DeparturesBoard />
+      <p class="note">{t('A selection of recent and upcoming projects.')}</p>
+    </section>
+
+    </div>
+    {/* Home sections under the board, in this order. Each one uses its own .wrap, so they sit outside .home-wrap (closed above). */}
+    <WhatWeDo />
+    <WhyCutt />
+    <QuoteBuddyStrip />
+    <ContactStrip text={t('Got a date and a city in mind? We acknowledge every enquiry within 24 hours, by email or WhatsApp.')} />
+    <WhereWeWork />
+    <Figures />
+    <RecentWork />
+    <ContactStrip text={t('Want something like this for your group?')} />
+    <HomeFaq />
+    {/* Small gap above the footer (28px; 20px on a phone). */}
+    <section class="home-more" aria-label={t('End of page')}></section>
+
+    {/* Destinations section (to do): the city list that used to sit in the hero goes here, e.g. <CityLine cities={destinations} />. */}
+  </main>
+  <Footer copy={site.footer} lang={lang} />
+</Base>
+
+
+<style>
+  .home-main { padding-bottom: var(--space-8); --strip-photo-h: clamp(265px, 31vh, 310px); }
+  /* Propuesta 2: the gap above the footer is now the small .home-more section (below), not the main's own bottom padding.
+     (The full-width dark band behind the board that was here was removed: see the commented block next to .projects.) */
+  .home-main.v2 { padding-bottom: 0; }
+  .home-wrap { width: var(--wrap); margin-inline: auto; }
+  /* Previous hero (switched off with heroV2): the page starts under the light header. */
+  .home-main.v1 { padding-top: calc(var(--bar-h) + var(--space-4)); }
+
+  /* ---- Propuesta 2: full-width low photo strip, same idea as the destination hero (HeroDestination.astro). ---- */
+  .strip {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    isolation: isolate;
+    overflow: hidden;
+    /* The photo area under the fixed header is clamp(265px, 31vh, 310px) tall (the header covers the top --bar-h). Previous: clamp(230px, 28vh, 265px). */
+    /* min-height: calc(var(--bar-h) + clamp(230px, 28vh, 265px)); */
+    min-height: calc(var(--bar-h) + var(--strip-photo-h));
+    /* Brand orange token (--alert), chosen by Minerva. On this photo it is below AA (about 3.4:1 to 4.3:1 on desktop; a lighter tone was tried and dropped). Previous: a lighter orange. */
+    --strip-orange: var(--alert);
+    padding: var(--bar-h) var(--edge) 2.25rem;
+    color: #fff;
+    background: #1a1f1d;
+  }
+  .strip .bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 17%; /* previous (stadium): object-position: center 40%; */ }
+  /* Dark veil, darker on the left where the text is, plus a soft scrim from the bottom so the small text keeps 4.5:1 (WCAG AA) over the lighter tables on the right. */
+  /* Airplane photo: its left side is already dark, so the left-to-right veil is lighter (previous, stadium: rgba(15, 15, 15, 0.75) -> rgba(15, 15, 15, 0.25)). */
+  .strip .shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(15, 15, 15, 0.5), rgba(15, 15, 15, 0) 55%), linear-gradient(to right, rgba(15, 15, 15, 0.55), rgba(15, 15, 15, 0.1)); }
+  .strip-content { width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-5); }
+  .strip-text { min-width: 0; max-width: 52rem; }
+  .strip-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 0.5rem;
+    max-width: none;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    /* font-size: 0.72rem; (previous) */
+    font-size: 0.83rem;
+    line-height: 1.3;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    /* color: rgba(255, 255, 255, 0.85); (previous) */
+    color: var(--strip-orange);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  }
+  .strip-eyebrow .nb { white-space: nowrap; }
+  .strip-eyebrow::before { content: ''; width: 2rem; height: 1px; background: currentColor; flex: none; }
+  .strip h1 {
+    margin: 0 0 0.45rem;
+    /* font-size: clamp(28px, 3.2vw, 44px); (previous) */
+    font-size: clamp(32px, 3.7vw, 51px);
+    line-height: 1.02;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  }
+  .strip .accent { margin-top: 0.05em; }
+  .strip-subtitle {
+    margin: 0;
+    max-width: none;
+    font-family: var(--font-text), system-ui, sans-serif;
+    /* font-size: clamp(0.95rem, 0.85rem + 0.35vw, 1.1rem); (previous) */
+    font-size: clamp(1.09rem, 0.98rem + 0.4vw, 1.27rem);
+    line-height: 1.45;
+    /* color: rgba(255, 255, 255, 0.9); (previous) */
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+  /* Destinations line: the small mono capitals of the old hero list, white at 85%, each city a link (thin orange underline on hover). */
+  .strip-cities {
+    margin: 0.55rem 0 0;
+    max-width: none;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    /* font-size: 0.72rem; (previous) */
+    font-size: 0.83rem;
+    line-height: 1.7;
+    letter-spacing: 0.14em;
+    /* color: rgba(255, 255, 255, 0.85); (previous) */
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+  /* Phone (768 px and under): the destinations line is hidden; the cities stay reachable from the menu and the "Where we work" section. */
+  @media (max-width: 768px) { .strip-cities { display: none; } }
+  .strip-sep { color: var(--strip-orange); }
+  /* Links line under the destinations: orange mono capitals, same type as the eyebrow label. Hover: thin underline and the arrow moves a little. */
+  .strip-links { margin: 0.5rem 0 0; max-width: none; font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.83rem; line-height: 1.7; letter-spacing: 0.16em; text-transform: uppercase; color: var(--strip-orange); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55); }
+  .strip-links a { color: inherit; text-decoration: none; white-space: nowrap; text-underline-offset: 0.3em; }
+  .strip-links a:hover, .strip-links a:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; }
+  .strip-links .arr { display: inline-block; transition: transform 0.2s ease; }
+  .strip-links a:hover .arr, .strip-links a:focus-visible .arr { transform: translateX(3px); }
+  .strip-links a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .strip-links .arr { transition: none; } .strip-links a:hover .arr { transform: none; } }
+  .strip-city { color: inherit; text-decoration: none; white-space: nowrap; text-underline-offset: 0.3em; }
+  /* .strip-city:hover { text-decoration: underline; text-decoration-color: var(--alert); text-decoration-thickness: 1px; } (previous: only the underline) */
+  .strip-city:hover { color: var(--strip-orange); text-decoration: underline; text-decoration-color: var(--strip-orange); text-decoration-thickness: 1px; }
+  .strip-city:focus-visible { outline: 2px solid #fff; outline-offset: 2px; color: var(--strip-orange); text-decoration: underline; text-decoration-color: var(--strip-orange); }
+  /* Button over the photo removed (kept for reference, no longer rendered). Same look as the header's "Request a proposal". */
+  .strip-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 6px;
+    background: var(--alert);
+    color: var(--slate);
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1;
+    letter-spacing: 0.07em;
+    white-space: nowrap;
+    text-decoration: none;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease;
+  }
+  .strip-cta:hover { background: color-mix(in srgb, var(--alert) 85%, white); }
+  .strip-cta:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .strip-label {
+    position: absolute;
+    right: var(--edge);
+    bottom: 0.65rem;
+    margin: 0;
+    max-width: none;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.66rem;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.85);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+  @media (prefers-reduced-motion: reduce) { .strip-cta { transition: none; } }
+  @media (max-width: 1023px) { .strip { min-height: calc(var(--bar-h) + 280px); } }
+  @media (max-width: 767px) {
+    /* Phone: height follows the text (never less than 320px) and the button goes under the subtitle. */
+    /* .strip { min-height: 320px; padding-bottom: 2.5rem; } (previous) */
+    /* Taller strip on a phone: extra top space keeps the eyebrow clear of the bright horizon band of the photo. */
+    .strip { min-height: 360px; padding-top: calc(var(--bar-h) + 1.5rem); padding-bottom: 2.5rem; }
+    .strip .shade { background: linear-gradient(to top, rgba(15, 15, 15, 0.5), rgba(15, 15, 15, 0) 55%), linear-gradient(to right, rgba(15, 15, 15, 0.72), rgba(15, 15, 15, 0.5)); }
+    .strip-content { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+    .strip-cta { align-self: flex-start; }
+    /* Airplane photo on a phone: the strip is as tall as the photo, so only the horizontal framing matters. Shifted left so the sun lands in the gap between the logo and the menu button instead of behind the logo. */
+    /* .strip .bg { object-position: 5% 17%; } (previous, for the 320px strip) */
+    /* .strip .bg { object-position: 30% 17%; } (tried: puts the sun right behind the eyebrow line) */
+    .strip .bg { object-position: 10% 17%; }
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Split hero (not ".hero": global.css pads that class for the fixed header) on the site's 12-column grid: copy in columns 1-6, photo in 7-12, centred vertically. */
+  .split {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-5);
+    align-items: center;
+  }
+  .copy { grid-column: 1 / 7; }
+  .photo { grid-column: 7 / 13; margin: 0; }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.8rem;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 500;
+    font-size: 0.95rem;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--alert);
+  }
+  .eyebrow::before { content: ''; width: 2.25rem; height: 1px; background: currentColor; flex: none; }
+  /* "DMC Spain & Europe · Since 2008": one label; on a narrow screen "Since 2008" drops to the next line (each part stays whole). */
+  .eyebrow-text { line-height: 1.5; }
+  .eyebrow .part { white-space: nowrap; }
+  .eyebrow .dot { opacity: 0.55; }
+
+  h1 {
+    margin: 0 0 1rem;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: clamp(2.5rem, 1.2rem + 2.9vw, 4rem);
+    line-height: 1.02;
+    letter-spacing: 0;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .accent {
+    display: block;
+    margin-top: 0.1em;
+    font-family: var(--font-hero-accent), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.92em;
+    line-height: 1.05;
+  }
+
+  /* The copy column is a size container: the two one-line texts below scale with it so they never run into the photo. */
+  .copy { container-type: inline-size; }
+  .subtitle {
+    margin: 0;
+    max-width: none;
+    font-family: var(--font-text), system-ui, sans-serif;
+    font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem);
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .cities {
+    margin: 0.9rem 0 0;
+    max-width: none;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.75rem;
+    line-height: 1.7;
+    letter-spacing: 0.16em;
+    color: var(--steel-dark);
+    text-wrap: balance;
+  }
+  .city { white-space: nowrap; }
+  /* From 900px (desktop and wide tablet) each of the two lines is a single line, sized to fit the copy column so it never reaches the photo:
+     the subtitle shrinks with the column (about 3.35% of its width), the destinations first lose letter-spacing, then a little size.
+     Where the column is too narrow for that, they wrap as normal (the destinations break between names, never inside one). */
+  @media (min-width: 900px) {
+    @container (min-width: 448px) {
+      .subtitle {
+        white-space: nowrap;
+        font-size: min(clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem), 3.35cqw);
+      }
+    }
+    @container (min-width: 540px) {
+      .cities {
+        white-space: nowrap;
+        text-wrap: nowrap;
+        font-size: clamp(11px, 1.9cqw, 12px);
+        letter-spacing: clamp(0.15px, calc(0.3px + (100cqw - 545px) * 0.00694), 1.92px);
+      }
+    }
+  }
+
+  /* The board sits right under the hero: 32px (24px on a phone). */
+  .projects { margin: 32px 0 0; }
+  /* REMOVED (kept for reference): full-width dark band behind the board, with the board and note restyled for it.
+  .home-main.v2 .home-wrap { width: auto; margin-inline: 0; padding: 28px var(--edge); background: #161c13; min-height: calc(100svh - var(--bar-h) - var(--strip-photo-h)); }
+  .home-main.v2 .projects { margin: 0; }
+  .home-main.v2 .note { color: rgba(242, 238, 232, 0.7); }
+  and, on a phone: .home-main.v2 .projects { margin-top: 0; }
+  */
+  /* Strip under the board, above the footer: 28px on desktop and tablet, 20px on a phone. It is its own section so that more sections can go in it later
+     (put them inside <section class="home-more"> in the markup, or add siblings before it; then drop or keep this small padding as needed). */
+  .home-more { padding-bottom: 28px; }
+  .note {
+    margin: var(--space-4) 0 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--steel-dark);
+  }
+
+  @media (max-width: 767px) {
+    .split { grid-template-columns: 1fr; row-gap: var(--space-6); }
+    .copy, .photo { grid-column: 1; }
+    .projects { margin-top: 24px; }
+    /* .home-main.v2 .projects { margin-top: 0; } (removed with the dark band) */
+    .home-more { padding-bottom: 20px; }
+  }
+</style>
+
+<!-- The shared header is dark over a photo; on this light page it takes its solid light variant (only when this page's main is present). -->
+<style is:global>
+  /* Home sections under the board: a little less vertical space than the interior pages, so the page has no big white gaps. */
+  .home-main.v2 > .hall { padding-block: calc(var(--space-section) * 0.8); }
+  .home-main.v2 > .hall .hall-grid { row-gap: var(--space-3); }
+  .home-main.v2 > .hall .hall-wide { margin-top: 0; }
+  body:has(.home-main.v1) .site-header {
+    --hall: #1a1f1d;
+    background: #e9ebe8;
+    box-shadow: 0 1px 0 rgba(26, 31, 29, 0.12);
+  }
+  body:has(.home-main.v1) .site-header::before { display: none; }
+  body:has(.home-main.v1) .site-header.is-scrolled {
+    background: rgba(233, 235, 232, 0.94);
+    box-shadow: 0 1px 0 rgba(26, 31, 29, 0.12), 0 8px 24px -16px rgba(26, 31, 29, 0.35);
+  }
+  body:has(.home-main.v1) .site-header:has(.menu[open]) { background: #e9ebe8; }
+  body:has(.home-main.v1) .site-header .logo img { filter: invert(1) hue-rotate(180deg) saturate(1.15); }
+  body:has(.home-main.v1) .site-header .langs a { color: rgba(26, 31, 29, 0.62); }
+  body:has(.home-main.v1) .site-header .sep { background: rgba(26, 31, 29, 0.35); }
+  body:has(.home-main.v1) .site-header .menu > summary { border-color: rgba(26, 31, 29, 0.5); }
+  body:has(.home-main.v1) .site-header .menu-panel,
+  body:has(.home-main.v1) .site-header .sub { background: #e9ebe8; }
+</style>

@@ -1,0 +1,24 @@
+---
+// Entrance animation of the QUOTE/buddy page: every `.rv` fades in with a short rise when it enters the screen; `--i` (set inline) staggers a grid.
+// Render it once, AFTER the content (the script looks for the `.rv` elements already in the page). With reduced motion nothing is hidden or animated.
+---
+
+<style is:global>
+  html.qbl-anim .rv { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; transition-delay: calc(var(--i, 0) * 90ms); }
+  html.qbl-anim .rv.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .rv { opacity: 1 !important; transform: none !important; transition: none !important; }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    var els = document.querySelectorAll('.rv');
+    document.documentElement.classList.add('qbl-anim');
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    els.forEach(function (el) { io.observe(el); });
+  })();
+</script>

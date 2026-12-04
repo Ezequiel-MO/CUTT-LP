@@ -202,7 +202,9 @@ export interface LandingCopy {
     tagline: string;
     address: string;
     // Contact row: the small caps label of each block, the hours text, the note under WhatsApp and the top-right button.
-    labels: { visit: string; call: string; email: string; whatsapp: string; hours: string };
+    labels: { visit: string; call: string; email: string; whatsapp: string; hours: string; follow: string };
+    // Link text of the WhatsApp block (no number: the phone above is the same one).
+    chat: string;
     hours: string;
     urgent: string;
     cta: Link;

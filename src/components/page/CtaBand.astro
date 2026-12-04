@@ -6,11 +6,18 @@ interface Props {
   title: string;
   label: string;
   href: string;
+  // Optional second button (the Spain page): a WhatsApp link from src/data/contact.ts. Not drawn when empty.
+  whatsapp?: string;
 }
 
-const { title, label, href } = Astro.props;
+const { title, label, href, whatsapp } = Astro.props;
 ---
 
 <PageSection title={title} id="cta">
   <a class="hall-action" href={href}>{label}</a>
+  {whatsapp && <a class="hall-action wa" href={whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
 </PageSection>
+
+<style>
+  .wa { margin-left: var(--space-2); }
+</style>

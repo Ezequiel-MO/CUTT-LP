@@ -1,0 +1,14 @@
+---
+// Spanish destination pages (Spain and its cities, Lisboa, Milán): the same template as /destinations/, fed with the Spanish entries.
+import Page from '../../destinations/[...id].astro';
+import { allEntries } from '../../../lib/content';
+import { toEs } from '../../../lib/routes.mjs';
+
+export async function getStaticPaths() {
+  const entries = await allEntries('destinations', 'es');
+  return entries.map((entry) => ({ params: { id: toEs(`/destinations/${entry.id}/`).replace('/es/destinos/', '').replace(/\/$/, '') }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+
+<Page entry={entry} />

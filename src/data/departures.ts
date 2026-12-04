@@ -80,3 +80,71 @@ export function boardOrder(list: Dep[]): Dep[] {
 }
 
 export const boardRows = boardOrder(departures);
+
+// ---- Spanish board (pages under /es/) ----
+// Same rows, same order. Each value is shown in Spanish; the board still writes capitals and drops the accents, as in English.
+const MONTHS_ES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+const CITY_ES: Record<string, string> = { MILAN: 'MILÁN' };
+const FROM_ES: Record<string, string> = {
+  USA: 'EEUU', ROMANIA: 'RUMANÍA', NORDIC: 'NÓRDICO', SINGAPORE: 'SINGAPUR', CZECHIA: 'CHEQUIA', 'HONG KONG': 'HONG KONG', GERMANY: 'ALEMANIA', UK: 'R. UNIDO', SPAIN: 'ESPAÑA',
+};
+const TYPE_ES: Record<string, string> = { INCENTIVE: 'INCENTIVO', MEETING: 'REUNIÓN', CONGRESS: 'CONGRESO', 'SPECIAL EVENT': 'EVENTO ESPECIAL' };
+const STATUS_ES: Record<string, string> = { 'NOW OPERATING': 'EN CURSO', CONFIRMED: 'CONFIRMADO', DELIVERED: 'REALIZADO' };
+const HIGHLIGHT_ES: Record<string, string> = {
+  'EXCLUSIVE SERVICES': 'SERVICIOS EXCLUSIVOS',
+  'ESMO · 4 SIMULTANEOUS GROUPS': 'ESMO · 4 GRUPOS SIMULTÁNEOS',
+  'UEG WEEK · 2 SIMULTANEOUS GROUPS': 'UEG WEEK · 2 GRUPOS SIMULTÁNEOS',
+  'PAELLA CONTEST': 'CONCURSO DE PAELLA',
+  'FIESTA ESPAÑOLA': 'FIESTA ESPAÑOLA',
+  'EXCLUSIVE REGISTRATION WEBSITE': 'WEB DE REGISTRO EXCLUSIVA',
+  '10+ YEARS TOGETHER': 'MÁS DE 10 AÑOS JUNTOS',
+  'RONDA VISIT': 'VISITA A RONDA',
+  'F1 COMPETITION': 'COMPETICIÓN DE F1',
+  'REAL MADRID STADIUM GALA DINNER': 'CENA DE GALA · ESTADIO REAL MADRID',
+  'FÓRUM VIRIDALIA': 'FÓRUM VIRIDALIA',
+  'TECHNICAL VISIT': 'VISITA TÉCNICA',
+  'VIP PROGRAMME': 'PROGRAMA VIP',
+  'LAKE COMO EXCURSION': 'EXCURSIÓN AL LAGO DE COMO',
+  'MONTSERRAT CABLE CAR': 'TELEFÉRICO DE MONTSERRAT',
+  'LOCAL FOOD MARKETS': 'MERCADOS GASTRONÓMICOS LOCALES',
+  'CABEZUDOS & TUNA WELCOME': 'BIENVENIDA: CABEZUDOS Y TUNA',
+  'MULTI-CITY COMBO · 10+ YEARS': 'COMBO MULTICIUDAD · 10+ AÑOS',
+  'ESC CONGRESS': 'CONGRESO ESC',
+  HIKING: 'SENDERISMO',
+  'ROOFTOP TOUR': 'RUTA POR AZOTEAS',
+  'ESPETOS, OLIVE & WINE TASTING': 'ESPETOS, OLIVAS Y VINO',
+  'BASQUE GASTRONOMY': 'GASTRONOMÍA VASCA',
+  'PRIVATE VISIT TO TEATRO REAL': 'VISITA PRIVADA AL TEATRO REAL',
+  'HUMAN FOOSBALL TEAMBUILDING': 'FUTBOLÍN HUMANO',
+  'VILLA NECCHI GALA DINNER': 'CENA DE GALA · VILLA NECCHI',
+  'ESGE CONGRESS GROUP': 'GRUPO CONGRESO ESGE',
+  'EXCLUSIVE HARBOUR DINNER': 'CENA EXCLUSIVA EN EL PUERTO',
+  'ANDORRA GROUP': 'GRUPO ANDORRA',
+};
+const look = (table: Record<string, string>, key: string, what: string) => {
+  const found = table[key];
+  if (found === undefined) throw new Error(`departures: no Spanish text for ${what} "${key}" (src/data/departures.ts)`);
+  return found;
+};
+
+// A row in the language of the page. The Spanish type and status words are also listed in src/lib/departures-layout.ts (tiles' colours).
+export function localizeDep(d: Dep, lang: 'en' | 'es'): Dep {
+  if (lang === 'en') return d;
+  const [m, y] = d.date.split(' ');
+  return {
+    ...d,
+    date: `${MONTHS_ES[MONTHS.indexOf(m)]} ${y}`,
+    city: CITY_ES[d.city] ?? d.city,
+    from: look(FROM_ES, d.from, 'origin'),
+    type: look(TYPE_ES, d.type, 'type') as Dep['type'],
+    highlight: look(HIGHLIGHT_ES, d.highlight, 'highlight'),
+    status: look(STATUS_ES, d.status, 'status') as Dep['status'],
+  };
+}
+export const localizeRows = (rows: Dep[], lang: 'en' | 'es') => rows.map((d) => localizeDep(d, lang));
+
+// Header names of the columns (the home board shows all seven).
+export const columnLabelsEs = { date: 'FECHA', city: 'DESTINO', from: 'ORIGEN', type: 'TIPO', guests: 'PAX', highlight: 'DESTACADO', status: 'ESTADO' };
+
+// Correct spelling (with accents) for the screen-reader table.
+export const cityLabelEs: Record<string, string> = { MALAGA: 'Málaga', MILAN: 'Milán', 'MILÁN': 'Milán' };

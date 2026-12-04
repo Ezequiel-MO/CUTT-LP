@@ -1,0 +1,217 @@
+---
+// A minimal timeline that draws itself as you scroll (used by /programmes/meetings-congresses/ for "What we organise").
+//   Desktop: left (4/12, sticky under the header) the title and the current phase in small mono; right (8/12) a thin vertical line with
+//   one dot per phase, each phase with its number, title and its services as hairline rows.
+//   The orange line grows with the scroll progress of the block (animation-timeline when the browser has it, an IntersectionObserver
+//   otherwise); each dot turns orange when the line reaches it; each service fades in and rises 12 px once, 60 ms after the previous one.
+//   Phone: one column, the line at the left, no sticky part. No photos, no split-flap, no parallax, nothing moves continuously.
+//   prefers-reduced-motion: the line is complete and everything is visible from the start.
+interface Phase {
+  num: string;
+  title: string;
+  items: string[];
+}
+interface Props {
+  title: string;
+  phases: Phase[];
+}
+
+const { title, phases } = Astro.props;
+---
+
+<div class="tl" data-timeline>
+  <div class="side">
+    <h3 class="side-title">{title}</h3>
+    <p class="now" aria-hidden="true"><span data-now>{phases[0].num} / {phases[0].title}</span></p>
+  </div>
+
+  <div class="main" data-main>
+    <div class="rail" aria-hidden="true"><i class="fill"></i></div>
+    <ol class="phases">
+      {phases.map((phase, i) => (
+        <li class="phase" data-phase data-label={`${phase.num} / ${phase.title}`}>
+          <span class="dot" data-dot aria-hidden="true"></span>
+          <div class="phead">
+            <span class="n">{phase.num}</span>
+            <h4 class="pt">{phase.title}</h4>
+          </div>
+          <ul class="svc">
+            {phase.items.map((item, k) => (
+              <li style={`--i: ${k}`}>{item}</li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<style>
+  .tl { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--space-5); }
+  .side-title {
+    margin: 0;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+  }
+  .now {
+    display: none;
+    margin: var(--space-3) 0 0;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--steel-dark);
+  }
+  .now span { display: inline-block; transition: opacity 0.18s ease; }
+  .now span[data-fading] { opacity: 0; }
+
+  /* The line and its orange layer. */
+  .main { --rail-x: 16px; position: relative; padding-left: calc(var(--rail-x) + 24px); view-timeline: --tl block; }
+  .rail { position: absolute; left: var(--rail-x); top: 0; bottom: 0; width: 1px; background: color-mix(in srgb, currentColor 25%, transparent); }
+  .fill {
+    position: absolute;
+    inset: 0;
+    background: var(--alert);
+    transform: scaleY(var(--p, 0));
+    transform-origin: top;
+  }
+  /* Where the browser can link an animation to the scroll position, the orange line grows with it. It starts when the top of the
+     block is 60% down the screen and ends when its bottom is there. */
+  @supports (animation-timeline: view()) {
+    .fill {
+      transform: scaleY(0);
+      animation: tl-grow linear both;
+      animation-timeline: --tl;
+      animation-range: cover 40vh cover calc(100% - 60vh);
+    }
+  }
+  @keyframes tl-grow { to { transform: scaleY(1); } }
+
+  .phases { list-style: none; margin: 0; padding: 0; }
+  .phase { position: relative; padding-bottom: var(--space-7); }
+  .phase:last-child { padding-bottom: 0; }
+  .dot {
+    position: absolute;
+    /* The phase starts 24px right of the line's padding edge: centre the dot on the line. */
+    left: -30px;
+    top: 0.55rem;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--hall);
+    border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+  }
+  .dot[data-lit] { background: var(--alert); border-color: var(--alert); }
+
+  .phead { display: flex; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-3); }
+  .n {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    color: var(--steel-dark);
+  }
+  .pt {
+    margin: 0;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.7rem, 1.3rem + 1.2vw, 2.4rem);
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .svc { list-style: none; margin: 0; padding: 0; }
+  .svc li { border-top: var(--hairline); padding-block: var(--space-3); }
+  .svc li:last-child { border-bottom: var(--hairline); }
+  /* Entry: only once, and only when the script is running (without it the text is simply there). */
+  .tl[data-js] .svc li {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    transition-delay: calc(var(--i, 0) * 60ms);
+  }
+  .tl[data-js] .phase[data-in] .svc li { opacity: 1; transform: none; }
+
+  @media (min-width: 64rem) {
+    .tl { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-5); }
+    .side { grid-column: 1 / 5; position: sticky; top: calc(var(--bar-h-scrolled) + var(--space-6)); align-self: start; }
+    .main { grid-column: 5 / 13; --rail-x: 6px; }
+    .now { display: block; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fill { animation: none !important; transform: none !important; }
+    .dot { background: var(--alert); border-color: var(--alert); transition: none; }
+    .tl[data-js] .svc li { opacity: 1; transform: none; transition: none; }
+    .now span { transition: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-timeline]').forEach((root) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; // everything is already visible and complete
+    root.setAttribute('data-js', '');
+    const main = root.querySelector<HTMLElement>('[data-main]')!;
+    const phases = [...root.querySelectorAll<HTMLElement>('[data-phase]')];
+    const dots = phases.map((p) => p.querySelector<HTMLElement>('[data-dot]')!);
+    const now = root.querySelector<HTMLElement>('[data-now]');
+    const linked = CSS.supports('animation-timeline: view()');
+
+    // Progress of the line: 0 when the top of the block is 60% down the screen, 1 when its bottom is. The dots light up as it reaches them.
+    const update = () => {
+      const rect = main.getBoundingClientRect();
+      const line = window.innerHeight * 0.6;
+      const p = Math.min(1, Math.max(0, (line - rect.top) / rect.height));
+      if (!linked) main.style.setProperty('--p', p.toFixed(4));
+      dots.forEach((dot) => dot.toggleAttribute('data-lit', dot.getBoundingClientRect().top + 6 <= line));
+    };
+    if ('IntersectionObserver' in window) {
+      const steps = Array.from({ length: 101 }, (_, i) => i / 100);
+      new IntersectionObserver(update, { threshold: steps }).observe(main);
+    }
+    window.addEventListener('resize', update, { passive: true });
+    update();
+
+    // Each phase's services come in once, when the phase reaches the lower part of the screen.
+    if ('IntersectionObserver' in window) {
+      const enter = new IntersectionObserver(
+        (entries, observer) => {
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            (e.target as HTMLElement).setAttribute('data-in', '');
+            observer.unobserve(e.target);
+          });
+        },
+        { rootMargin: '0px 0px -12% 0px', threshold: 0.05 },
+      );
+      phases.forEach((p) => enter.observe(p));
+    } else {
+      phases.forEach((p) => p.setAttribute('data-in', ''));
+    }
+
+    // The current phase (desktop, left column): the one crossing the middle band of the screen. A short fade swaps the text.
+    if (now && 'IntersectionObserver' in window) {
+      let current = phases[0].dataset.label || '';
+      const show = (text: string) => {
+        if (text === current) return;
+        current = text;
+        now.setAttribute('data-fading', '');
+        window.setTimeout(() => { now.textContent = text; now.removeAttribute('data-fading'); }, 180);
+      };
+      const band = new IntersectionObserver(
+        (entries) => entries.forEach((e) => { if (e.isIntersecting) show((e.target as HTMLElement).dataset.label || ''); }),
+        { rootMargin: '-40% 0px -50% 0px' },
+      );
+      phases.forEach((p) => band.observe(p));
+    }
+  });
+</script>

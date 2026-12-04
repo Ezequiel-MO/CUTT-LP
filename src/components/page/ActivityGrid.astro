@@ -1,0 +1,136 @@
+---
+// "What can you do?" on the team building page: eight cards, each a group of activities shown as chips. Very little text, no photos.
+// CSS only plus one IntersectionObserver: cards and chips appear in a stagger when the grid enters the screen.
+// Orange is used for lines, borders and fills; text in orange uses a darker mix of --alert so it keeps AA contrast on a light ground.
+interface Props {
+  groups: { title: string; tagline: string; items: string[] }[];
+  closing: string;
+}
+
+const { groups, closing } = Astro.props;
+---
+
+<div class="activities" data-activities>
+  <ul class="cards">
+    {groups.map((g, i) => (
+      <li class="card" style={`--i:${i}`}>
+        <section aria-labelledby={`act-${i}`}>
+          <p class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+          <h3 id={`act-${i}`}>{g.title}</h3>
+          <p class="tagline">{g.tagline}</p>
+          <ul class="chips">
+            {g.items.map((item, j) => <li style={`--j:${j}`}>{item}</li>)}
+          </ul>
+        </section>
+      </li>
+    ))}
+  </ul>
+  <p class="closing">{closing}</p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-activities]');
+  if (root) {
+    const cards = root.querySelectorAll<HTMLElement>('.card');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) {
+      cards.forEach((c) => c.classList.add('is-in'));
+    } else {
+      root.classList.add('is-armed');
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              (e.target as HTMLElement).classList.add('is-in');
+              io.unobserve(e.target);
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -5% 0px' },
+      );
+      cards.forEach((c) => io.observe(c));
+    }
+  }
+</script>
+
+<style>
+  .activities { --orange-text: color-mix(in srgb, var(--alert) 72%, #000); }
+  .cards {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4);
+  }
+  .card {
+    min-width: 0;
+    background: var(--paper);
+    border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+    border-top: 3px solid var(--alert);
+    border-radius: 2px;
+    padding: var(--space-4) var(--space-4) var(--space-5);
+    transition: border-top-color 0.2s;
+  }
+  .card:nth-child(even) { background: var(--hall); }
+  .card section { display: block; }
+  .num {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+    font-size: var(--step--1); font-weight: 500; letter-spacing: 0.08em;
+    color: var(--orange-text);
+    transition: color 0.2s;
+  }
+  .card h3 { margin: 0; font-size: var(--step-2); line-height: 1.05; text-transform: uppercase; }
+  .tagline {
+    margin: var(--space-2) 0 var(--space-4);
+    font-size: var(--step--1); font-style: italic; color: var(--muted, var(--steel-dark));
+  }
+  .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .chips li {
+    border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+    border-radius: 999px;
+    padding: 0.2rem 0.65rem;
+    font-size: var(--step--1); line-height: 1.35;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
+  }
+  .card:hover { border-top-color: var(--orange-text); }
+  .card:hover .num { color: var(--orange-text); }
+  .closing {
+    margin: var(--space-6) 0 0; text-align: center;
+    font-family: var(--font-display, 'Arial Narrow'), 'Arial Narrow', sans-serif;
+    font-size: var(--fs-h2); font-weight: 700; line-height: 1.1; letter-spacing: 0.01em;
+    color: var(--alert);
+  }
+
+  @media (hover: hover) {
+    /* Text on an alert fill is --slate (site rule, and AA: white on this orange would not pass). */
+    .chips li:hover { background: var(--alert); border-color: var(--alert); color: var(--slate); transform: translateY(-2px); }
+  }
+
+  /* Entry animation: only when the script has armed the grid, so without JS everything is simply visible. */
+  .is-armed .card { opacity: 0; transform: translateY(14px); }
+  .is-armed .card.is-in {
+    opacity: 1; transform: none;
+    transition: opacity 0.45s ease calc(var(--i) * 80ms), transform 0.45s ease calc(var(--i) * 80ms), border-top-color 0.2s;
+  }
+  .is-armed .card .chips li { opacity: 0; transform: translateY(6px); }
+  .is-armed .card.is-in .chips li {
+    opacity: 1; transform: none;
+    transition: opacity 0.3s ease calc(var(--i) * 80ms + 200ms + var(--j) * 30ms),
+                transform 0.3s ease calc(var(--i) * 80ms + 200ms + var(--j) * 30ms),
+                background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+  @media (hover: hover) {
+    .is-armed .card.is-in .chips li:hover { transform: translateY(-2px); transition-delay: 0s; }
+  }
+
+  @media (min-width: 40rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 72rem) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  /* Two columns: checkerboard instead of stripes. */
+  @media (min-width: 40rem) and (max-width: 71.99rem) {
+    .card:nth-child(even) { background: var(--paper); }
+    .card:nth-child(4n+2), .card:nth-child(4n+3) { background: var(--hall); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .is-armed .card, .is-armed .card .chips li { opacity: 1; transform: none; }
+    .chips li:hover { transform: none; }
+  }
+</style>

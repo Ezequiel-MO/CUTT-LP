@@ -1,12 +1,14 @@
 ---
 title: "Culinary Experiences to Wow Your Event Guests | CUTT/events"
-description: "[PENDIENTE: 150-160 caracteres]"
+description: "Cooking classes and show-cooking add a memorable local touch to any event. See how culinary experiences help guests connect with flavours and traditions."
 h1: "Culinary Experiences to Wow Your Event Guests"
-status: draft
+status: published
 category: industry-news
 date: 2024-11-13
 author: "Minerva"
 readingTime: "2 min read"
+# Header image (optional; also the og:image). Put the file in src/assets/blog/ and uncomment:
+# image: { src: "../../assets/blog/FILE.jpg", alt: "Describe the photo" }
 ---
 
 <!-- Old URL: https://cutt.events/culinary-experiences-to-wow-your-event-guests -->

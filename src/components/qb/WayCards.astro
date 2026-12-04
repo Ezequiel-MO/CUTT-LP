@@ -1,0 +1,56 @@
+---
+// "Two ways to use it": two large cards (agencies / clients), three short bullets each and a link. The whole card is the link; on hover it rises and takes the section colour.
+import QbIcon from './QbIcon.astro';
+
+interface Props {
+  title: string;
+  cards: { icon: 'agency' | 'client'; title: string; bullets: string[]; link: { label: string; href: string } }[];
+}
+const { title, cards } = Astro.props;
+---
+
+<section class="ways" aria-labelledby="qb-ways-t" style="--accent:#1f6f78;--on:#f2eee8">
+  <div class="wrap">
+    <h2 id="qb-ways-t" class="rv">{title}</h2>
+    <ul class="cards">
+      {cards.map((c, i) => (
+        <li class="rv" style={`--i:${i}`}><article class="card">
+          <span class="big" aria-hidden="true"><QbIcon name={c.icon} size={34} /></span>
+          <h3>{c.title}</h3>
+          <ul class="bul">
+            {c.bullets.map((b) => (<li><QbIcon name="check" size={18} /><span>{b}</span></li>))}
+          </ul>
+          <a class="go" href={c.link.href}>{c.link.label} <QbIcon name="arrow" size={18} /></a>
+        </article></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .ways { background: var(--paper); padding-block: var(--space-7); }
+  h2 { margin: 0 0 var(--space-5); font-size: var(--step-3); line-height: 1; }
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 48rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); } }
+  .cards > li { margin: 0; }
+  .card {
+    position: relative; margin: 0; padding: var(--space-5);
+    border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); border-top: 6px solid var(--accent); border-radius: 12px;
+    background: var(--paper); color: var(--ink);
+    transition: transform 0.3s ease, background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .card:hover, .card:focus-within { transform: translateY(-6px); background: var(--accent); color: var(--on); border-color: var(--accent); box-shadow: 0 22px 40px -22px rgb(32 40 28 / 0.55); }
+  .big { display: inline-flex; align-items: center; justify-content: center; width: 4rem; height: 4rem; border-radius: 50%; background: var(--accent); color: var(--on); transition: background-color 0.3s ease, color 0.3s ease; }
+  .card:hover .big, .card:focus-within .big { background: var(--on); color: var(--accent); }
+  h3 { margin: var(--space-4) 0 var(--space-3); font-size: var(--step-2); line-height: 1.05; }
+  .bul { list-style: none; margin: 0 0 var(--space-5); padding: 0; display: grid; gap: var(--space-2); }
+  .bul li { margin: 0; display: flex; align-items: center; gap: var(--space-2); font-size: 1.0625rem; }
+  .bul :global(svg) { flex: none; color: var(--accent); transition: color 0.3s ease; }
+  .card:hover .bul :global(svg), .card:focus-within .bul :global(svg) { color: var(--on); }
+  .go { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; text-decoration-color: var(--accent); }
+  .card:hover .go, .card:focus-within .go { text-decoration-color: var(--on); }
+  .go::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
+  .go:focus-visible { outline: none; }
+  .card:has(.go:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .card, .big, .bul :global(svg) { transition: background-color 0.3s ease, color 0.3s ease; } .card:hover, .card:focus-within { transform: none; } }
+</style>

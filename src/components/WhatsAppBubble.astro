@@ -1,0 +1,227 @@
+---
+// Floating WhatsApp chat bubble, on every page (mounted in layouts/Base.astro).
+// - A round button fixed at the bottom right (56 px, 20 px margin, respecting the phone safe areas) with our own chat icon in the accent colour.
+// - It opens a small card above it (role="dialog"; closes with the X, Esc and a tap outside): title, text, "Start chat on WhatsApp" (a plain link
+//   to wa.me, new tab) and the phone as a tel: link. Nothing from WhatsApp is loaded until the person presses that link.
+// - It never opens by itself. At most one small "Need help?" label appears once, after 10 s (remembered in sessionStorage, no cookies); it has its own X.
+// - It stays out of the way of the forms: it fades out while the consent box, the send button or a message of a form is in the bottom strip of the
+//   screen, or while a form field has the focus.
+// - A cookie notice (none exists yet): set --cookie-banner-h on :root (its height in px) while it is visible and the bubble rises above it.
+// - prefers-reduced-motion: no transitions.
+import { contact } from '../data/site';
+
+interface Props {
+  lang?: 'en' | 'es';
+}
+const { lang = 'en' } = Astro.props;
+
+const text = {
+  en: {
+    open: 'Chat on WhatsApp', title: 'Chat with us', body: 'Write to us on WhatsApp and we will reply as soon as we can.', start: 'Start chat on WhatsApp',
+    or: 'Or call us:', greet: 'Need help?', closeCard: 'Close chat', hideGreet: 'Hide this message', opener: null as string | null,
+  },
+  es: {
+    open: 'Chatear por WhatsApp', title: 'Habla con nosotros', body: 'Escríbenos por WhatsApp y te responderemos en cuanto podamos.', start: 'Iniciar chat en WhatsApp',
+    or: 'O llámanos:', greet: '¿Necesitas ayuda?', closeCard: 'Cerrar chat', hideGreet: 'Ocultar este mensaje', opener: 'Hola CUTT/events, me gustaría hacer una consulta sobre un evento',
+  },
+}[lang];
+// English: the link of the site (src/data/site.ts). Spanish pages open the same chat with the opening line in Spanish.
+const href = text.opener ? `${contact.whatsappHref.split('?')[0]}?text=${encodeURIComponent(text.opener)}` : contact.whatsappHref;
+---
+
+<div class="wab" data-wab>
+  <div class="card" id="wab-card" role="dialog" aria-label={text.open} tabindex="-1" hidden>
+    <button class="x" type="button" data-wab-close aria-label={text.closeCard}><span aria-hidden="true">×</span></button>
+    <p class="title">{text.title}</p>
+    <p class="body">{text.body}</p>
+    <a class="start" href={href} target="_blank" rel="noopener noreferrer">{text.start}</a>
+    <p class="or">{text.or} <a href={contact.phoneHref}>{contact.phone}</a></p>
+  </div>
+
+  <div class="greet" data-wab-greet hidden>
+    <button class="greet-open" type="button" data-wab-greet-open>{text.greet}</button>
+    <button class="x small" type="button" data-wab-greet-close aria-label={text.hideGreet}><span aria-hidden="true">×</span></button>
+  </div>
+
+  <button class="fab" type="button" data-wab-toggle aria-label={text.open} aria-expanded="false" aria-controls="wab-card">
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7.5L7 21v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+      <circle cx="8.5" cy="10.5" r="0.6" fill="currentColor" />
+      <circle cx="12" cy="10.5" r="0.6" fill="currentColor" />
+      <circle cx="15.5" cy="10.5" r="0.6" fill="currentColor" />
+    </svg>
+  </button>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-wab]');
+  if (root) {
+    const fab = root.querySelector<HTMLButtonElement>('[data-wab-toggle]')!;
+    const card = root.querySelector<HTMLElement>('#wab-card')!;
+    const greet = root.querySelector<HTMLElement>('[data-wab-greet]')!;
+    const KEY = 'cutt-wab-greet';
+    const remembered = () => { try { return sessionStorage.getItem(KEY) === '1'; } catch { return false; } };
+    const remember = () => { try { sessionStorage.setItem(KEY, '1'); } catch { /* no storage: the label may show again on the next page */ } };
+
+    const isOpen = () => !card.hidden;
+    const setOpen = (open: boolean, returnFocus = false) => {
+      card.hidden = !open;
+      fab.setAttribute('aria-expanded', String(open));
+      root.classList.toggle('is-open', open);
+      if (open) { greet.hidden = true; card.focus({ preventScroll: true }); }
+      else if (returnFocus) fab.focus({ preventScroll: true });
+    };
+    const hideGreet = () => { greet.hidden = true; remember(); };
+
+    fab.addEventListener('click', () => setOpen(!isOpen(), true));
+    root.querySelector('[data-wab-close]')!.addEventListener('click', () => setOpen(false, true));
+    root.querySelector('[data-wab-greet-open]')!.addEventListener('click', () => setOpen(true));
+    root.querySelector('[data-wab-greet-close]')!.addEventListener('click', hideGreet);
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (isOpen()) setOpen(false, true);
+      else if (!greet.hidden) { hideGreet(); fab.focus({ preventScroll: true }); }
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (isOpen() && !root.contains(event.target as Node)) setOpen(false);
+    });
+
+    // The "Need help?" label: once, 10 seconds after arriving, never while the card is open.
+    if (!remembered()) {
+      window.setTimeout(() => {
+        if (!isOpen() && !remembered()) { greet.hidden = false; remember(); }
+      }, 10000);
+    }
+
+    // Stay out of the forms' way (see the header of this file).
+    const guarded = document.querySelectorAll('.cform .consent-wrap, .cform .foot, .cform .summary, .cform .form-msg, [data-form-root] .done');
+    if (guarded.length) {
+      const hits = new Set<Element>();
+      let typing = false;
+      const update = () => root.classList.toggle('is-dodging', hits.size > 0 || typing);
+      let observer: IntersectionObserver | undefined;
+      const watch = () => {
+        observer?.disconnect();
+        hits.clear();
+        // The "screen" is only its bottom 120 px strip: where the bubble sits.
+        observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => (entry.isIntersecting ? hits.add(entry.target) : hits.delete(entry.target)));
+          update();
+        }, { rootMargin: `-${Math.max(0, window.innerHeight - 120)}px 0px 0px 0px` });
+        guarded.forEach((el) => observer!.observe(el));
+      };
+      watch();
+      window.addEventListener('resize', watch);
+      document.querySelectorAll('.cform').forEach((form) => {
+        form.addEventListener('focusin', () => { typing = true; update(); });
+        form.addEventListener('focusout', () => { typing = false; update(); });
+      });
+    }
+  }
+</script>
+
+<style>
+  .wab {
+    position: fixed;
+    z-index: 40; /* under the header and its menu (50) */
+    right: max(20px, env(safe-area-inset-right));
+    bottom: calc(max(20px, env(safe-area-inset-bottom)) + var(--cookie-banner-h, 0px));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    transition: opacity 0.15s ease, bottom 0.2s ease;
+  }
+  .wab.is-dodging:not(.is-open) { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  .fab {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--alert);
+    color: var(--slate);
+    box-shadow: 0 6px 18px rgba(26, 31, 29, 0.28);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  .fab:hover { transform: scale(1.06); }
+  /* A two-tone ring, visible on the light pages and on the dark footer alike. */
+  .fab:focus-visible, .x:focus-visible, .start:focus-visible, .greet-open:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px var(--slate); }
+
+  .card {
+    position: relative;
+    width: min(320px, calc(100vw - 40px));
+    padding: var(--space-5) var(--space-5) var(--space-4);
+    border: 1px solid var(--steel);
+    border-radius: 2px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 12px 32px rgba(26, 31, 29, 0.3);
+  }
+  .card:focus { outline: none; }
+  .card[hidden], .greet[hidden] { display: none; }
+  .title { margin: 0 var(--space-6) var(--space-2) 0; font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: var(--step-2); line-height: 1.1; text-transform: uppercase; }
+  .body { margin: 0 0 var(--space-4); max-width: none; font-size: var(--step-0); line-height: 1.45; }
+  .start {
+    display: block;
+    padding: var(--space-3) var(--space-4);
+    border-radius: 0;
+    background: var(--alert);
+    color: var(--slate);
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+  }
+  .start:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .or { margin: var(--space-3) 0 0; max-width: none; font-size: var(--step--1); color: var(--steel-dark); }
+  .or a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; white-space: nowrap; }
+  .or a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  .x {
+    appearance: none;
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .x:hover { background: var(--hall); }
+
+  .greet { position: relative; display: flex; align-items: center; margin-right: 64px; }
+  .greet-open {
+    appearance: none;
+    padding: var(--space-2) 2.5rem var(--space-2) var(--space-3);
+    border: 1px solid var(--steel);
+    border-radius: 2px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--step--1);
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(26, 31, 29, 0.2);
+  }
+  .x.small { top: 50%; right: 2px; width: 2rem; height: 2rem; margin-top: -1rem; font-size: 1.25rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wab, .fab { transition: none; }
+    .fab:hover { transform: none; }
+  }
+</style>

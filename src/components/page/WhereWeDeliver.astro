@@ -1,28 +1,19 @@
 ---
-// "Where we deliver it": the one place for this text and its city links, shared by the programme pages.
-// A city is linked only when its destination page exists.
+// "Where we deliver it": the one place for this text and its city lists, shared by the programme pages that use it (incentive travel and
+// meetings & congresses). The cities are plain text, with no links, until the Destinations pages exist: to change the lists, edit them here.
 import PageSection from './PageSection.astro';
-import { allEntries, url } from '../../lib/content';
+import { langOf, tr } from '../../lib/i18n';
 
-const destinationIds = new Set((await allEntries('destinations')).map((e) => e.id));
-const city = (label: string, id: string) => ({ label, href: destinationIds.has(id) ? url.destination(id) : undefined });
-const spain = [
-  city('Barcelona', 'spain/barcelona'),
-  city('Madrid', 'spain/madrid'),
-  city('Valencia', 'spain/valencia'),
-  city('Mallorca', 'spain/mallorca'),
-  city('Málaga', 'spain/malaga'),
-];
-const abroad = [city('Lisbon', 'portugal/lisbon'), city('Milan', 'italy/milan'), city('Prague', 'czech-republic/prague')];
+const spain = ['Barcelona', 'Madrid', 'Valencia', 'Mallorca', 'Sevilla', 'Málaga', 'Alicante', 'Bilbao'];
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const abroad = lang === 'es' ? ['Lisboa', 'Milán'] : ['Lisbon', 'Milan'];
+const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} ${lang === 'es' ? 'y' : 'and'} ${names[names.length - 1]}` : names[0]);
 ---
 
-<PageSection title="Where we deliver it">
+<PageSection title={t('Where we deliver it')}>
   <p>
-    Spain is our home: from {spain.map((c, i) => (<>{i > 0 && (i === spain.length - 1 ? ' and ' : ', ')}{c.href ? <a href={c.href}>{c.label}</a> : c.label}</>))} to many other destinations across the country.
-    Beyond Spain, we create programmes in {abroad.map((c, i) => (<>{i > 0 && ', '}{c.href ? <a href={c.href}>{c.label}</a> : c.label}</>))} and other European cities.
+    {t('Spain is our home: from')} {list(spain)} {t('to many other destinations across the country.')}
+    {t('Beyond Spain, we create programmes in')} {abroad.join(', ')} {t('and other European cities.')}
   </p>
 </PageSection>
-
-<style>
-  p :global(a) { font-weight: 700; }
-</style>

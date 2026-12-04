@@ -1,0 +1,66 @@
+---
+// Spain page, "When to come": eight cities x twelve months. The colours are READ from each city's own calendar ("Events that affect your event",
+// frontmatter page.calendar) with the same rule as the calendar itself (src/lib/calendar-levels.ts): nothing is copied. A city with no calendar is left out.
+// Each row links to the calendar section of its city page (#city-calendar).
+import PageSection from '../page/PageSection.astro';
+import { allEntries } from '../../lib/content';
+import { monthLevelsOf } from '../../lib/calendar-levels';
+import { spainFor } from '../../data/spain';
+import { langOf, tr, urlFor } from '../../lib/i18n';
+
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const url = urlFor(lang);
+const { cities } = spainFor(lang);
+const MONTHS = lang === 'es' ? ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'] : ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const NAMES = lang === 'es' ? ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'] : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const TEXT = { green: t('Good time'), orange: t('Take care'), red: t('Very complicated') } as const;
+const entries = await allEntries('destinations', lang);
+const rows = cities.flatMap((c) => {
+  const cal = entries.find((e) => e.id === c.id)?.data.page?.calendar;
+  return cal ? [{ name: c.name, href: `${url.destination(c.id)}#city-calendar`, levels: monthLevelsOf(cal) }] : [];
+});
+---
+
+{rows.length > 0 && (
+  <PageSection title={t('When to come')} id="when-to-come">
+    <p>{t('Month by month across our Spanish destinations. Green: good time · Orange: take care · Red: very complicated.')}</p>
+    <div slot="wide">
+      <ul class="legend" aria-label={t('Colour key')}>
+        {(['green', 'orange', 'red'] as const).map((l) => <li><span class={`swatch lvl-${l}`} aria-hidden="true"></span>{TEXT[l]}</li>)}
+      </ul>
+      <div class="scroller">
+        <div class="grid">
+          <div class="hdr" aria-hidden="true"><span></span>{MONTHS.map((m) => <span>{m}</span>)}</div>
+          {rows.map((r) => (
+            <a class="row" href={r.href}>
+              <span class="name">{r.name}<span class="sr">{t(' – open the calendar')}</span></span>
+              {r.levels.map((l, i) => <span class={`cell lvl-${l}`}><span class="sr">{NAMES[i]}: {TEXT[l]}</span></span>)}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </PageSection>
+)}
+
+<style>
+  .legend { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-family: var(--font-mono), ui-monospace, monospace; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--steel-dark); }
+  .legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .swatch { width: 0.9rem; height: 0.9rem; border-radius: 2px; background: var(--c); }
+  .lvl-green { --c: #a9c9a2; }
+  .lvl-orange { --c: #f0b45a; }
+  .lvl-red { --c: #b52f26; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* The grid scrolls sideways inside its own box on a phone, never the page. */
+  .scroller { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; padding-bottom: var(--space-2); }
+  .grid { min-width: 42rem; display: grid; gap: 4px; }
+  .hdr, .row { display: grid; grid-template-columns: 7.5rem repeat(12, minmax(0, 1fr)); gap: 4px; align-items: center; }
+  .hdr span { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.62rem; letter-spacing: 0.1em; text-align: center; color: var(--steel-dark); }
+  .row { position: relative; color: inherit; text-decoration: none; }
+  .name { font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: 1.05rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  .row:hover .name, .row:focus-visible .name { text-decoration: underline; text-decoration-color: var(--alert); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .cell { display: block; height: 1.9rem; border-radius: 2px; background: var(--c); }
+  .row:hover .cell { filter: brightness(0.96); }
+  .row:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+</style>

@@ -1,0 +1,38 @@
+---
+// A thin contact strip (not a full section): one line of text and two buttons, hairline top and bottom, no background colour.
+// WhatsApp comes from src/data/contact.ts; with no WhatsApp link the button is not drawn.
+import { contact } from '../../data/contact';
+import { whatsappFor } from '../../data/site';
+import { langOf, tr, urlFor } from '../../lib/i18n';
+
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const url = urlFor(lang);
+---
+
+<aside class="strip" aria-label={t('Contact')}>
+  <div class="wrap row">
+    <p class="text">{text}</p>
+    <div class="actions">
+      <a class="btn primary" href={url.request}>{t('Request a proposal')} <span aria-hidden="true">→</span></a>
+      {contact.whatsappUrl && <a class="btn" href={whatsappFor(lang)} target="_blank" rel="noopener">WhatsApp</a>}
+    </div>
+  </div>
+</aside>
+
+<style>
+  .strip { border-top: var(--hairline); border-bottom: var(--hairline); padding-block: 1.1rem; --muted: var(--steel-dark); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); }
+  .text { margin: 0; max-width: 46rem; font-size: 1.05rem; line-height: 1.45; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .btn { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.5rem; padding: 0.5rem 1rem; border: 1px solid var(--ink); border-radius: 6px; color: var(--ink); text-decoration: none; font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: 1rem; letter-spacing: 0.06em; white-space: nowrap; transition: background-color 0.2s ease, color 0.2s ease; }
+  .btn:hover { background: var(--ink); color: #fff; }
+  .btn.primary { background: var(--alert); border-color: var(--alert); color: var(--slate); }
+  .btn.primary:hover { background: color-mix(in srgb, var(--alert) 85%, white); color: var(--slate); }
+  .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>

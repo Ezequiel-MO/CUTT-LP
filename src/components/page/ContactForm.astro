@@ -1,0 +1,103 @@
+---
+// The short contact form of /contact/ and /es/contacto/ (form_type = "contact"). Same rules, sending and look as the proposal form:
+// src/lib/request-form.ts, src/lib/form-client.ts, src/styles/form.css. POSTs to /api/send-form.php, which also receives the page language.
+import { contact, formEndpoint } from '../../data/site';
+import { langOf, tr, L } from '../../lib/i18n';
+import '../../styles/form.css';
+
+const lang = langOf(Astro.url);
+const t = tr(lang);
+// Texts the browser script needs (error summary, sending state, success message), in the page language.
+const config = {
+  lang,
+  labels: { name: t('Name'), company: t('Company'), email: t('Email'), phone: t('Phone'), message: t('Message'), consent: t('Privacy policy') },
+  sending: t('Sending…'),
+  success: t('Thank you. We have received your message and will reply as soon as possible.'),
+  summaryTitle: t('Please check these fields:'),
+};
+---
+
+<div data-form-root>
+  <form class="cform" method="post" action={formEndpoint} data-endpoint={formEndpoint} data-config={JSON.stringify(config)} novalidate>
+    <input type="hidden" name="form_type" value="contact" />
+    <input type="hidden" name="lang" value={lang} />
+    <input type="hidden" name="form_ts" value="" />
+    <input type="hidden" name="form_sent" value="" />
+    <input type="hidden" name="source_page" value="" />
+
+    <div class="summary" role="alert" tabindex="-1" hidden>
+      <p class="summary-title">{t('Please check these fields:')}</p>
+      <ul></ul>
+    </div>
+    <p class="required-note">* {t('Required')}</p>
+
+    <div class="fields">
+      <div class="field">
+        <label for="ct-name">{t('Name')} <span aria-hidden="true">*</span></label>
+        <input id="ct-name" name="name" type="text" autocomplete="name" maxlength="100" required aria-required="true" aria-describedby="err-name" />
+        <p class="error" id="err-name" hidden></p>
+      </div>
+      <div class="field">
+        <label for="ct-company">{t('Company')}</label>
+        <input id="ct-company" name="company" type="text" autocomplete="organization" maxlength="120" aria-describedby="err-company" />
+        <p class="error" id="err-company" hidden></p>
+      </div>
+      <div class="field">
+        <label for="ct-email">{t('Email')} <span aria-hidden="true">*</span></label>
+        <input id="ct-email" name="email" type="email" autocomplete="email" maxlength="200" required aria-required="true" aria-describedby="err-email" />
+        <p class="error" id="err-email" hidden></p>
+      </div>
+      <div class="field">
+        <label for="ct-phone">{t('Phone')}</label>
+        <input id="ct-phone" name="phone" type="tel" autocomplete="tel" maxlength="200" aria-describedby="err-phone" />
+        <p class="error" id="err-phone" hidden></p>
+      </div>
+      <div class="field">
+        <label for="ct-message">{t('Message')} <span aria-hidden="true">*</span></label>
+        <textarea id="ct-message" name="message" rows="6" maxlength="5000" required aria-required="true" aria-describedby="err-message"></textarea>
+        <p class="error" id="err-message" hidden></p>
+      </div>
+    </div>
+
+    {/* Honeypot: invisible to people, tempting to bots. A filled value means the server drops the submission. */}
+    <div class="hp" aria-hidden="true">
+      <label>{t('Leave this field empty')} <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+    </div>
+
+    <div class="consent-wrap">
+      <div class="check consent">
+        <input id="ct-consent" name="consent" type="checkbox" value="yes" required aria-required="true" aria-describedby="err-consent" />
+        <label for="ct-consent">{t('I have read and accept the')} <a href={L('/privacy-policy/', lang)}>{t('Privacy policy')}</a> <span aria-hidden="true">*</span></label>
+      </div>
+      <p class="error" id="err-consent" hidden></p>
+    </div>
+
+    <div class="foot">
+      <button class="submit" type="submit">{t('Send message')}</button>
+      <div class="form-msg" role="status" aria-live="polite">
+        <p data-msg="error" hidden>
+          {t('Something went wrong and your message was not sent. Please try again, or write to')} <a href={`mailto:${contact.email}`}>{contact.email}</a> {t('or call')} <a href={contact.phoneHref}>{contact.phone}</a>.
+        </p>
+      </div>
+    </div>
+  </form>
+  <div class="done" role="status" aria-live="polite" tabindex="-1" hidden></div>
+</div>
+
+<script>
+  import { initForm } from '../../lib/form-client';
+  import { validateContact } from '../../lib/request-form';
+
+  const form = document.querySelector<HTMLFormElement>('form.cform');
+  if (form) {
+    const config = JSON.parse(form.dataset.config ?? '{}');
+    initForm(form, {
+      endpoint: form.dataset.endpoint ?? '/api/send-form.php',
+      validate: (values) => validateContact(values, config.lang),
+      fieldIds: { name: 'ct-name', company: 'ct-company', email: 'ct-email', phone: 'ct-phone', message: 'ct-message', consent: 'ct-consent' },
+      labels: config.labels,
+      sending: config.sending,
+      success: config.success,
+    });
+  }
+</script>

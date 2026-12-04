@@ -8,7 +8,7 @@ import PageSection from '../../components/page/PageSection.astro';
 import PostList from '../../components/page/PostList.astro';
 import LinkList from '../../components/page/LinkList.astro';
 import CtaBand from '../../components/page/CtaBand.astro';
-import { listableEntries, blogCategories, url } from '../../lib/content';
+import { listableEntries, blogCategoriesInUse, url } from '../../lib/content';
 
 export const getStaticPaths = (async ({ paginate }) => {
   const posts = (await listableEntries('blog')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
@@ -21,13 +21,17 @@ const { Content } = await render(page);
 const d = page.data;
 const path = list.currentPage === 1 ? url.blog : `${url.blog}${list.currentPage}/`;
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Blog', href: url.blog }];
+// Only the categories that have articles are linked (an empty one comes back with its first article).
+const categories = await blogCategoriesInUse();
 ---
 
-<PageLayout title={d.title} description={d.description} path={path} status={d.status}>
+<PageLayout title={d.title} description={d.description} path={path} status={d.status} ogImage={d.image?.src.src} ogAlt={d.image?.alt}>
   <PageHero h1={d.h1} crumbs={crumbs} image={d.image}><Content /></PageHero>
-  <PageSection title="Categories">
-    <LinkList items={blogCategories.map((c) => ({ label: c.label, href: url.blogCategory(c.slug) }))} />
-  </PageSection>
+  {categories.length > 0 && (
+    <PageSection title="Categories">
+      <LinkList items={categories.map((c) => ({ label: c.label, href: url.blogCategory(c.slug) }))} />
+    </PageSection>
+  )}
   <PageSection title="Latest articles">
     <PostList posts={list.data} />
     {(list.url.prev || list.url.next) && (

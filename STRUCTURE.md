@@ -1,6 +1,6 @@
 # Estructura del sitio
 
-Web estática hecha con Astro 7. Hay **una landing por idioma** (`/` en inglés, `/es/` en español) y **páginas interiores solo en inglés**. Las versiones en español de las páginas nuevas están pendientes de decisión: el selector ES lleva siempre a `/es/` y `hreflang` solo enlaza `/` con `/es/`.
+Web estática hecha con Astro 7, en **inglés (Reino Unido) en la raíz** y en **español de España bajo `/es/`**. Cada página en español tiene su gemela en inglés; `hreflang`, el selector ES/EN y el sitemap enlazan cada página con su gemela (ver "Versión en español" más abajo).
 
 La landing sigue existiendo como resumen: cada sección enlaza a su página (Programmes → `/programmes/`, Destinations → `/destinations/`, Work → `/work/`, Team → `/team/`, agencias → `/for-agencies/`, brief → `/request-a-proposal/`).
 
@@ -20,8 +20,7 @@ La landing sigue existiendo como resumen: cada sección enlaza a su página (Pro
 | URLs y categorías del blog | `src/lib/content.ts` |
 | Datos estructurados | `src/lib/seo.ts` |
 | Redirecciones | `astro.config.mjs` (`redirects`) |
-| Teléfono, email, WhatsApp y endpoint del formulario | `src/data/site.ts` |
-| Banner de cookies | `src/components/CookieConsent.astro` |
+| Teléfono, email, WhatsApp y URL del endpoint de los formularios | `src/data/site.ts` |
 | Qué páginas están publicadas | `scripts/lib/published.mjs` |
 
 Los marcadores `[PENDIENTE: …]` y `[DATO A CONFIRMAR: …]` se resaltan en amarillo en toda la web (`Txt.astro` para los textos del código, `src/lib/rehype-pending.mjs` para el Markdown).
@@ -53,7 +52,7 @@ Sin `ALLOW_INDEXING=true`, todo el sitio es `noindex`, `robots.txt` lo prohíbe 
 
 ## Reglas de contenido
 
-- Todo en inglés en las páginas nuevas. No se crean versiones en español hasta que se decida.
+- Toda página nueva se escribe en inglés y se traduce a `/es/` (ver "Versión en español").
 - No se inventa nada: lo no confirmado se escribe como `[PENDIENTE: …]`.
 - Discreción total con los clientes: ni nombres ni logos, ni nombres de eventos, ni testimonios con nombre, ni fechas exactas. Casos por tipo de grupo, país y reto, con cifras redondeadas.
 - No se habla de comisiones, tarifas netas ni costes con clientes o agencias.
@@ -61,8 +60,8 @@ Sin `ALLOW_INDEXING=true`, todo el sitio es `noindex`, `robots.txt` lo prohíbe 
 
 ## Formulario, cookies y analítica
 
-- **Formulario:** `/request-a-proposal/`. Mientras `formEndpoint` esté vacío en `src/data/site.ts`, el formulario no envía nada y lo dice (`[PENDIENTE: endpoint del formulario]`). Valida los campos, descarta los envíos de bots con un campo trampa y premarca los destinos con `?destination=barcelona,madrid`.
-- **Cookies:** el banner guarda la elección en `localStorage`. Nada de analítica se carga antes de aceptar. El único punto donde puede arrancar una herramienta es `loadAnalytics()` en `CookieConsent.astro` (`[PENDIENTE: herramienta de analítica]`).
+- **Formularios:** `/request-a-proposal/` (propuesta) y `/contact/` (consulta general). Los dos envían con `fetch` a `/api/send-form.php` (`public/api/`, script PHP propio para IONOS) que manda un email a hola@ y minerva@. Reglas de validación en `src/lib/request-form.ts` (se repiten en el PHP), envío y mensajes en `src/lib/form-client.ts`, estilos en `src/styles/form.css`. Anti-spam: campo trampa, tiempo mínimo de 3 s y límite por IP. En `astro dev` responde `scripts/dev-form-simulator.mjs` (no entra en el build). Instrucciones de subida y prueba: `docs/README-formularios.md`. La propuesta premarca los destinos con `?destination=barcelona,madrid`.
+- **Cookies:** el sitio no usa analítica ni banner de consentimiento. Si algún día se añade analítica, hay que volver a pedir consentimiento antes de cargarla y actualizar `/cookies-policy/`.
 - **UTM:** las etiquetas `utm_*` de la primera visita se guardan en `sessionStorage` y viajan con el formulario.
 
 ## Antes del lanzamiento
@@ -73,7 +72,7 @@ Además de los `[PENDIENTE]` de cada página (lista más abajo):
 - Organization JSON-LD: faltan logo, dirección postal y redes (`sameAs`); `src/layouts/Base.astro`.
 - Endpoint del formulario y herramienta de analítica.
 - Textos legales revisados por un profesional (privacidad, cookies, aviso legal).
-- Decidir las versiones en español de las páginas interiores. Hasta entonces, los enlaces de `es.ts` apuntan a las páginas en inglés.
+- Revisión humana de los textos en español marcados en el informe de la versión ES (textos legales, cifras, nombres de sectores, biografías).
 - Redirecciones 301 en el servidor: en la compilación estática son páginas con `meta refresh` y canonical.
 - La landing conserva `[DATO A CONFIRMAR: condiciones para agencias: tarifas netas o comisión]` en la tarjeta de agencias: es un recordatorio interno, pero se ve en la página y la regla es no hablar de comisiones con agencias. Hay que sustituirlo por un texto sin cifras.
 
@@ -107,7 +106,9 @@ Generada con `npm run list:pending` sobre una compilación normal. Para refresca
 | `/contact/` | Page | draft | 4 |
 | `/cookies-policy/` | Page | draft | 3 |
 | `/destinations/` | Section index | draft | 4 |
-| `/destinations/czech-republic/prague/` | Destination (city) | draft | 18 |
+| `/destinations/spain/sevilla/` | Destination (city) | draft | 18 |
+| `/destinations/spain/bilbao/` | Destination (city) | draft | 18 |
+| `/destinations/spain/alicante/` | Destination (city) | draft | 18 |
 | `/destinations/italy/milan/` | Destination (city) | draft | 18 |
 | `/destinations/portugal/lisbon/` | Destination (city) | draft | 18 |
 | `/destinations/spain/` | Destination (country) | draft | 19 |
@@ -146,7 +147,6 @@ Generada con `npm run list:pending` sobre una compilación normal. Para refresca
 
 ### Pendientes comunes (pie de todas las páginas)
 
-- [DATO A CONFIRMAR: nº WhatsApp Business]
 - [DATO A CONFIRMAR: dirección de la oficina de Barcelona]
 - [DATO A CONFIRMAR: horario y zona horaria]
 - [DATO A CONFIRMAR: logos y datos legales]
@@ -259,26 +259,6 @@ Generada con `npm run list:pending` sobre una compilación normal. Para refresca
 - [PENDIENTE: imagen de cabecera]
 - [PENDIENTE: 150-160 caracteres]
 
-#### `/destinations/czech-republic/prague/`
-
-- [PENDIENTE: meta description, 150-160 caracteres]
-- [PENDIENTE: imagen de cabecera]
-- [PENDIENTE: por qué Prague para eventos corporativos]
-- [PENDIENTE: tipos de evento en Prague]
-- [PENDIENTE: venues y experiencias en Prague]
-- [PENDIENTE: casos relacionados]
-- [PENDIENTE: se muestran cuando haya casos publicados]
-- [PENDIENTE: aeropuerto]
-- [PENDIENTE: hoteles]
-- [PENDIENTE: temporada]
-- [PENDIENTE: pregunta 1]
-- [PENDIENTE: respuesta 1]
-- [PENDIENTE: pregunta 2]
-- [PENDIENTE: respuesta 2]
-- [PENDIENTE: pregunta 3]
-- [PENDIENTE: respuesta 3]
-- [PENDIENTE: pregunta 4]
-- [PENDIENTE: respuesta 4]
 
 #### `/destinations/italy/milan/`
 
@@ -590,7 +570,6 @@ Generada con `npm run list:pending` sobre una compilación normal. Para refresca
 - [PENDIENTE: meta description, 150-160 caracteres]
 - [PENDIENTE: texto de introducción de la página]
 - [PENDIENTE: imagen de cabecera]
-- [PENDIENTE: endpoint del formulario]
 
 #### `/request-a-proposal/thank-you/`
 
@@ -631,3 +610,15 @@ Generada con `npm run list:pending` sobre una compilación normal. Para refresca
 - [PENDIENTE: resultado]
 - [PENDIENTE: galería de fotos del caso]
 
+
+## Versión en español (`/es/`)
+
+- **Plantillas:** las mismas del inglés. Las rutas `src/pages/es/**` solo importan la plantilla inglesa; el idioma sale de la URL (`langOf(Astro.url)`).
+- **Textos de plantilla:** `tr(lang)` con el inglés como clave; el diccionario español está en `src/i18n/es/*.ts` (unidos en `src/i18n/ui-es.ts`). Un texto sin traducción **rompe el build**, así que no puede colarse inglés en `/es/`.
+- **Contenido:** la versión española de una entrada vive en una subcarpeta `es/` de su colección (`src/content/<colección>/es/`) con los mismos campos; los helpers de `src/lib/content.ts` reciben el idioma.
+- **Rutas:** `src/lib/routes.mjs` (SEGMENTS y EN_WITH_ES) traduce las rutas y decide qué páginas tienen gemela. Una página sin gemela no tiene `hreflang` y su selector lleva a la home del otro idioma.
+- **Equipo, QUOTE/buddy, casos, fotos:** `teamEs`, `quoteBuddyEs`, `casesEs`, `photoText` y los datos `*Es` están junto a los ingleses en `src/data/`.
+- **Formularios:** el campo oculto `lang` viaja a `public/api/send-form.php`, que anota en el email el idioma de la página; los valores de los desplegables siguen en inglés (los valida el servidor).
+- **Sitemap:** `astro.config.mjs` añade las alternativas de idioma con `serialize`, solo cuando las dos versiones están publicadas.
+- **Blog:** solo existe el índice `/es/blog/`; los artículos siguen en inglés.
+- **Legales:** traducidos, `noindex` y pendientes de revisión legal.

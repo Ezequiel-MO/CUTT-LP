@@ -1,0 +1,38 @@
+---
+// Spain page, "Signature Spanish experiences": cards with photos of our own projects (photo bank in public/, never stock). Texts and photos in src/data/spain.ts.
+import PageSection from '../page/PageSection.astro';
+import { spainFor } from '../../data/spain';
+import { langOf, tr } from '../../lib/i18n';
+
+const lang = langOf(Astro.url);
+const { experiences } = spainFor(lang);
+---
+
+<PageSection title={tr(lang)('Signature Spanish experiences')} id="experiences">
+  <div slot="wide">
+    <ul class="cards">
+      {experiences.map((e) => (
+        <li>
+          <span class="photo">
+            <picture>
+              <source type="image/webp" srcset={`${e.photo}-1000.webp`} />
+              <img src={`${e.photo}-1000.jpg`} alt={e.alt} width="1000" height="667" loading="lazy" decoding="async" />
+            </picture>
+          </span>
+          <h3>{e.title}</h3>
+          <p>{e.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</PageSection>
+
+<style>
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-5); }
+  @media (min-width: 40rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .photo { display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 2px; background: #e9ebe8; }
+  .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  h3 { margin: var(--space-3) 0 0.35rem; font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: var(--step-1); line-height: 1.1; }
+  p { margin: 0; max-width: none; font-size: 1rem; line-height: 1.45; }
+</style>

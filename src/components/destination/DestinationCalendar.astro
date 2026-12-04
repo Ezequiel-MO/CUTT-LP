@@ -1,0 +1,356 @@
+---
+// "Events that affect your event": ONE strip of 12 months (one line on desktop), each month coloured by level (green = fine, orange = take care,
+// red = very complicated). Inside each month cell, under the name: the dates and a short name of its key events, one per line (max 3, then "+N more").
+// Clicking a month opens a panel with the full list of its events: name, dates, where, what it affects, intensity and (optional) CUTT tip.
+// The data lives in the city file (frontmatter `page.calendar`); nothing is written by hand here.
+//   - Key events of a month: those with intensity High / Very high. With fewer than 2, the most important others fill up to 2 (by intensity, then
+//     verified first, then date). A month with no events shows "—". More than 3 key events: the first 3 and "+N more" (N counts every event not shown).
+//   - Cell line: verified (`verified: true` + `start`): "2–5 ISE". Not verified: "~{shortDate} {short} (usually)" and, in the panel, "Usually ...".
+//   - The colour of a month comes from the highest `intensity` of its events (Very high = red, High = orange, Medium / Low / none = green);
+//     `monthLevels` ({ "9": "orange" }) overrides it. Events with no `month` go in the "Date to confirm" row under the strip.
+//   - Seasonal destinations (Mallorca): `seasons` = 12 values ("low" | "mid" | "high"), one per month. The colour of a month is then the highest of its season
+//     (high = red, mid = orange, low = green) and of its events (an event more intense than its season wins), and every month opens a panel that starts with a fixed
+//     season line. `tbcMonths` ([4, 5]) lists an event with dates still to be confirmed ONLY in the panel of those months (no date, not in the strip).
+//   - `monthLevels` ({ "7": "orange" }, all 12 months) fixes the colour of every month, so it does not depend on the events (Mallorca: colour = season of the month);
+//     `legend` then gives the city's own wording of the three colours. Barcelona, Madrid and Valencia keep colouring by their highest intensity.
+//   - No prices, no client names. Review every January (see the city file).
+// Desktop: 12 columns. Tablet and phone: the same strip scrolls sideways, with cells wide enough for the dates not to be cut.
+interface Event {
+  name: string;
+  short?: string;
+  month?: number;
+  verified: boolean;
+  start?: string;
+  end?: string;
+  fixed?: string;
+  description?: string;
+  usually?: string;
+  shortDate?: string;
+  note?: string;
+  where?: string;
+  affects?: string[];
+  type?: 'congress' | 'music' | 'festival';
+  intensity?: 'Very high' | 'High' | 'Medium' | 'Low';
+  tip?: string;
+  source?: string;
+  tbcMonths?: number[];
+  // Optional, used by the newer city calendars (Málaga, Sevilla...): none of these changes an event that does not set them.
+  //  - alsoMonths: other months where the event is also listed (a two-month event, or a season shown in July and August). A dated event shows only the days of each month in the cell, with the same panel entry.
+  //  - datesText: the text of the Dates line of the panel, verbatim (instead of the computed date or "Usually ...").
+  //  - noDate: the cell shows only the short name (a season or a period, no day).
+  //  - showSource: also show the "Source" link of an event whose dates are not verified.
+  alsoMonths?: number[];
+  datesText?: string;
+  noDate?: boolean;
+  showSource?: boolean;
+  //  - nowrap: the short name never wraps in its month cell.
+  nowrap?: boolean;
+}
+interface Props {
+  events: Event[];
+  monthLevels?: Record<string, 'green' | 'orange' | 'red'>;
+  seasons?: ('low' | 'mid' | 'high')[];
+  legend?: { green: string; orange: string; red: string };
+}
+import { affectsFor } from '../../lib/event-affects';
+import { langOf, tr } from '../../lib/i18n';
+
+const { events, monthLevels = {}, seasons = [], legend } = Astro.props;
+const lang = langOf(Astro.url);
+const es = lang === 'es';
+const t = tr(lang);
+const SEASON_TEXT = {
+  high: t('High season: availability is more limited, especially for large groups. Contact us as early as possible.'),
+  mid: t('Mid season: good availability. Contact us early for large groups.'),
+  low: t('Low season: availability is better.'),
+} as const;
+const SEASON_RANK = { high: 3, mid: 2, low: 0 } as const;
+const MONTHS = es
+  ? ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
+  : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTH_ABBR = es ? ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'] : MONTHS.map((n) => n.slice(0, 3));
+// A city with its own `legend` (Mallorca: colours by season, not by events) uses its sentences; otherwise the default key.
+const LEVEL_TEXT = legend ?? ({ green: t('Good time'), orange: t('Take care'), red: t('Very complicated') } as const);
+const MAX_LINES = 3;
+
+const dayOf = (iso: string) => new Date(`${iso}T00:00:00Z`);
+// "2–5 Feb 2027", "30 Jan – 2 Feb 2027" or "5 Feb 2027" (panel).
+const dates = (e: Event) => {
+  if (!e.start) return '';
+  const s = dayOf(e.start);
+  const t = e.end ? dayOf(e.end) : s;
+  const d = (x: Date) => x.getUTCDate();
+  const m = (x: Date) => MONTH_ABBR[x.getUTCMonth()];
+  const y = t.getUTCFullYear();
+  if (+s === +t) return `${d(s)} ${m(s)} ${y}`;
+  if (s.getUTCMonth() === t.getUTCMonth()) return `${d(s)}–${d(t)} ${m(t)} ${y}`;
+  return `${d(s)} ${m(s)} – ${d(t)} ${m(t)} ${y}`;
+};
+// A fixed-date festivity ("09-24") has no year: "24 Sep".
+const fixedText = (e: Event) => (e.fixed ? `${Number(e.fixed.slice(3))} ${MONTH_ABBR[Number(e.fixed.slice(0, 2)) - 1]}` : '');
+const whenOf = (e: Event) => (e.datesText ? e.datesText : e.fixed ? fixedText(e) : e.verified && e.start ? dates(e) : e.usually ? `${t('Usually')} ${e.usually}` : '');
+// The short line of the month cell: "2–5 ISE" or "~24 La Mercè (usually)".
+const lineOf = (e: Event) => {
+  const label = e.short ?? e.name;
+  if (e.noDate) return { date: '', label, approx: false };
+  if (e.fixed) return { date: `${Number(e.fixed.slice(3))}`, label, approx: false };
+  if (e.verified && e.start) {
+    const s = dayOf(e.start);
+    const t = e.end ? dayOf(e.end) : s;
+    // An event listed in several months (alsoMonths): the days of THIS month only ("26–28" in February, "1–7" in March).
+    if (e.alsoMonths?.length && e.month) {
+      const first = s.getUTCMonth() + 1 === e.month ? s.getUTCDate() : 1;
+      const last = t.getUTCMonth() + 1 === e.month ? t.getUTCDate() : new Date(Date.UTC(t.getUTCFullYear(), e.month, 0)).getUTCDate();
+      return { date: first === last ? `${first}` : `${first}–${last}`, label, approx: false };
+    }
+    const d = +s === +t ? `${s.getUTCDate()}` : s.getUTCMonth() === t.getUTCMonth() ? `${s.getUTCDate()}–${t.getUTCDate()}` : `${s.getUTCDate()}–${t.getUTCDate()}/${t.getUTCMonth() + 1}`;
+    return { date: d, label, approx: false };
+  }
+  return { date: `~${e.shortDate ?? ''}`.trim(), label: `${label} (${t('usually')})`, approx: true };
+};
+
+const rank = { 'Very high': 3, High: 2, Medium: 1, Low: 0 } as const;
+const score = (e: Event) => (e.intensity ? rank[e.intensity] : -1);
+// A city festivity with no `affects` list yet (the team has not dictated it) is not shown, and does not colour its month.
+const visible = events.filter((e) => !(e.type === 'festival' && !e.affects?.length)).map((e, i) => ({ ...e, id: `cal-ev-${i}` }));
+// An event with `tbcMonths` is listed only in the panel of those months, as "dates to be confirmed" (not in the strip, no colour).
+const items = visible.filter((e) => !e.tbcMonths?.length).flatMap((e) => [e, ...(e.alsoMonths ?? []).map((m) => ({ ...e, month: m }))]);
+const tbcEvents = visible.filter((e) => e.tbcMonths?.length);
+const dayKey = (e: Event) => (e.start && e.month && Number(e.start.slice(5, 7)) !== e.month ? '00' : e.start?.slice(8) ?? e.fixed?.slice(3) ?? '99');
+const byDate = (a: Event, b: Event) => dayKey(a).localeCompare(dayKey(b));
+const levelOf = (month: number): 'green' | 'orange' | 'red' => {
+  const forced = monthLevels[String(month)];
+  if (forced) return forced;
+  const season = seasons.length === 12 ? SEASON_RANK[seasons[month - 1]] : -1;
+  const top = Math.max(-1, season, ...items.filter((e) => e.month === month).map(score));
+  return top >= 3 ? 'red' : top === 2 ? 'orange' : 'green';
+};
+const INTENSITY = { 'Very high': t('Very high'), High: t('High'), Medium: t('Medium'), Low: t('Low') } as const;
+const months = MONTHS.map((name, i) => {
+  const all = items.filter((e) => e.month === i + 1).sort(byDate);
+  const key = all.filter((e) => score(e) >= 2);
+  let shown = key.slice(0, MAX_LINES);
+  if (shown.length < 2) {
+    const others = all.filter((e) => !shown.includes(e)).sort((a, b) => score(b) - score(a) || Number(b.verified) - Number(a.verified) || byDate(a, b));
+    shown = [...shown, ...others.slice(0, 2 - shown.length)].sort(byDate);
+  }
+  const season = seasons.length === 12 ? seasons[i] : undefined;
+  const tbc = tbcEvents.filter((e) => e.tbcMonths!.includes(i + 1));
+  return { n: i + 1, name, short: es ? name.slice(0, 3) : name.slice(0, 3), level: levelOf(i + 1), all, shown, more: all.length - shown.length, season, tbc, hasPanel: all.length > 0 || tbc.length > 0 || Boolean(season) };
+});
+const undated = items.filter((e) => !e.month);
+---
+
+<div class="cal" data-cal>
+  <ul class="legend" aria-label={t('Colour key')}>
+    {(['green', 'orange', 'red'] as const).map((l) => (
+      <li><span class={`swatch lvl-${l}`} aria-hidden="true"></span>{LEVEL_TEXT[l]}</li>
+    ))}
+    {!legend && <li><span class="swatch dashed" aria-hidden="true"></span>{t('~ Usual period, dates not confirmed')}</li>}
+  </ul>
+
+  <div class="scroller">
+    <ol class="months">
+      {months.map((m) => (
+        <li>
+          {m.hasPanel ? (
+            <button type="button" class={`month lvl-${m.level}`} data-target={`cal-m-${m.n}`} aria-expanded="false" aria-controls={`cal-m-${m.n}`}>
+              <span class="m-name">{m.short}</span>
+              <span class="sr">{m.name}: {LEVEL_TEXT[m.level]}. {t('Open the list of events')}{m.season ? t(' and the season') : ''}.</span>
+              <span class="lines">
+                {m.shown.map((e) => {
+                  const l = lineOf(e);
+                  return <span class:list={['line', { approx: l.approx, nowrap: e.nowrap }]}>{l.date && <><span class="d">{l.date}</span> </>}{l.label}</span>;
+                })}
+                {m.all.length === 0 && <span class="line none" aria-hidden="true">—</span>}
+                {m.more > 0 && <span class="line more">+{m.more} {t('more')}</span>}
+              </span>
+            </button>
+          ) : (
+            <div class={`month lvl-${m.level}`}>
+              <span class="m-name">{m.short}</span>
+              <span class="sr">{m.name}: {LEVEL_TEXT[m.level]}. {t('No events.')}</span>
+              <span class="lines"><span class="line none" aria-hidden="true">—</span></span>
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  {undated.length > 0 && (
+    <div class="undated">
+      <span class="u-label">{t('Date to confirm')}</span>
+      <span class="marks">
+        {undated.map((e) => (
+          <button type="button" class="mark" data-target={e.id} aria-expanded="false" aria-controls={e.id} title={e.name}>{e.short ?? e.name}</button>
+        ))}
+      </span>
+    </div>
+  )}
+
+  <div class="panels">
+    {months.filter((m) => m.hasPanel).map((m) => (
+      <section class="panel" id={`cal-m-${m.n}`} hidden aria-label={`${m.name}: ${t('events')}`}>
+        <button type="button" class="close" data-close aria-label={t('Close')}>×</button>
+        <h3>{m.name}</h3>
+        {m.season && <p class="season">{SEASON_TEXT[m.season]}</p>}
+        {m.all.map((e) => (
+          <article class="ev">
+            <h4>{e.name}</h4>
+            {e.description && <p class="desc">{e.description}</p>}
+            <dl>
+              {whenOf(e) && <><dt>{t('Dates')}</dt><dd>{whenOf(e)}{((e.verified && !e.fixed) || e.showSource) && e.source && <> · <a href={e.source} rel="noopener" target="_blank">{t('Source')}</a></>}</dd></>}
+              {e.where && <><dt>{t('Where')}</dt><dd>{e.where}</dd></>}
+              {affectsFor(e, lang).length > 0 && <><dt>{t('What it affects')}</dt><dd><ul class="aff">{affectsFor(e, lang).map((a) => <li>{a}</li>)}</ul></dd></>}
+              {e.intensity && <><dt>{t('Intensity')}</dt><dd>{INTENSITY[e.intensity]}</dd></>}
+              {e.note && <><dt>{t('Note')}</dt><dd>{e.note}</dd></>}
+              {e.tip && <><dt>{t('CUTT tip')}</dt><dd class="tip">{e.tip}</dd></>}
+            </dl>
+          </article>
+        ))}
+        {m.tbc.map((e) => (
+          <article class="ev">
+            <h4>{e.name}</h4>
+            <dl>
+              <dt>{t('Dates')}</dt><dd>{t('To be confirmed')}</dd>
+              {e.where && <><dt>{t('Where')}</dt><dd>{e.where}</dd></>}
+              {e.intensity && <><dt>{t('Intensity')}</dt><dd>{INTENSITY[e.intensity]}</dd></>}
+            </dl>
+          </article>
+        ))}
+      </section>
+    ))}
+    {undated.map((e) => (
+      <section class="panel" id={e.id} hidden aria-label={e.name}>
+        <button type="button" class="close" data-close aria-label={t('Close')}>×</button>
+        <article class="ev">
+          <h4>{e.name}</h4>
+          {e.description && <p class="desc">{e.description}</p>}
+          <dl>
+            {whenOf(e) && <><dt>{t('Dates')}</dt><dd>{whenOf(e)}{e.showSource && e.source && <> · <a href={e.source} rel="noopener" target="_blank">{t('Source')}</a></>}</dd></>}
+            {e.where && <><dt>{t('Where')}</dt><dd>{e.where}</dd></>}
+            {affectsFor(e, lang).length > 0 && <><dt>{t('What it affects')}</dt><dd><ul class="aff">{affectsFor(e, lang).map((a) => <li>{a}</li>)}</ul></dd></>}
+            {e.intensity && <><dt>{t('Intensity')}</dt><dd>{INTENSITY[e.intensity]}</dd></>}
+            {e.note && <><dt>{t('Note')}</dt><dd>{e.note}</dd></>}
+          </dl>
+        </article>
+      </section>
+    ))}
+  </div>
+
+  <p class="foot">{t('Dates vary each year. Check with us before choosing dates.')}</p>
+</div>
+
+<noscript><style>.cal .panel[hidden] { display: block; } .cal .close { display: none; }</style></noscript>
+
+<style>
+  .cal { --green: #a9c9a2; --orange: #f0b45a; --red: #b52f26; }
+  .line.nowrap { white-space: nowrap; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .legend { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-family: var(--font-mono), ui-monospace, monospace; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--steel-dark); }
+  .legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .swatch { width: 0.9rem; height: 0.9rem; border-radius: 2px; background: var(--c); }
+  .swatch.dashed { background: transparent; border: 1px dashed var(--ink); }
+  .lvl-green { --c: var(--green); --on: var(--ink); }
+  .lvl-orange { --c: var(--orange); --on: var(--ink); }
+  .lvl-red { --c: var(--red); --on: #fff; }
+
+  /* One line of 12 months. Below 64rem it scrolls sideways; each cell keeps a minimum width so the dates are not cut. */
+  .cal, .scroller { min-width: 0; max-width: 100%; }
+  .scroller { position: relative; overflow-x: auto; padding-bottom: var(--space-2); -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+  .months { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(7.25rem, 1fr)); gap: 6px; }
+  @media (min-width: 64rem) { .scroller { overflow: visible; padding-bottom: 0; } .months { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+  .months li { display: flex; min-width: 0; scroll-snap-align: start; }
+  .month {
+    appearance: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: 7.5rem;
+    padding: var(--space-2);
+    border: 0;
+    border-radius: 3px;
+    background: var(--c);
+    color: var(--on);
+    font: inherit;
+    text-align: left;
+  }
+  button.month { cursor: pointer; }
+  button.month:hover { filter: brightness(0.94); }
+  button.month[aria-expanded='true'] { outline: 2px solid var(--ink); outline-offset: 1px; }
+  button.month:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .m-name { font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: 1.25rem; line-height: 1; text-transform: uppercase; letter-spacing: 0.04em; }
+  .lines { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  /* date in small mono (about 11 px) and the short name of the event */
+  .line { display: block; font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.6875rem; line-height: 1.25; letter-spacing: 0.01em; overflow-wrap: anywhere; }
+  .line .d { font-weight: 700; }
+  .line.approx { font-style: italic; opacity: 0.9; }
+  .line.more { opacity: 0.85; text-decoration: underline; text-underline-offset: 2px; }
+  .line.none { opacity: 0.7; }
+
+  .undated { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
+  .marks { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .u-label { font-family: var(--font-mono), ui-monospace, monospace; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--steel-dark); }
+  .mark {
+    appearance: none;
+    padding: 3px 6px;
+    border: 1px dashed var(--ink);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.68rem;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+  .mark:hover, .mark[aria-expanded='true'] { background: var(--ink); color: #fff; border-style: solid; }
+  .mark:focus-visible, .close:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .panels { margin-top: var(--space-4); }
+  .panel { position: relative; padding: var(--space-5); border: var(--hairline); border-left: 3px solid var(--alert); border-radius: 2px; background: #fff; }
+  .panel[hidden] { display: none; }
+  .panel h3 { margin: 0 var(--space-6) var(--space-3) 0; font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: var(--step-2); line-height: 1.1; text-transform: uppercase; }
+  .ev + .ev { margin-top: var(--space-4); padding-top: var(--space-4); border-top: var(--hairline); }
+  .ev h4 { margin: 0 0 var(--space-2); font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: 1.2rem; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.02em; }
+  .aff { margin: 0; padding-left: 1.1rem; }
+  .aff li { margin: 0 0 2px; }
+  .desc { margin: 0 0 var(--space-3); max-width: none; }
+  .season { margin: 0 0 var(--space-4); max-width: none; font-family: var(--font-mono), ui-monospace, monospace; font-size: 0.8rem; letter-spacing: 0.02em; }
+  .close { position: absolute; top: var(--space-2); right: var(--space-3); appearance: none; border: 0; background: none; font-size: 1.75rem; line-height: 1; color: var(--ink); cursor: pointer; }
+  dl { margin: 0; display: grid; grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr); gap: var(--space-2) var(--space-4); }
+  dt { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--steel-dark); padding-top: 0.2rem; }
+  dd { margin: 0; }
+  .tip { font-family: var(--font-hero-accent), Georgia, serif; font-style: italic; font-size: 1.1rem; }
+  @media (max-width: 39.99rem) { dl { grid-template-columns: minmax(0, 1fr); gap: 0; } dd { margin-bottom: var(--space-2); } }
+
+  .foot { margin: var(--space-4) 0 0; max-width: none; font-family: var(--font-hero-accent), Georgia, serif; font-style: italic; color: var(--steel-dark); }
+</style>
+
+<script>
+  // One panel open at a time; the same month (or ×, or Escape) closes it.
+  document.querySelectorAll<HTMLElement>('[data-cal]').forEach((root) => {
+    const triggers = [...root.querySelectorAll<HTMLButtonElement>('[data-target]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('.panel')];
+    const close = () => {
+      panels.forEach((p) => { p.hidden = true; });
+      triggers.forEach((t) => t.setAttribute('aria-expanded', 'false'));
+    };
+    triggers.forEach((t) => {
+      t.addEventListener('click', () => {
+        const wasOpen = t.getAttribute('aria-expanded') === 'true';
+        close();
+        if (wasOpen) return;
+        t.setAttribute('aria-expanded', 'true');
+        const panel = root.querySelector<HTMLElement>(`#${t.dataset.target}`);
+        if (panel) panel.hidden = false;
+      });
+    });
+    root.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+    root.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Escape') close(); });
+  });
+</script>

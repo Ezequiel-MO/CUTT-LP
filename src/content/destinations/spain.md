@@ -1,30 +1,20 @@
 ---
-title: "DMC Spain | Corporate Events & Incentive Travel | CUTT/events"
-description: "[PENDIENTE: 150-160 caracteres]"
+title: "DMC Spain: Corporate Events & Incentives | CUTT/events"
+description: "Boutique DMC in Spain since 2008: incentives, meetings, team building and gala dinners in Barcelona, Madrid, Valencia, Málaga, Mallorca, Seville and more."
 h1: "DMC Spain"
-status: "draft"
+status: "published"
 kind: "country"
 name: "Spain"
 requestSlug: "spain"
 order: 0
-eventTypes:
-  - "[PENDIENTE: tipos de evento en Spain]"
-venues:
-  - "[PENDIENTE: venues y experiencias en Spain]"
+# The Spain page has its own layout (see src/pages/destinations/[...id].astro and src/data/spain.ts): these fields are not shown.
+eventTypes: []
+venues: []
 practical:
-  airport: "[PENDIENTE: aeropuerto]"
-  hotels: "[PENDIENTE: hoteles]"
-  season: "[PENDIENTE: temporada]"
+  airport: ""
+  hotels: ""
+  season: ""
 related: []
-faq:
-  - q: "[PENDIENTE: pregunta 1]"
-    a: "[PENDIENTE: respuesta 1]"
-  - q: "[PENDIENTE: pregunta 2]"
-    a: "[PENDIENTE: respuesta 2]"
-  - q: "[PENDIENTE: pregunta 3]"
-    a: "[PENDIENTE: respuesta 3]"
-  - q: "[PENDIENTE: pregunta 4]"
-    a: "[PENDIENTE: respuesta 4]"
+# The FAQ shown on the page and in its FAQPage JSON-LD lives in src/data/spain.ts.
+faq: []
 ---
-
-[PENDIENTE: por qué Spain para eventos corporativos]

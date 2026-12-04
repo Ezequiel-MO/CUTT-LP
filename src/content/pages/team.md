@@ -1,9 +1,22 @@
 ---
-title: "The Team Behind Your Event | CUTT/events"
-description: "[PENDIENTE: 150-160 caracteres]"
-h1: "The team behind your event"
-status: "draft"
+title: "The People Behind Your Event | CUTT/events"
+description: "Meet the CUTT/events team: the people who plan and run your corporate event in Spain, backed by on-site coordinators we trust. Boutique DMC since 2008."
+h1: "The people behind your event"
+status: "published"
 template: "team"
+faq:
+  - q: "Who will I work with at CUTT/events?"
+    a: "You work directly with the people who plan your programme. Montse is the main point of contact for new and returning clients, and Minerva coordinates operations with Adriana and Ane."
+  - q: "Who is on site during the event?"
+    a: "Normally at least one project manager from our team is on site, usually the person who has led the project since the quotation stage, depending on the project and our calendar. Cristina, our on-site coordinator, can run projects on her own or work alongside the team, with the support of trusted freelance colleagues we have worked with for years."
+  - q: "What kind of events do you organise?"
+    a: "Incentive travel, meetings and congresses, team building, and special events and gala dinners, in Spain, Portugal and Italy: Barcelona, Madrid, Valencia, Málaga, Mallorca, Sevilla, Bilbao, Alicante, Lisbon and Milan."
+  - q: "Do you work with agencies?"
+    a: "Yes. We can send you our programme with net prices so you build your own proposal, or prepare a complete quote for your end client: in your language, with your logo, your format and your margin, in QUOTE/buddy or in your own PowerPoint and Excel templates."
+  - q: "How do I request a proposal?"
+    a: "Send us a short brief with dates, group size, city and goal. We come back with a programme, venue options and an itemised budget. And if you would like to talk it through first, we will be happy to arrange an online meeting."
+  - q: "Where are you based, and can we meet?"
+    a: "We are based in Sant Cugat del Vallès, near Barcelona, and have been creating corporate events in Spain since 2008. As members of Spaces and Regus, we can also meet you in their locations around the world, by prior booking."
 people:
   - name: "[PENDIENTE: nombre]"
     role: "[PENDIENTE: cargo]"
@@ -15,73 +28,7 @@ people:
 
 <!-- Old URL: https://cutt.events/our-team-your-team -->
 
-## Meet the CUTT/events team
-
-Meet the CUTT/events team – an interdisciplinary, flexible, and perfectly complementary group of individuals. With diverse backgrounds and skill sets, our team is uniquely equipped to handle any challenge and bring innovative solutions to every project. From event planning and production to design and marketing, we have the expertise and creativity to make your vision a reality.
-
-Trust our team to deliver exceptional results and unforgettable experiences for your corporate events!
-
-### Montse Miranda
-
-Meet the team of our company led by Montse Miranda, our co-founder, and Director.
-
-With over 30 years of experience in tourism, Montse has a natural gift for connecting with people and understanding their needs. Born in Cádiz, she lived in Valencia for 20 years and has been based in Barcelona for over a decade, giving her exceptional knowledge of the territory.
-
-Let her guide you through your next adventure in the Iberian Peninsula with her expertise and knowledge.
-
-e.mail: miranda@cutt.events
-
-Ph: +34 647 801 160
-
-### Oliver Martinez
-
-Introducing Oliver Martinez, the esteemed owner and Director of
-
-Operations at our company. While his initial journey began in
-
-accounting, Oliver's visionary leadership now focuses on orchestrating
-
-high-end incentive trips and elite conferences. His dedication to
-
-excellence and innovation is evident in every venture, including the
-
-development of proprietary software to streamline operations from
-
-quotes to invoices. Experience the brilliance of his strategic
-
-approach and unwavering commitment to elevating our company's stature in the luxury events domain
-
-e.mail: oliver@cutt.events
-
-Ph: +34 633 388 839
-
-### Minerva Martinez
-
-Meet Minerva Martínez, our Strategic Accounts Lead and licensed architect. With 10 years of experience as a construction manager for residential buildings, Minerva made the switch to event production and corporate program management 16 years ago. Her background in construction combined with her outstanding organizational skills and attention to detail make her the perfect person to meet the needs of our most demanding clients.
-
-Rely on Minerva to enhance your corporate events to new heights!
-
-e.mail: minerva@cutt.events
-
-Ph: +34 607 924 994
-
-### Adriana Martínez
-
-With 14 years of experience in the tourism industry and a Master’s degree in Human Resources, my career has been defined by a strong commitment to creating unique experiences and managing teams efficiently. As a freelance professional at CUTT Events, I bring a proactive mindset, attention to detail, and strong organizational skills to ensure every event exceeds expectations.
-
-My goal is to turn every idea into an unforgettable experience, where strategic planning and a human touch make all the difference.
-
-e.mail:adriana@cutt.events
-
-### Cristina Peula
-
-Cristina Peula
-
-Cristina Peula holds a Master’s in Molecular Biotechnology from the Universitat de Barcelona and has experience in biological research and wildlife conservation. She has developed strong project management, communication, and problem-solving skills through her work in academic research and volunteer roles in animal welfare organizations. These transferable skills make her adept at organizing and managing events, ensuring attention to detail, effective communication, and handling challenges efficiently.
-
-e.mail: cristina@cutt.events
-
-CUTT/events is a boutique Destination Management Company (DMC) specializing in corporate events, meetings, incentives and tailor-made experiences in Spain and  Southern Europe. The company was founded in Valencia shortly after the America’s Cup in 2007 by Oliver and Monse, combining strong local knowledge with an international approach to event design and delivery. A few years later, around 2010, the Barcelona office was opened and gradually became the company’s main operational hub.
+CUTT/events is a boutique Destination Management Company (DMC) specializing in corporate events, meetings, incentives and tailor-made experiences in Spain and  Southern Europe. The company was founded in Valencia shortly after the America’s Cup in 2008 by Oliver and Monse, combining strong local knowledge with an international approach to event design and delivery. A few years later, around 2010, the Barcelona office was opened and gradually became the company’s main operational hub.
 
 All the events we deliver share a clear philosophy: originality, authenticity and a strong local essence. From corporate events to incentive travel programs, every experience is carefully designed to reflect the true character, culture and identity of the destination where the event takes place.
 

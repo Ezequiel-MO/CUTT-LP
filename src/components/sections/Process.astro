@@ -4,9 +4,11 @@ import type { LandingCopy } from '../../i18n/types';
 
 interface Props {
   copy: LandingCopy['process'];
+  // The closing button; a page that has its own call to action leaves it out.
+  cta?: boolean;
 }
 
-const { copy } = Astro.props;
+const { copy, cta = true } = Astro.props;
 ---
 
 <section id="process" class="hall">
@@ -23,7 +25,7 @@ const { copy } = Astro.props;
           </li>
         ))}
       </ol>
-      <p><a class="hall-action" href={copy.cta.href}>{copy.cta.label}</a></p>
+      {cta && <p><a class="hall-action" href={copy.cta.href}>{copy.cta.label}</a></p>}
     </div>
   </div>
 </section>

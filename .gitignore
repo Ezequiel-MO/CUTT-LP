@@ -51,3 +51,14 @@ pnpm-debug.log*
 .vercel
 .env*
 !.env.example
+
+# Real configuration of the form script (recipients, sender): kept on the server only. See docs/README-formularios.md
+public/api/config.php
+public/api/_data/
+
+# Originals taken out of public/ because no page uses them (kept on disk, not versioned, not built)
+_archivo/public-sin-usar/
+
+# build output of the test and production builds (never versioned)
+dist-test/
+dist-produccion/

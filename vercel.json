@@ -1,0 +1,1074 @@
+{
+  "redirects": [
+    {
+      "source": "/alt2",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/alt2/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/barcelona-cocina-1000.jpg",
+      "destination": "/banco-fotos/barcelona-tapas-table-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/barcelona-cocina-1000.webp",
+      "destination": "/banco-fotos/barcelona-tapas-table-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/barcelona-futbol-1000.jpg",
+      "destination": "/banco-fotos/barcelona-camp-nou-stadium-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/barcelona-futbol-1000.webp",
+      "destination": "/banco-fotos/barcelona-camp-nou-stadium-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/barcelona-gaudi-1000.jpg",
+      "destination": "/banco-fotos/barcelona-gaudi-stained-glass-rose-window-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/barcelona-gaudi-1000.webp",
+      "destination": "/banco-fotos/barcelona-gaudi-stained-glass-rose-window-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/barcelona-gotico-born-1000.jpg",
+      "destination": "/banco-fotos/barcelona-gothic-quarter-narrow-street-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/barcelona-gotico-born-1000.webp",
+      "destination": "/banco-fotos/barcelona-gothic-quarter-narrow-street-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-f1-vip-suite-1000.jpg",
+      "destination": "/banco-fotos/barcelona-incentive-formula-one-vip-suite-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-f1-vip-suite-1000.webp",
+      "destination": "/banco-fotos/barcelona-incentive-formula-one-vip-suite-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-f1-vip-suite-2000.jpg",
+      "destination": "/banco-fotos/barcelona-incentive-formula-one-vip-suite-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-f1-vip-suite-2000.webp",
+      "destination": "/banco-fotos/barcelona-incentive-formula-one-vip-suite-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-f1-weekend-1000.jpg",
+      "destination": "/banco-fotos/barcelona-incentive-formula-one-paddock-crowd-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-f1-weekend-1000.webp",
+      "destination": "/banco-fotos/barcelona-incentive-formula-one-paddock-crowd-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-f1-weekend-2000.jpg",
+      "destination": "/banco-fotos/barcelona-incentive-formula-one-paddock-crowd-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-f1-weekend-2000.webp",
+      "destination": "/banco-fotos/barcelona-incentive-formula-one-paddock-crowd-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-mallorca-camion-1000.jpg",
+      "destination": "/banco-fotos/mallorca-incentive-vintage-truck-display-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-mallorca-camion-1000.webp",
+      "destination": "/banco-fotos/mallorca-incentive-vintage-truck-display-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-mallorca-camion-2000.jpg",
+      "destination": "/banco-fotos/mallorca-incentive-vintage-truck-display-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-mallorca-camion-2000.webp",
+      "destination": "/banco-fotos/mallorca-incentive-vintage-truck-display-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-mallorca-kayak-1000.jpg",
+      "destination": "/banco-fotos/mallorca-incentive-kayaks-at-marina-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-mallorca-kayak-1000.webp",
+      "destination": "/banco-fotos/mallorca-incentive-kayaks-at-marina-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-mallorca-kayak-2000.jpg",
+      "destination": "/banco-fotos/mallorca-incentive-kayaks-at-marina-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-mallorca-kayak-2000.webp",
+      "destination": "/banco-fotos/mallorca-incentive-kayaks-at-marina-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-mallorca-mar-1000.jpg",
+      "destination": "/banco-fotos/mallorca-incentive-inflatable-boats-sea-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-mallorca-mar-1000.webp",
+      "destination": "/banco-fotos/mallorca-incentive-inflatable-boats-sea-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-mallorca-mar-2000.jpg",
+      "destination": "/banco-fotos/mallorca-incentive-inflatable-boats-sea-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-mallorca-mar-2000.webp",
+      "destination": "/banco-fotos/mallorca-incentive-inflatable-boats-sea-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-roma-furgoneta-1000.jpg",
+      "destination": "/banco-fotos/rome-incentive-vintage-van-tour-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-roma-furgoneta-1000.webp",
+      "destination": "/banco-fotos/rome-incentive-vintage-van-tour-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-roma-furgoneta-2000.jpg",
+      "destination": "/banco-fotos/rome-incentive-vintage-van-tour-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-roma-furgoneta-2000.webp",
+      "destination": "/banco-fotos/rome-incentive-vintage-van-tour-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-roma-palacio-1000.jpg",
+      "destination": "/banco-fotos/rome-incentive-palace-frescoed-gallery-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-roma-palacio-1000.webp",
+      "destination": "/banco-fotos/rome-incentive-palace-frescoed-gallery-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-roma-palacio-2000.jpg",
+      "destination": "/banco-fotos/rome-incentive-palace-frescoed-gallery-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-roma-palacio-2000.webp",
+      "destination": "/banco-fotos/rome-incentive-palace-frescoed-gallery-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-roma-trevi-1000.jpg",
+      "destination": "/banco-fotos/rome-incentive-trevi-fountain-visit-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-roma-trevi-1000.webp",
+      "destination": "/banco-fotos/rome-incentive-trevi-fountain-visit-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-roma-trevi-2000.jpg",
+      "destination": "/banco-fotos/rome-incentive-trevi-fountain-visit-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-roma-trevi-2000.webp",
+      "destination": "/banco-fotos/rome-incentive-trevi-fountain-visit-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-roma-vittoriano-1000.jpg",
+      "destination": "/banco-fotos/rome-incentive-vittoriano-monument-night-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-roma-vittoriano-1000.webp",
+      "destination": "/banco-fotos/rome-incentive-vittoriano-monument-night-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-roma-vittoriano-2000.jpg",
+      "destination": "/banco-fotos/rome-incentive-vittoriano-monument-night-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/incentive-roma-vittoriano-2000.webp",
+      "destination": "/banco-fotos/rome-incentive-vittoriano-monument-night-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/madrid-architecture-1000.jpg",
+      "destination": "/banco-fotos/madrid-royal-palace-facade-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/madrid-architecture-1000.webp",
+      "destination": "/banco-fotos/madrid-royal-palace-facade-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/madrid-cuisine-1000.jpg",
+      "destination": "/banco-fotos/madrid-traditional-stew-clay-pot-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/madrid-cuisine-1000.webp",
+      "destination": "/banco-fotos/madrid-traditional-stew-clay-pot-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/madrid-football-1000.jpg",
+      "destination": "/banco-fotos/madrid-santiago-bernabeu-stadium-pitch-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/madrid-football-1000.webp",
+      "destination": "/banco-fotos/madrid-santiago-bernabeu-stadium-pitch-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/madrid-gran-via-sol-1000.jpg",
+      "destination": "/banco-fotos/madrid-gran-via-metropolis-building-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/madrid-gran-via-sol-1000.webp",
+      "destination": "/banco-fotos/madrid-gran-via-metropolis-building-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/madrid-museums-1000.jpg",
+      "destination": "/banco-fotos/madrid-museum-gallery-classical-paintings-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/madrid-museums-1000.webp",
+      "destination": "/banco-fotos/madrid-museum-gallery-classical-paintings-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/madrid-rooftops-1000.jpg",
+      "destination": "/banco-fotos/madrid-rooftop-sunset-view-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/madrid-rooftops-1000.webp",
+      "destination": "/banco-fotos/madrid-rooftop-sunset-view-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/mallorca-coves-sea-1000.jpg",
+      "destination": "/banco-fotos/mallorca-turquoise-cove-rocks-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/mallorca-coves-sea-1000.webp",
+      "destination": "/banco-fotos/mallorca-turquoise-cove-rocks-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/mallorca-cuisine-1000.jpg",
+      "destination": "/banco-fotos/mallorca-bread-and-olive-oil-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/mallorca-cuisine-1000.webp",
+      "destination": "/banco-fotos/mallorca-bread-and-olive-oil-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/mallorca-fincas-rural-1000.jpg",
+      "destination": "/banco-fotos/mallorca-pink-country-house-palm-trees-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/mallorca-fincas-rural-1000.webp",
+      "destination": "/banco-fotos/mallorca-pink-country-house-palm-trees-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/mallorca-lifestyle-1000.jpg",
+      "destination": "/banco-fotos/mallorca-sunset-over-the-sea-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/mallorca-lifestyle-1000.webp",
+      "destination": "/banco-fotos/mallorca-sunset-over-the-sea-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/mallorca-palma-old-town-1000.jpg",
+      "destination": "/banco-fotos/palma-old-town-arched-courtyard-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/mallorca-palma-old-town-1000.webp",
+      "destination": "/banco-fotos/palma-old-town-arched-courtyard-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/mallorca-serra-de-tramuntana-1000.jpg",
+      "destination": "/banco-fotos/mallorca-serra-de-tramuntana-stone-village-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/mallorca-serra-de-tramuntana-1000.webp",
+      "destination": "/banco-fotos/mallorca-serra-de-tramuntana-stone-village-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-bcn-bodega-1000.jpg",
+      "destination": "/banco-fotos/barcelona-gala-dinner-brick-vaulted-cellar-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-bcn-bodega-1000.webp",
+      "destination": "/banco-fotos/barcelona-gala-dinner-brick-vaulted-cellar-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-bcn-bodega-2000.jpg",
+      "destination": "/banco-fotos/barcelona-gala-dinner-brick-vaulted-cellar-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-bcn-bodega-2000.webp",
+      "destination": "/banco-fotos/barcelona-gala-dinner-brick-vaulted-cellar-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-bcn-puerto-1000.jpg",
+      "destination": "/banco-fotos/barcelona-meeting-marina-dinner-terrace-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-bcn-puerto-1000.webp",
+      "destination": "/banco-fotos/barcelona-meeting-marina-dinner-terrace-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-bcn-puerto-2000.jpg",
+      "destination": "/banco-fotos/barcelona-meeting-marina-dinner-terrace-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-bcn-puerto-2000.webp",
+      "destination": "/banco-fotos/barcelona-meeting-marina-dinner-terrace-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-bcn-vistas-1000.jpg",
+      "destination": "/banco-fotos/barcelona-meeting-dinner-city-views-hall-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-bcn-vistas-1000.webp",
+      "destination": "/banco-fotos/barcelona-meeting-dinner-city-views-hall-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-madrid-sala-privada-1000.jpg",
+      "destination": "/banco-fotos/madrid-meeting-private-dining-room-table-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-madrid-sala-privada-1000.webp",
+      "destination": "/banco-fotos/madrid-meeting-private-dining-room-table-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-malaga-cena-1000.jpg",
+      "destination": "/banco-fotos/malaga-meeting-dinner-round-tables-setup-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-malaga-cena-1000.webp",
+      "destination": "/banco-fotos/malaga-meeting-dinner-round-tables-setup-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-malaga-cena-2000.jpg",
+      "destination": "/banco-fotos/malaga-meeting-dinner-round-tables-setup-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-malaga-cena-2000.webp",
+      "destination": "/banco-fotos/malaga-meeting-dinner-round-tables-setup-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-malaga-sala-1000.jpg",
+      "destination": "/banco-fotos/malaga-meeting-venue-open-hall-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-malaga-sala-1000.webp",
+      "destination": "/banco-fotos/malaga-meeting-venue-open-hall-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-malaga-sala-2000.jpg",
+      "destination": "/banco-fotos/malaga-meeting-venue-open-hall-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-malaga-sala-2000.webp",
+      "destination": "/banco-fotos/malaga-meeting-venue-open-hall-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-mallorca-jardin-1000.jpg",
+      "destination": "/banco-fotos/mallorca-meeting-garden-dinner-string-lights-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-mallorca-jardin-1000.webp",
+      "destination": "/banco-fotos/mallorca-meeting-garden-dinner-string-lights-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-mallorca-puerto-1000.jpg",
+      "destination": "/banco-fotos/mallorca-meeting-portside-dinner-blue-chairs-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-mallorca-puerto-1000.webp",
+      "destination": "/banco-fotos/mallorca-meeting-portside-dinner-blue-chairs-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-sala-reunion-1000.jpg",
+      "destination": "/banco-fotos/barcelona-meeting-room-round-tables-screen-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-sala-reunion-1000.webp",
+      "destination": "/banco-fotos/barcelona-meeting-room-round-tables-screen-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-sala-reunion-2000.jpg",
+      "destination": "/banco-fotos/barcelona-meeting-room-round-tables-screen-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/meeting-sala-reunion-2000.webp",
+      "destination": "/banco-fotos/barcelona-meeting-room-round-tables-screen-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-andorra-auditorio-1000.jpg",
+      "destination": "/banco-fotos/andorra-gala-auditorium-stage-screen-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-andorra-auditorio-1000.webp",
+      "destination": "/banco-fotos/andorra-gala-auditorium-stage-screen-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-andorra-butacas-1000.jpg",
+      "destination": "/banco-fotos/andorra-gala-auditorium-seats-potted-cypress-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-andorra-butacas-1000.webp",
+      "destination": "/banco-fotos/andorra-gala-auditorium-seats-potted-cypress-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-andorra-espectaculo-1000.jpg",
+      "destination": "/banco-fotos/andorra-gala-dance-performance-stage-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-andorra-espectaculo-1000.webp",
+      "destination": "/banco-fotos/andorra-gala-dance-performance-stage-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-andorra-lobby-1000.jpg",
+      "destination": "/banco-fotos/andorra-gala-lobby-reception-setup-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-andorra-lobby-1000.webp",
+      "destination": "/banco-fotos/andorra-gala-lobby-reception-setup-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-andorra-montaje-escenario-1000.jpg",
+      "destination": "/banco-fotos/andorra-gala-stage-setup-crew-ladder-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-andorra-montaje-escenario-1000.webp",
+      "destination": "/banco-fotos/andorra-gala-stage-setup-crew-ladder-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-bcn-gala-azul-1000.jpg",
+      "destination": "/banco-fotos/barcelona-gala-dinner-blue-lit-hall-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-bcn-gala-azul-1000.webp",
+      "destination": "/banco-fotos/barcelona-gala-dinner-blue-lit-hall-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-capella-boveda-1000.jpg",
+      "destination": "/banco-fotos/barcelona-gala-vaulted-hall-balcony-lighting-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-capella-boveda-1000.webp",
+      "destination": "/banco-fotos/barcelona-gala-vaulted-hall-balcony-lighting-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-castellers-1000.jpg",
+      "destination": "/banco-fotos/barcelona-castellers-welcome-courtyard-red-carpet-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-castellers-1000.webp",
+      "destination": "/banco-fotos/barcelona-castellers-welcome-courtyard-red-carpet-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-cena-luces-1000.jpg",
+      "destination": "/banco-fotos/gala-dinner-estate-round-table-setting-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-cena-luces-1000.webp",
+      "destination": "/banco-fotos/gala-dinner-estate-round-table-setting-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-finca-atardecer-1000.jpg",
+      "destination": "/banco-fotos/gala-dinner-estate-courtyard-string-lights-dusk-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-finca-atardecer-1000.webp",
+      "destination": "/banco-fotos/gala-dinner-estate-courtyard-string-lights-dusk-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-finca-mesas-1000.jpg",
+      "destination": "/banco-fotos/gala-dinner-estate-barn-dining-tables-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-finca-mesas-1000.webp",
+      "destination": "/banco-fotos/gala-dinner-estate-barn-dining-tables-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-finca-terraza-1000.jpg",
+      "destination": "/banco-fotos/gala-dinner-estate-terrace-fairy-light-ceiling-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-finca-terraza-1000.webp",
+      "destination": "/banco-fotos/gala-dinner-estate-terrace-fairy-light-ceiling-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-jardin-noche-1000.jpg",
+      "destination": "/banco-fotos/gala-dinner-estate-garden-night-lights-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-jardin-noche-1000.webp",
+      "destination": "/banco-fotos/gala-dinner-estate-garden-night-lights-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-llotja2024-castells-1000.jpg",
+      "destination": "/banco-fotos/barcelona-castellers-human-tower-historic-hall-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-llotja2024-castells-1000.webp",
+      "destination": "/banco-fotos/barcelona-castellers-human-tower-historic-hall-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-llotja2024-gala-hall-1000.jpg",
+      "destination": "/banco-fotos/barcelona-gala-dinner-historic-hall-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-llotja2024-gala-hall-1000.webp",
+      "destination": "/banco-fotos/barcelona-gala-dinner-historic-hall-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-torre-1000.jpg",
+      "destination": "/banco-fotos/gala-dinner-estate-stone-tower-terrace-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/special-event-torre-1000.webp",
+      "destination": "/banco-fotos/gala-dinner-estate-stone-tower-terrace-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-bodega-barricas-1000.jpg",
+      "destination": "/banco-fotos/catalonia-team-building-winery-barrel-hall-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-bodega-barricas-1000.webp",
+      "destination": "/banco-fotos/catalonia-team-building-winery-barrel-hall-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-bodega-barricas-2000.jpg",
+      "destination": "/banco-fotos/catalonia-team-building-winery-barrel-hall-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-bodega-barricas-2000.webp",
+      "destination": "/banco-fotos/catalonia-team-building-winery-barrel-hall-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-bodega-mesa-1000.jpg",
+      "destination": "/banco-fotos/catalonia-team-building-winery-tasting-table-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-bodega-mesa-1000.webp",
+      "destination": "/banco-fotos/catalonia-team-building-winery-tasting-table-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-bodega-mesa-2000.jpg",
+      "destination": "/banco-fotos/catalonia-team-building-winery-tasting-table-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-bodega-mesa-2000.webp",
+      "destination": "/banco-fotos/catalonia-team-building-winery-tasting-table-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-catamaran-1000.jpg",
+      "destination": "/banco-fotos/barcelona-team-building-catamaran-at-quay-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-catamaran-1000.webp",
+      "destination": "/banco-fotos/barcelona-team-building-catamaran-at-quay-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-catamaran-2000.jpg",
+      "destination": "/banco-fotos/barcelona-team-building-catamaran-at-quay-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-catamaran-2000.webp",
+      "destination": "/banco-fotos/barcelona-team-building-catamaran-at-quay-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-graffiti-1000.jpg",
+      "destination": "/banco-fotos/team-building-graffiti-murals-easels-lawn-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-graffiti-1000.webp",
+      "destination": "/banco-fotos/team-building-graffiti-murals-easels-lawn-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-masterchef-1000.jpg",
+      "destination": "/banco-fotos/catalonia-team-building-cooking-challenge-platter-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-masterchef-1000.webp",
+      "destination": "/banco-fotos/catalonia-team-building-cooking-challenge-platter-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-masterchef-2000.jpg",
+      "destination": "/banco-fotos/catalonia-team-building-cooking-challenge-platter-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-masterchef-2000.webp",
+      "destination": "/banco-fotos/catalonia-team-building-cooking-challenge-platter-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-mehari-1000.jpg",
+      "destination": "/banco-fotos/team-building-orange-vintage-jeeps-tour-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-mehari-1000.webp",
+      "destination": "/banco-fotos/team-building-orange-vintage-jeeps-tour-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-mehari-2000.jpg",
+      "destination": "/banco-fotos/team-building-orange-vintage-jeeps-tour-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-mehari-2000.webp",
+      "destination": "/banco-fotos/team-building-orange-vintage-jeeps-tour-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-motos-agua-1000.jpg",
+      "destination": "/banco-fotos/team-building-jet-skis-in-marina-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-motos-agua-1000.webp",
+      "destination": "/banco-fotos/team-building-jet-skis-in-marina-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-motos-agua-2000.jpg",
+      "destination": "/banco-fotos/team-building-jet-skis-in-marina-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-motos-agua-2000.webp",
+      "destination": "/banco-fotos/team-building-jet-skis-in-marina-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-regata-1000.jpg",
+      "destination": "/banco-fotos/team-building-sailing-regatta-small-boat-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-regata-1000.webp",
+      "destination": "/banco-fotos/team-building-sailing-regatta-small-boat-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-sumo-1000.jpg",
+      "destination": "/banco-fotos/team-building-sumo-suits-red-mat-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-sumo-1000.webp",
+      "destination": "/banco-fotos/team-building-sumo-suits-red-mat-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-sumo-2000.jpg",
+      "destination": "/banco-fotos/team-building-sumo-suits-red-mat-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-sumo-2000.webp",
+      "destination": "/banco-fotos/team-building-sumo-suits-red-mat-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-tomatina-1000.jpg",
+      "destination": "/banco-fotos/team-building-tomato-fight-white-clothes-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-tomatina-1000.webp",
+      "destination": "/banco-fotos/team-building-tomato-fight-white-clothes-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-toro-1000.jpg",
+      "destination": "/banco-fotos/team-building-mechanical-bull-inflatable-ring-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-toro-1000.webp",
+      "destination": "/banco-fotos/team-building-mechanical-bull-inflatable-ring-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-toro-2000.jpg",
+      "destination": "/banco-fotos/team-building-mechanical-bull-inflatable-ring-2000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/teambuilding-toro-2000.webp",
+      "destination": "/banco-fotos/team-building-mechanical-bull-inflatable-ring-2000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/valencia-beaches-1000.jpg",
+      "destination": "/banco-fotos/valencia-beach-sand-and-sea-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/valencia-beaches-1000.webp",
+      "destination": "/banco-fotos/valencia-beach-sand-and-sea-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/valencia-city-of-arts-and-sciences-1000.jpg",
+      "destination": "/banco-fotos/valencia-city-of-arts-and-sciences-reflection-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/valencia-city-of-arts-and-sciences-1000.webp",
+      "destination": "/banco-fotos/valencia-city-of-arts-and-sciences-reflection-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/valencia-climate-light-1000.jpg",
+      "destination": "/banco-fotos/valencia-sunny-street-arch-balconies-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/valencia-climate-light-1000.webp",
+      "destination": "/banco-fotos/valencia-sunny-street-arch-balconies-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/valencia-gastronomy-1000.jpg",
+      "destination": "/banco-fotos/valencia-paella-cooked-in-traditional-pan-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/valencia-gastronomy-1000.webp",
+      "destination": "/banco-fotos/valencia-paella-cooked-in-traditional-pan-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/valencia-las-fallas-1000.jpg",
+      "destination": "/banco-fotos/valencia-las-fallas-colourful-monument-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/valencia-las-fallas-1000.webp",
+      "destination": "/banco-fotos/valencia-las-fallas-colourful-monument-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/valencia-old-town-turia-1000.jpg",
+      "destination": "/banco-fotos/valencia-lonja-de-la-seda-old-town-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/banco-fotos/valencia-old-town-turia-1000.webp",
+      "destination": "/banco-fotos/valencia-lonja-de-la-seda-old-town-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/carrusel/hero-cena-exterior-bcn-1000.jpg",
+      "destination": "/carrusel/barcelona-dinner-table-marina-yachts-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/carrusel/hero-cena-exterior-bcn-1000.webp",
+      "destination": "/carrusel/barcelona-dinner-table-marina-yachts-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/carrusel/hero-cena-privada-boveda-1000.jpg",
+      "destination": "/carrusel/barcelona-private-dinner-brick-vaulted-cellar-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/carrusel/hero-cena-privada-boveda-1000.webp",
+      "destination": "/carrusel/barcelona-private-dinner-brick-vaulted-cellar-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/carrusel/hero-evento-especial-1000.jpg",
+      "destination": "/carrusel/special-event-garden-stage-wildflower-performers-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/carrusel/hero-evento-especial-1000.webp",
+      "destination": "/carrusel/special-event-garden-stage-wildflower-performers-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/carrusel/hero-gala-bodega-1000.jpg",
+      "destination": "/carrusel/barcelona-gala-dinner-brick-vaulted-cellar-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/carrusel/hero-gala-bodega-1000.webp",
+      "destination": "/carrusel/barcelona-gala-dinner-brick-vaulted-cellar-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/carrusel/hero-gala-claustro-1000.jpg",
+      "destination": "/carrusel/barcelona-gala-dinner-cloister-pink-lighting-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/carrusel/hero-gala-claustro-1000.webp",
+      "destination": "/carrusel/barcelona-gala-dinner-cloister-pink-lighting-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/carrusel/hero-teambuilding-tambores-1000.jpg",
+      "destination": "/carrusel/alicante-team-building-yellow-drums-circle-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/carrusel/hero-teambuilding-tambores-1000.webp",
+      "destination": "/carrusel/alicante-team-building-yellow-drums-circle-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/casos/bcn-2017/bcn2017-cena-puerto-1000.jpg",
+      "destination": "/casos/incentive-barcelona-1/barcelona-incentive-harbour-dinner-long-table-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/casos/bcn-2017/bcn2017-cena-puerto-1000.webp",
+      "destination": "/casos/incentive-barcelona-1/barcelona-incentive-harbour-dinner-long-table-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/casos/bcn-2017/bcn2017-vinedo-alella-1000.jpg",
+      "destination": "/casos/incentive-barcelona-1/alella-incentive-vineyard-rows-terrace-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/casos/bcn-2017/bcn2017-vinedo-alella-1000.webp",
+      "destination": "/casos/incentive-barcelona-1/alella-incentive-vineyard-rows-terrace-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/casos/bcn-2023/bcn2023-cena-bienvenida-vistas-1000.jpg",
+      "destination": "/casos/incentive-barcelona-2/barcelona-gala-welcome-dinner-round-tables-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/casos/bcn-2023/bcn2023-cena-bienvenida-vistas-1000.webp",
+      "destination": "/casos/incentive-barcelona-2/barcelona-gala-welcome-dinner-round-tables-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/casos/bcn-2023/bcn2023-montaje-gala-1000.jpg",
+      "destination": "/casos/incentive-barcelona-2/barcelona-gala-dinner-stage-screen-blue-lights-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/casos/bcn-2023/bcn2023-montaje-gala-1000.webp",
+      "destination": "/casos/incentive-barcelona-2/barcelona-gala-dinner-stage-screen-blue-lights-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/casos/bcn-2023/bcn2023-zancos-flamenco-1000.jpg",
+      "destination": "/casos/incentive-barcelona-2/barcelona-incentive-stilt-walkers-flamenco-dresses-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/casos/bcn-2023/bcn2023-zancos-flamenco-1000.webp",
+      "destination": "/casos/incentive-barcelona-2/barcelona-incentive-stilt-walkers-flamenco-dresses-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/casos/granada/granada-caballo-1000.jpg",
+      "destination": "/casos/granada/granada-incentive-horse-riders-wooden-fence-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/casos/granada/granada-caballo-1000.webp",
+      "destination": "/casos/granada/granada-incentive-horse-riders-wooden-fence-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/casos/granada/granada-gala-floral-1000.jpg",
+      "destination": "/casos/granada/granada-gala-dinner-floral-hall-round-tables-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/casos/granada/granada-gala-floral-1000.webp",
+      "destination": "/casos/granada/granada-gala-dinner-floral-hall-round-tables-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/casos/granada/granada-gorafe-desierto-1000.jpg",
+      "destination": "/casos/granada/granada-gorafe-desert-badlands-canyon-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/casos/granada/granada-gorafe-desierto-1000.webp",
+      "destination": "/casos/granada/granada-gorafe-desert-badlands-canyon-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/casos/granada/granada-via-ferrata-1000.jpg",
+      "destination": "/casos/granada/granada-incentive-via-ferrata-cliff-descent-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/casos/granada/granada-via-ferrata-1000.webp",
+      "destination": "/casos/granada/granada-incentive-via-ferrata-cliff-descent-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/casos/mallorca-2016/mallorca2016-almuerzo-cala-1000.jpg",
+      "destination": "/casos/incentive-mallorca-1/mallorca-incentive-lunch-clifftop-cove-terrace-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/casos/mallorca-2016/mallorca2016-almuerzo-cala-1000.webp",
+      "destination": "/casos/incentive-mallorca-1/mallorca-incentive-lunch-clifftop-cove-terrace-1000.webp",
+      "permanent": true
+    },
+    {
+      "source": "/casos/mallorca-2016/mallorca2016-trikes-deia-1000.jpg",
+      "destination": "/casos/incentive-mallorca-1/mallorca-incentive-trike-tour-flower-pots-street-1000.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/casos/mallorca-2016/mallorca2016-trikes-deia-1000.webp",
+      "destination": "/casos/incentive-mallorca-1/mallorca-incentive-trike-tour-flower-pots-street-1000.webp",
+      "permanent": true
+    }
+  ]
+}

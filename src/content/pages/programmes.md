@@ -1,8 +1,8 @@
 ---
-title: "Programmes for Corporate Events & Incentive Travel | CUTT/events"
-description: "[PENDIENTE: 150-160 caracteres]"
+title: "Corporate Event & Incentive Programmes | CUTT/events"
+description: "Incentive travel, meetings, team building and gala dinners in Spain and Europe. Tailor-made corporate programmes by CUTT/events, a boutique DMC since 2008."
 h1: "Programmes for Corporate Events & Incentive Travel"
-status: "draft"
+status: "published"
 template: "hub"
 ---
 

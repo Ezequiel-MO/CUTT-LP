@@ -1,6 +1,7 @@
 ---
 // Breadcrumb trail plus its BreadcrumbList JSON-LD. Every crumb has an href; the last one is the current page.
 import Txt from '../Txt.astro';
+import { langOf } from '../../lib/i18n';
 
 interface Crumb {
   label: string;
@@ -12,9 +13,11 @@ interface Props {
 
 const { items } = Astro.props;
 const site = Astro.site!;
+const lang = langOf(Astro.url);
 const list = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
+  ...(lang === 'es' ? { inLanguage: 'es-ES' } : {}),
   itemListElement: items.map((crumb, i) => ({
     '@type': 'ListItem',
     position: i + 1,
@@ -24,7 +27,7 @@ const list = {
 };
 ---
 
-<nav class="crumbs" aria-label="Breadcrumb">
+<nav class="crumbs" aria-label={lang === 'es' ? 'Ruta de navegación' : 'Breadcrumb'}>
   <ol class="label">
     {items.map((crumb, i) => (
       <li>

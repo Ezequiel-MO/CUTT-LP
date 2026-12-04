@@ -1,0 +1,64 @@
+---
+// Home, "Where we work": one card per destination page with its hero photo (cropped to a strip), name and country code.
+// Photos and names come from the destination files (src/content/destinations/), so nothing is duplicated.
+import { Image } from 'astro:assets';
+import PageSection from '../page/PageSection.astro';
+import PhotoCredit from '../PhotoCredit.astro';
+import { allEntries } from '../../lib/content';
+import { langOf, tr, urlFor } from '../../lib/i18n';
+
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const url = urlFor(lang);
+
+// Same order as the menu; country code in mono.
+const order = [
+  ['spain/barcelona', 'ES'], ['spain/madrid', 'ES'], ['spain/valencia', 'ES'], ['spain/malaga', 'ES'], ['spain/mallorca', 'ES'],
+  ['spain/sevilla', 'ES'], ['spain/bilbao', 'ES'], ['spain/alicante', 'ES'], ['portugal/lisbon', 'PT'], ['italy/milan', 'IT'],
+] as const;
+const entries = await allEntries('destinations', lang);
+const cards = order.flatMap(([id, code]) => {
+  const entry = entries.find((e) => e.id === id);
+  const hero = entry?.data.page?.hero;
+  return entry && hero ? [{ id, code, name: entry.data.name, hero }] : [];
+});
+---
+
+<PageSection title={t('Where we work')} id="where">
+  <p>{t('Ten destinations in Spain and Europe, with local knowledge in each.')}</p>
+  <div slot="wide">
+    <ul class="cards">
+      {cards.map((c) => (
+        <li>
+          <a class="card" href={url.destination(c.id)}>
+            <span class="photo"><Image src={c.hero.src} alt={c.hero.alt} widths={[400, 800]} sizes="(max-width: 39.99rem) 50vw, (max-width: 63.99rem) 33vw, 20vw" loading="lazy" style={c.hero.focus ? `object-position:${c.hero.focus}` : undefined} /></span>{' '}
+            <span class="meta"><span class="name">{c.name}</span>{' '}<span class="code" aria-hidden="true">{c.code}</span></span>
+          </a>
+          {c.hero.creditSlug && <div class="credit"><PhotoCredit slug={c.hero.creditSlug} label={t('Photo')} /></div>}
+        </li>
+      ))}
+    </ul>
+    <p class="more">{t('Not on the list? We also work elsewhere in Europe — just ask.')} <a href={url.contact}>{t('Contact us')} <span aria-hidden="true">→</span></a></p>
+  </div>
+</PageSection>
+
+<style>
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); }
+  @media (min-width: 40rem) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .cards { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-4); } }
+  .card { display: block; color: inherit; text-decoration: none; }
+  .photo { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 2px; background: #e9ebe8; }
+  .photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+  .card:hover .photo :global(img), .card:focus-visible .photo :global(img) { transform: scale(1.03); }
+  .meta { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); margin-top: 0.6rem; border-top: var(--hairline); padding-top: 0.5rem; }
+  .name { font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: var(--step-1); line-height: 1.1; }
+  .card:hover .name { text-decoration: underline; text-decoration-color: var(--alert); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .code { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.72rem; letter-spacing: 0.16em; color: var(--steel-dark); }
+  .card:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .credit { margin-top: 0.3rem; font-size: 0.7rem; }
+  .credit :global(.photo-credit) { font-size: 0.7rem; }
+  .more { margin: var(--space-4) 0 0; max-width: none; font-size: 1rem; }
+  .more a { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--alert-text); text-decoration: none; margin-left: 0.4rem; }
+  .more a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+  @media (prefers-reduced-motion: reduce) { .photo :global(img) { transition: none; } .card:hover .photo :global(img) { transform: none; } }
+</style>

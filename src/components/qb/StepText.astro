@@ -1,0 +1,66 @@
+---
+// Number, title and at most two sentences of one step of /quote-buddy/client-view/. What does not fit goes in a "Read more" fold (the approved text is cut, never rewritten).
+interface Props {
+  n: number;
+  title: string;
+  text: string;
+  more: string;
+  // "card": small number, for the compact cards. Default: the big number of a row.
+  variant?: 'row' | 'card';
+}
+const { n, title, text, more, variant = 'row' } = Astro.props;
+const sentences = text.split(/(?<=[.!?])\s+/);
+const lead = sentences.slice(0, 2).join(' ');
+const rest = sentences.slice(2).join(' ');
+const num = String(n).padStart(2, '0');
+---
+
+<div class:list={['st', variant]}>
+  <p class="n" aria-hidden="true">{num}</p>
+  <div class="body">
+    <h3>{title}</h3>
+    <p class="lead">{lead}</p>
+    {rest && (
+      <details>
+        <summary>{more}</summary>
+        <p>{rest}</p>
+      </details>
+    )}
+  </div>
+</div>
+
+<style>
+  .st { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-4); align-items: start; }
+  .n {
+    margin: 0;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: clamp(2.75rem, 2rem + 3vw, 4.25rem);
+    line-height: 0.9;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    border-top: 4px solid var(--accent, var(--alert));
+    padding-top: var(--space-2);
+    min-width: 2.2ch;
+  }
+  .st.card { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-2); }
+  .st.card .n { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.75rem; letter-spacing: 0.14em; border-top: 0; padding-top: 0; color: var(--steel-dark); }
+  h3 { margin: 0 0 var(--space-2); font-size: var(--step-1); line-height: 1.15; }
+  .body p { margin: 0; max-width: 60ch; line-height: 1.55; }
+  details { margin-top: var(--space-2); }
+  summary {
+    display: inline-block;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: var(--step--1);
+    text-decoration: underline;
+    text-decoration-color: var(--accent, var(--alert));
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  details[open] summary { margin-bottom: var(--space-2); }
+  details p { font-size: 0.9375rem; }
+</style>

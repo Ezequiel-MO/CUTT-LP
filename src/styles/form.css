@@ -1,0 +1,129 @@
+/* The two forms of the site (/request-a-proposal/ and /contact/): fields, checkboxes, button, messages.
+   Imported by components/page/RequestForm.astro and ContactForm.astro; everything is under .cform / .done. */
+.cform { margin-top: var(--space-2); }
+.cform .summary { margin-bottom: var(--space-5); padding: var(--space-4); border: 2px solid var(--ink); background: var(--paper); }
+.cform .summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.cform .summary-title { margin: 0 0 var(--space-2); font-weight: 700; }
+.cform .summary ul { margin: 0; padding-left: 1.1rem; }
+.cform .summary a { color: inherit; }
+.cform .required-note { margin: 0 0 var(--space-4); color: var(--muted); font-size: var(--step--1); }
+.cform .fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.cform .field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; border: 0; padding: 0; margin: 0; }
+.cform label,
+.cform legend {
+  color: var(--muted);
+  font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  padding: 0;
+}
+.cform input:not([type='checkbox'], [type='radio'], [type='hidden']),
+.cform select,
+.cform textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--steel);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--step-0);
+}
+.cform textarea { resize: vertical; min-height: 8rem; }
+.cform select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: calc(var(--space-3) + 1.75rem);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position: calc(100% - 1.25rem) 50%, calc(100% - 0.875rem) 50%;
+  background-size: 0.4375rem 0.4375rem, 0.4375rem 0.4375rem;
+  background-repeat: no-repeat;
+}
+.cform :is(input, select, textarea):focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+.cform :is(input, select, textarea)[aria-invalid='true'] { border-color: var(--ink); border-width: 2px; }
+.cform .error { margin: 0; font-size: var(--step--1); font-weight: 700; line-height: 1.35; }
+.cform .error::before { content: '! '; }
+.cform .checks { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin-top: var(--space-2); }
+.cform .check { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); align-items: start; }
+.cform .check label {
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--step-0);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.cform .check input[type='checkbox'],
+.cform .check input[type='radio'] {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background-color: var(--paper);
+  background-clip: content-box;
+}
+.cform .check input[type='radio'] { border-radius: 50%; }
+.cform .check input:checked { background-color: var(--ink); }
+.cform .check input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.cform .check input[aria-invalid='true'] { border-width: 3px; }
+.cform .consent-wrap { margin-top: var(--space-5); display: grid; gap: var(--space-1); }
+.cform .check a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+/* Forced colours (Windows High Contrast) drops backgrounds: use the native controls. */
+@media (forced-colors: active) {
+  .cform .check input[type='checkbox'], .cform .check input[type='radio'], .cform select { appearance: auto; -webkit-appearance: auto; background-image: none; }
+}
+/* Honeypot: off screen, out of the tab order and of the accessibility tree. */
+.cform .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.cform .foot { display: grid; gap: var(--space-3); margin-top: var(--space-5); border-top: var(--hairline); padding-top: var(--space-4); }
+.cform .submit {
+  justify-self: start;
+  min-height: 3.25rem;
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: var(--alert);
+  color: var(--slate);
+  font: inherit;
+  font-size: var(--step-1);
+  font-weight: 700;
+  cursor: pointer;
+}
+.cform .submit:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.cform .submit:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.cform .submit:disabled { opacity: 0.6; cursor: progress; text-decoration: none; }
+.cform .reply { margin: calc(var(--space-2) * -1) 0 0; font-size: var(--step--1); color: var(--muted); }
+.cform .form-msg p { margin: 0; max-width: 62ch; font-weight: 700; overflow-wrap: anywhere; }
+.cform .form-msg a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+.cform .demo-note { margin: 0; max-width: 62ch; padding: var(--space-3) var(--space-4); border: 2px solid var(--ink); border-left: 8px solid var(--alert); background: var(--paper); font-weight: 700; }
+.cform .alt { margin: var(--space-4) 0 0; }
+.cform .alt a { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: var(--alert); text-underline-offset: 0.2em; }
+@media (min-width: 40rem) {
+  .cform .fields.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cform .fields > .wide { grid-column: 1 / -1; }
+}
+
+/* The message that replaces the form once it is sent. */
+.done {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-5);
+  border: 2px solid var(--ink);
+  border-left: 8px solid var(--alert);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--step-1);
+  line-height: 1.45;
+  max-width: 62ch;
+}
+.done[hidden] { display: none; }
+.done:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }

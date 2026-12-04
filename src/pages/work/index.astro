@@ -1,67 +1,103 @@
 ---
-// Case index: every published case, with a filter by programme. The filters are radio buttons and the cards are hidden
-// with CSS :has(), so they work without JavaScript. Cases are written once, in src/content/cases/.
-import { getEntry, render } from 'astro:content';
+// /work/: the case index: text hero, the "Behind the scenes" video strip (right under the hero),
+// then every published case with photos or a video cover, newest year first (`year` of each case), in ONE card design (components/work/WorkCard.astro)
+// on a grid of 3 columns (2 on a tablet, 1 on a phone). The filter by type hides cards without reloading the
+// page; ?programme=<key> in the URL (links from the programme pages) opens it already filtered. The cases are written once, in src/content/cases/.
 import PageLayout from '../../layouts/PageLayout.astro';
-import PageHero from '../../components/page/PageHero.astro';
+import TextHero from '../../components/TextHero.astro';
 import PageSection from '../../components/page/PageSection.astro';
-import CtaBand from '../../components/page/CtaBand.astro';
-import CaseGrid from '../../components/page/CaseGrid.astro';
-import Work from '../../components/sections/Work.astro';
-import { en } from '../../i18n/en';
-import Txt from '../../components/Txt.astro';
-import { programmeKeys, publishedCases } from '../../lib/cases';
-import { url } from '../../lib/content';
+import WorkCard from '../../components/work/WorkCard.astro';
+import BehindTheScenes from '../../components/work/BehindTheScenes.astro';
+import { workCases } from '../../lib/cases';
+import { localEntry } from '../../lib/content';
+import { langOf, tr, urlFor } from '../../lib/i18n';
+import { breadcrumbJsonLd, collectionPageJsonLd } from '../../lib/seo';
+import { heroSubtitle } from '../../lib/hero';
 
-const page = (await getEntry('pages', 'work'))!;
-const { Content } = await render(page);
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const url = urlFor(lang);
+const page = await localEntry('pages', 'work', lang);
 const d = page.data;
-const cases = await publishedCases();
-
-// One rule per option: with that radio checked, every card that does not match is hidden.
-const rules = programmeKeys
-  .map((p) => `.filters:has(#f-p-${p.key}:checked) ~ .results [data-programmes]:not([data-programmes~="${p.key}"]) { display: none; }`)
-  .join('\n');
-const crumbs = [{ label: 'Home', href: '/' }, { label: 'Our work', href: url.work }];
+const subtitle = heroSubtitle(page.body);
+const cases = await workCases(lang);
+const crumbs = [{ label: t('Home'), href: url.home }, { label: t('Work'), href: url.work }];
+// Filter buttons: the key is the programme key of the cases (data-programme of each card).
+const filters = [
+  { key: 'all', label: t('All') },
+  { key: 'incentive', label: t('Incentive') },
+  { key: 'meetings', label: t('Meetings') },
+  { key: 'team-building', label: t('Team building') },
+  { key: 'special-events', label: t('Special events') },
+];
 ---
 
-<PageLayout title={d.title} description={d.description} path={url.work} status={d.status}>
-  <PageHero h1={d.h1} crumbs={crumbs} image={d.image}><Content /></PageHero>
-  <PageSection title="Case studies">
-    <style is:inline set:html={rules} />
-    <fieldset class="filters">
-      <legend class="label">Programme</legend>
-      <input type="radio" name="programme" id="f-p-all" checked />
-      <label class="label" for="f-p-all">All</label>
-      {programmeKeys.map((p) => (
-        <>
-          <input type="radio" name="programme" id={`f-p-${p.key}`} />
-          <label class="label" for={`f-p-${p.key}`}>{p.label}</label>
-        </>
-      ))}
-    </fieldset>
-    <div class="results">
-      <CaseGrid entries={cases} />
+<PageLayout title={d.title} description={d.description} path={url.work} status={d.status} jsonLd={[...collectionPageJsonLd({ name: d.h1, description: d.description, path: url.work }, cases.map((c) => ({ title: c.data.title })), Astro.site!, lang), ...breadcrumbJsonLd(crumbs, Astro.site!, lang)]} heroFonts>
+  <TextHero eyebrow={t('WORK')} titleLine1={d.h1} subtitle={subtitle} />
+  {/* Short vertical clips, right under the hero and before the case cards. */}
+  <BehindTheScenes />
+
+  {/* "Case studies": a sister section of "Behind the scenes" (same heading style), then the filter and the cards. */}
+  <PageSection title={t('Case studies')} id="case-studies" labelled>
+    <div slot="wide" data-work>
+      <div class="filters" role="group" aria-label={t('Filter the projects by type')}>
+        {filters.map((f) => (
+          <button type="button" class="filter" data-filter={f.key} aria-pressed={f.key === 'all' ? 'true' : 'false'}>{f.label}</button>
+        ))}
+      </div>
+      <h2 class="sr-only">{t('Our projects')}</h2>
+      <ul class="grid" data-work-grid>
+        {cases.map((entry) => <WorkCard entry={entry} />)}
+      </ul>
     </div>
-    {cases.length === 0 && <p><Txt text="[PENDIENTE: casos publicados]" /></p>}
   </PageSection>
-  {/* Moved from the landing: "Recent work". */}
-  <Work copy={en.work} />
-  <CtaBand title="Plan your event" label="Request a proposal" href={url.request} />
+
 </PageLayout>
 
 <style>
-  fieldset { border: 0; padding: 0; margin: 0 0 var(--space-5); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-  legend { float: left; margin-right: var(--space-3); padding: 0; color: var(--muted); }
-  /* The radio stays in the page for keyboards and screen readers; its label is the visible control. */
-  input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  label {
+  /* Visually hidden heading: the H2 between the page's H1 and the H3 of every card. */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* /work/#case-studies: the section top lands right under the fixed header (the page's scroll-padding-top is 4.5rem, the scrolled header is 4rem tall).
+     The hairline above separates it from the video strip, as the strip is separated from the hero. */
+  :global(#case-studies) { scroll-margin-top: calc(var(--bar-h-scrolled) - var(--space-8)); border-top: var(--hairline); }
+  .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-6); }
+  .filter {
+    appearance: none;
     border: 1px solid var(--ink);
     border-radius: 2px;
+    background: transparent;
+    color: var(--ink);
     padding: var(--space-2) var(--space-3);
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.72rem;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
     cursor: pointer;
   }
-  label:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
-  input:checked + label { background: var(--ink); color: var(--hall); }
-  input:focus-visible + label { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .filter:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .filter[aria-pressed='true'] { background: var(--ink); color: var(--hall); }
+  .filter:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  /* One grid for every card: 1 column on a phone, 2 on a tablet (from 640px), 3 on a desktop (from 1024px), the same gap in rows and columns.
+     A filtered-out card (hidden) leaves the grid and the others close up; the cards of a row have the same height (stretch). */
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: stretch; }
+  @media (min-width: 40rem) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>
+
+<script>
+  // Filter by type without reloading. The cards keep their (chronological) order; ?programme=<key> opens the page already filtered.
+  const root = document.querySelector<HTMLElement>('[data-work]');
+  if (root) {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-programme]')];
+    const apply = (key: string) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === key)));
+      cards.forEach((c) => { c.hidden = key !== 'all' && c.dataset.programme !== key; });
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter || 'all')));
+    const wanted = new URLSearchParams(location.search).get('programme');
+    if (wanted && buttons.some((b) => b.dataset.filter === wanted)) apply(wanted);
+  }
+</script>

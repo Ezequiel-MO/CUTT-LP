@@ -1,320 +1,164 @@
 ---
-// The "Request a proposal" form. Validation runs in the browser with the rules of src/lib/request-form.ts (the same
-// function must run on the receiving server). A honeypot field catches bots; there is no CAPTCHA, no cookie and no analytics.
-// The form posts to FORM_ENDPOINT (see src/data/site.ts). Until it is set the form sends nothing and says so clearly.
-import Txt from '../Txt.astro';
+// The "Request a proposal" form (form_type = "proposal"). Validation rules: src/lib/request-form.ts. Sending, messages and the
+// "Sending…" state: src/lib/form-client.ts. The data is POSTed to /api/send-form.php (public/api/), which emails it to the team.
+// A honeypot field and a minimum time catch bots; there is no CAPTCHA, no cookie and no analytics.
+// The same template serves /request-a-proposal/ and /es/solicitar-propuesta/: the option VALUES stay in English (the server checks them), the labels are translated.
 import { contact, formEndpoint } from '../../data/site';
-import { enquiryTypes, programmes, contactMethods } from '../../lib/request-form';
+import { programmes, contactMethods, programmeLabel, contactLabel } from '../../lib/request-form';
+import { langOf, tr, L } from '../../lib/i18n';
+import '../../styles/form.css';
+
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const config = {
+  lang,
+  labels: {
+    name: t('Name'), company: t('Company'), email: t('Email'), phone: t('Phone'), programme: t('Programme'), destination: t('Destination'),
+    dates: t('Approximate dates'), group_size: t('Group size'), message: t('Tell us about your event'), source: t('How did you hear about us?'),
+    preferred_contact: t('Preferred way to be contacted'), consent: t('Privacy policy'),
+  },
+  sending: t('Sending…'),
+  success: t('Thank you. We have received your request and will come back to you shortly with a first proposal.'),
+  // ?destination=barcelona pre-fills the destination text, with the city names of the page language.
+  cities: lang === 'es'
+    ? { barcelona: 'Barcelona', madrid: 'Madrid', valencia: 'Valencia', mallorca: 'Mallorca', malaga: 'Málaga', lisbon: 'Lisboa', milan: 'Milán', sevilla: 'Sevilla', bilbao: 'Bilbao', alicante: 'Alicante' }
+    : { barcelona: 'Barcelona', madrid: 'Madrid', valencia: 'Valencia', mallorca: 'Mallorca', malaga: 'Málaga', lisbon: 'Lisbon', milan: 'Milan', sevilla: 'Sevilla', bilbao: 'Bilbao', alicante: 'Alicante' },
+};
 ---
 
-<form class="request" method="post" action={formEndpoint || undefined} data-endpoint={formEndpoint} data-thanks="/request-a-proposal/thank-you/" novalidate>
-  <div class="summary" role="alert" tabindex="-1" hidden>
-    <p class="summary-title">Please check these fields:</p>
-    <ul></ul>
-  </div>
-  <p class="required-note">* Required</p>
+<div data-form-root>
+  <form class="cform" method="post" action={formEndpoint} data-endpoint={formEndpoint} data-config={JSON.stringify(config)} novalidate>
+    <input type="hidden" name="form_type" value="proposal" />
+    <input type="hidden" name="lang" value={lang} />
+    <input type="hidden" name="form_ts" value="" />
+    <input type="hidden" name="form_sent" value="" />
+    <input type="hidden" name="source_page" value="" />
 
-  <div class="fields">
-    <fieldset class="field wide">
-      <legend>Type of enquiry</legend>
-      <div class="checks inline">
-        {enquiryTypes.map((option, i) => (
-          <div class="check">
-            <input id={`rq-enquiry-${i}`} name="enquiry_type" type="radio" value={option} checked={i === 0} />
-            <label for={`rq-enquiry-${i}`}>{option}</label>
-          </div>
-        ))}
+    <div class="summary" role="alert" tabindex="-1" hidden>
+      <p class="summary-title">{t('Please check these fields:')}</p>
+      <ul></ul>
+    </div>
+    <p class="required-note">* {t('Required')}</p>
+
+    <div class="fields two">
+      <div class="field">
+        <label for="rq-name">{t('Name')} <span aria-hidden="true">*</span></label>
+        <input id="rq-name" name="name" type="text" autocomplete="name" maxlength="100" required aria-required="true" aria-describedby="err-name" />
+        <p class="error" id="err-name" hidden></p>
       </div>
-    </fieldset>
-
-    <div class="field">
-      <label for="rq-name">Name <span aria-hidden="true">*</span></label>
-      <input id="rq-name" name="name" type="text" autocomplete="name" required aria-required="true" aria-describedby="err-name" />
-      <p class="error" id="err-name" hidden></p>
-    </div>
-    <div class="field">
-      <label for="rq-company">Company <span aria-hidden="true">*</span></label>
-      <input id="rq-company" name="company" type="text" autocomplete="organization" required aria-required="true" aria-describedby="err-company" />
-      <p class="error" id="err-company" hidden></p>
-    </div>
-    <div class="field">
-      <label for="rq-email">Email <span aria-hidden="true">*</span></label>
-      <input id="rq-email" name="email" type="email" autocomplete="email" required aria-required="true" aria-describedby="err-email" />
-      <p class="error" id="err-email" hidden></p>
-    </div>
-    <div class="field">
-      <label for="rq-phone">Phone</label>
-      <input id="rq-phone" name="phone" type="tel" autocomplete="tel" aria-describedby="err-phone" />
-      <p class="error" id="err-phone" hidden></p>
-    </div>
-    <div class="field">
-      <label for="rq-programme">Programme</label>
-      <select id="rq-programme" name="programme" aria-describedby="err-programme">
-        <option value="">Choose a programme</option>
-        {programmes.map((option) => <option>{option}</option>)}
-      </select>
-      <p class="error" id="err-programme" hidden></p>
-    </div>
-    <div class="field">
-      <label for="rq-destination">Destination or destinations</label>
-      <input id="rq-destination" name="destination" type="text" aria-describedby="err-destination" />
-      <p class="error" id="err-destination" hidden></p>
-    </div>
-    <div class="field">
-      <label for="rq-dates">Approximate dates</label>
-      <input id="rq-dates" name="dates" type="text" aria-describedby="err-dates" />
-      <p class="error" id="err-dates" hidden></p>
-    </div>
-    <div class="field">
-      <label for="rq-group">Group size</label>
-      <input id="rq-group" name="group_size" type="text" placeholder="For example, about 120" aria-describedby="err-group_size" />
-      <p class="error" id="err-group_size" hidden></p>
-    </div>
-    <div class="field wide">
-      <label for="rq-message">Tell us about your event</label>
-      <textarea id="rq-message" name="message" rows="6" aria-describedby="err-message"></textarea>
-      <p class="error" id="err-message" hidden></p>
-    </div>
-    <div class="field wide">
-      <label for="rq-source">How did you hear about us?</label>
-      <input id="rq-source" name="source" type="text" aria-describedby="err-source" />
-      <p class="error" id="err-source" hidden></p>
-    </div>
-    <fieldset class="field wide">
-      <legend>Preferred way to be contacted</legend>
-      <div class="checks inline">
-        {contactMethods.map((option, i) => (
-          <div class="check">
-            <input id={`rq-contact-${i}`} name="preferred_contact" type="radio" value={option} />
-            <label for={`rq-contact-${i}`}>{option}</label>
-          </div>
-        ))}
+      <div class="field">
+        <label for="rq-company">{t('Company')} <span aria-hidden="true">*</span></label>
+        <input id="rq-company" name="company" type="text" autocomplete="organization" maxlength="120" required aria-required="true" aria-describedby="err-company" />
+        <p class="error" id="err-company" hidden></p>
       </div>
-    </fieldset>
-  </div>
-
-  {/* Honeypot: invisible to people, tempting to bots. A filled value means the submission is dropped. */}
-  <div class="hp" aria-hidden="true">
-    <label>Leave this field empty <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
-  </div>
-
-  <div class="consent-wrap">
-    <div class="check consent">
-      <input id="rq-consent" name="consent" type="checkbox" value="yes" required aria-required="true" aria-describedby="err-consent" />
-      <label for="rq-consent">I have read and accept the <a href="/privacy-policy/">Privacy policy</a> <span aria-hidden="true">*</span></label>
+      <div class="field">
+        <label for="rq-email">{t('Email')} <span aria-hidden="true">*</span></label>
+        <input id="rq-email" name="email" type="email" autocomplete="email" maxlength="200" required aria-required="true" aria-describedby="err-email" />
+        <p class="error" id="err-email" hidden></p>
+      </div>
+      <div class="field">
+        <label for="rq-phone">{t('Phone')}</label>
+        <input id="rq-phone" name="phone" type="tel" autocomplete="tel" maxlength="200" aria-describedby="err-phone" />
+        <p class="error" id="err-phone" hidden></p>
+      </div>
+      <div class="field">
+        <label for="rq-programme">{t('Programme')}</label>
+        <select id="rq-programme" name="programme" aria-describedby="err-programme">
+          <option value="">{t('Choose a programme')}</option>
+          {programmes.map((option) => <option value={option}>{programmeLabel(option, lang)}</option>)}
+        </select>
+        <p class="error" id="err-programme" hidden></p>
+      </div>
+      <div class="field">
+        <label for="rq-destination">{t('Destination or destinations')}</label>
+        <input id="rq-destination" name="destination" type="text" maxlength="200" aria-describedby="err-destination" />
+        <p class="error" id="err-destination" hidden></p>
+      </div>
+      <div class="field">
+        <label for="rq-dates">{t('Approximate dates')}</label>
+        <input id="rq-dates" name="dates" type="text" maxlength="200" aria-describedby="err-dates" />
+        <p class="error" id="err-dates" hidden></p>
+      </div>
+      <div class="field">
+        <label for="rq-group">{t('Group size')}</label>
+        <input id="rq-group" name="group_size" type="text" maxlength="200" placeholder={t('For example, about 120')} aria-describedby="err-group_size" />
+        <p class="error" id="err-group_size" hidden></p>
+      </div>
+      <div class="field wide">
+        <label for="rq-message">{t('Tell us about your event')}</label>
+        <textarea id="rq-message" name="message" rows="6" maxlength="5000" aria-describedby="err-message"></textarea>
+        <p class="error" id="err-message" hidden></p>
+      </div>
+      <div class="field wide">
+        <label for="rq-source">{t('How did you hear about us?')}</label>
+        <input id="rq-source" name="source" type="text" maxlength="200" aria-describedby="err-source" />
+        <p class="error" id="err-source" hidden></p>
+      </div>
+      <fieldset class="field wide">
+        <legend>{t('Preferred way to be contacted')}</legend>
+        <div class="checks inline">
+          {contactMethods.map((option, i) => (
+            <div class="check">
+              <input id={`rq-contact-${i}`} name="preferred_contact" type="radio" value={option} aria-describedby="err-preferred_contact" />
+              <label for={`rq-contact-${i}`}>{contactLabel(option, lang)}</label>
+            </div>
+          ))}
+        </div>
+        <p class="error" id="err-preferred_contact" hidden></p>
+      </fieldset>
     </div>
-    <p class="error" id="err-consent" hidden></p>
-  </div>
 
-  <div class="foot">
-    <button class="submit" type="submit">Request a proposal</button>
-    <p class="reply">We reply within 24 hours.</p>
-    <div class="status" role="status" aria-live="polite">
-      <p data-msg="pending" hidden>
-        <Txt text="[PENDIENTE: endpoint del formulario]" /> The form is not connected yet, so nothing has been sent.
-        Please write to <a href={`mailto:${contact.email}`}>{contact.email}</a> or call <a href={contact.phoneHref}>{contact.phone}</a>.
-      </p>
-      <p data-msg="error" hidden>
-        Something went wrong and your request was not sent. Please try again or email <a href={`mailto:${contact.email}`}>{contact.email}</a>.
-      </p>
+    {/* Honeypot: invisible to people, tempting to bots. A filled value means the server drops the submission. */}
+    <div class="hp" aria-hidden="true">
+      <label>{t('Leave this field empty')} <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
     </div>
-  </div>
-</form>
+
+    <div class="consent-wrap">
+      <div class="check consent">
+        <input id="rq-consent" name="consent" type="checkbox" value="yes" required aria-required="true" aria-describedby="err-consent" />
+        <label for="rq-consent">{t('I have read and accept the')} <a href={L('/privacy-policy/', lang)}>{t('Privacy policy')}</a> <span aria-hidden="true">*</span></label>
+      </div>
+      <p class="error" id="err-consent" hidden></p>
+    </div>
+
+    <div class="foot">
+      <button class="submit" type="submit">{t('Request a proposal')}</button>
+      <p class="reply">{t('We reply within 24 hours.')}</p>
+      <div class="form-msg" role="status" aria-live="polite">
+        <p data-msg="error" hidden>
+          {t('Something went wrong and your message was not sent. Please try again, or write to')} <a href={`mailto:${contact.email}`}>{contact.email}</a> {t('or call')} <a href={contact.phoneHref}>{contact.phone}</a>.
+        </p>
+      </div>
+    </div>
+    <p class="alt">{t('Just have a question?')} <a href={L('/contact/', lang)}>{t('Contact us')} →</a></p>
+  </form>
+  <div class="done" role="status" aria-live="polite" tabindex="-1" hidden></div>
+</div>
 
 <script>
+  import { initForm } from '../../lib/form-client';
   import { validateRequest } from '../../lib/request-form';
 
-  const form = document.querySelector<HTMLFormElement>('form.request');
+  const form = document.querySelector<HTMLFormElement>('form.cform');
   if (form) {
-    const FIELD_ID: Record<string, string> = {
-      enquiry_type: 'rq-enquiry-0', name: 'rq-name', company: 'rq-company', email: 'rq-email', phone: 'rq-phone', programme: 'rq-programme',
-      destination: 'rq-destination', dates: 'rq-dates', group_size: 'rq-group', message: 'rq-message', source: 'rq-source',
-      preferred_contact: 'rq-contact-0', consent: 'rq-consent',
-    };
-    const LABEL: Record<string, string> = {
-      enquiry_type: 'Type of enquiry', name: 'Name', company: 'Company', email: 'Email', phone: 'Phone', programme: 'Programme',
-      destination: 'Destination', dates: 'Approximate dates', group_size: 'Group size', message: 'Tell us about your event',
-      source: 'How did you hear about us?', preferred_contact: 'Preferred way to be contacted', consent: 'Privacy policy',
-    };
-    const summary = form.querySelector<HTMLElement>('.summary')!;
-    const summaryList = summary.querySelector('ul')!;
-    const show = (key: string) => {
-      form.querySelectorAll<HTMLElement>('[data-msg]').forEach((el) => { el.hidden = el.dataset.msg !== key; });
-    };
-    const values = () => {
-      const data = new FormData(form);
-      const out: Record<string, string> = {};
-      data.forEach((value, key) => { if (typeof value === 'string') out[key] = value; });
-      return out;
-    };
-
-    // Show (or clear) the error under each field and mark the field invalid for screen readers.
-    const paint = (errors: Record<string, string>) => {
-      Object.keys(FIELD_ID).forEach((key) => {
-        const message = errors[key];
-        const note = form.querySelector<HTMLElement>(`#err-${key}`);
-        const field = form.querySelector<HTMLElement>(`#${FIELD_ID[key]}`);
-        if (note) { note.textContent = message ?? ''; note.hidden = !message; }
-        field?.setAttribute('aria-invalid', message ? 'true' : 'false');
-        if (!message) field?.removeAttribute('aria-invalid');
-      });
-      summaryList.textContent = '';
-      const keys = Object.keys(errors).filter((key) => FIELD_ID[key]);
-      keys.forEach((key) => {
-        const item = document.createElement('li');
-        const link = document.createElement('a');
-        link.href = `#${FIELD_ID[key]}`;
-        link.textContent = `${LABEL[key]}: ${errors[key]}`;
-        link.addEventListener('click', (event) => { event.preventDefault(); document.getElementById(FIELD_ID[key])?.focus(); });
-        item.append(link);
-        summaryList.append(item);
-      });
-      summary.hidden = keys.length === 0;
-      return keys;
-    };
-
-    // After a first attempt, fix errors live as the visitor corrects each field.
-    let attempted = false;
-    form.addEventListener('input', () => { if (attempted) paint(validateRequest(values())); });
-    form.addEventListener('change', () => { if (attempted) paint(validateRequest(values())); });
+    const config = JSON.parse(form.dataset.config ?? '{}');
+    initForm(form, {
+      endpoint: form.dataset.endpoint ?? '/api/send-form.php',
+      validate: (values) => validateRequest(values, config.lang),
+      fieldIds: {
+        name: 'rq-name', company: 'rq-company', email: 'rq-email', phone: 'rq-phone', programme: 'rq-programme',
+        destination: 'rq-destination', dates: 'rq-dates', group_size: 'rq-group', message: 'rq-message', source: 'rq-source',
+        preferred_contact: 'rq-contact-0', consent: 'rq-consent',
+      },
+      labels: config.labels,
+      sending: config.sending,
+      success: config.success,
+    });
 
     // ?destination=barcelona (or a comma-separated list) pre-fills the destination text.
-    const names: Record<string, string> = { barcelona: 'Barcelona', madrid: 'Madrid', valencia: 'Valencia', mallorca: 'Mallorca', lisbon: 'Lisbon', milan: 'Milan', prague: 'Prague' };
+    const names: Record<string, string> = config.cities;
     const wanted = (new URLSearchParams(location.search).get('destination') ?? '').split(',').map((v) => names[v.trim().toLowerCase()]).filter(Boolean);
     const destination = form.elements.namedItem('destination') as HTMLInputElement;
     if (wanted.length && !destination.value) destination.value = wanted.join(', ');
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      attempted = true;
-      const errors = validateRequest(values());
-      // Honeypot: pretend it worked so a bot learns nothing.
-      if (errors.website) { location.href = form.dataset.thanks ?? '/'; return; }
-      const invalid = paint(errors);
-      if (invalid.length) {
-        show('');
-        summary.focus();
-        return;
-      }
-
-      const endpoint = form.dataset.endpoint;
-      if (!endpoint) { show('pending'); return; }
-
-      const button = form.querySelector<HTMLButtonElement>('.submit')!;
-      button.disabled = true;
-      try {
-        const response = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-        if (!response.ok) throw new Error(String(response.status));
-        location.href = form.dataset.thanks ?? '/';
-      } catch {
-        show('error');
-        button.disabled = false;
-      }
-    });
   }
 </script>
-
-<style>
-  .request { margin-top: var(--space-2); }
-  .summary { margin-bottom: var(--space-5); padding: var(--space-4); border: 2px solid var(--ink); background: var(--paper); }
-  .summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-  .summary-title { margin: 0 0 var(--space-2); font-weight: 700; }
-  .summary ul { margin: 0; padding-left: 1.1rem; }
-  .summary a { color: inherit; }
-  .required-note { margin: 0 0 var(--space-4); color: var(--muted); font-size: var(--step--1); }
-  .fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-  .field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; border: 0; padding: 0; margin: 0; }
-  label, legend {
-    color: var(--muted);
-    font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
-    font-size: var(--step--1);
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    line-height: 1.3;
-    padding: 0;
-  }
-  input:not([type='checkbox'], [type='radio']), select, textarea {
-    width: 100%;
-    min-height: 2.75rem;
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--steel);
-    border-radius: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
-    font-size: var(--step-0);
-  }
-  textarea { resize: vertical; min-height: 8rem; }
-  select {
-    appearance: none;
-    -webkit-appearance: none;
-    padding-right: calc(var(--space-3) + 1.75rem);
-    background-image:
-      linear-gradient(45deg, transparent 50%, var(--ink) 50%),
-      linear-gradient(135deg, var(--ink) 50%, transparent 50%);
-    background-position: calc(100% - 1.25rem) 50%, calc(100% - 0.875rem) 50%;
-    background-size: 0.4375rem 0.4375rem, 0.4375rem 0.4375rem;
-    background-repeat: no-repeat;
-  }
-  :is(input, select, textarea):focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
-  :is(input, select, textarea)[aria-invalid='true'] { border-color: var(--ink); border-width: 2px; }
-  .error { margin: 0; font-size: var(--step--1); font-weight: 700; line-height: 1.35; }
-  .error::before { content: '! '; }
-  .checks { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin-top: var(--space-2); }
-  .check { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); align-items: start; }
-  .check label {
-    color: var(--ink);
-    font-family: inherit;
-    font-size: var(--step-0);
-    font-weight: 400;
-    letter-spacing: normal;
-    text-transform: none;
-  }
-  .check input[type='checkbox'], .check input[type='radio'] {
-    appearance: none;
-    -webkit-appearance: none;
-    box-sizing: border-box;
-    width: 1.5rem;
-    height: 1.5rem;
-    margin: 0;
-    padding: 4px;
-    border: 1px solid var(--ink);
-    border-radius: 0;
-    background-color: var(--paper);
-    background-clip: content-box;
-  }
-  .check input[type='radio'] { border-radius: 50%; }
-  .check input:checked { background-color: var(--ink); }
-  .check input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-  .check input[aria-invalid='true'] { border-width: 3px; }
-  .consent-wrap { margin-top: var(--space-5); display: grid; gap: var(--space-1); }
-  /* Forced colours (Windows High Contrast) drops backgrounds: use the native controls. */
-  @media (forced-colors: active) {
-    .check input[type='checkbox'], .check input[type='radio'], select { appearance: auto; -webkit-appearance: auto; background-image: none; }
-  }
-  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-  .foot { display: grid; gap: var(--space-3); margin-top: var(--space-5); border-top: var(--hairline); padding-top: var(--space-4); }
-  .submit {
-    justify-self: start;
-    min-height: 3.25rem;
-    padding: var(--space-3) var(--space-5);
-    border: 1px solid transparent;
-    border-radius: 0;
-    background: var(--alert);
-    color: var(--slate);
-    font: inherit;
-    font-size: var(--step-1);
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .submit:hover { text-decoration: underline; text-decoration-thickness: 2px; }
-  .submit:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-  .submit:disabled { opacity: 0.6; cursor: progress; }
-  .reply { margin: calc(var(--space-2) * -1) 0 0; font-size: var(--step--1); color: var(--muted); }
-  .status p { margin: 0; max-width: 62ch; }
-  @media (min-width: 40rem) {
-    .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .fields > .wide { grid-column: 1 / -1; }
-  }
-</style>

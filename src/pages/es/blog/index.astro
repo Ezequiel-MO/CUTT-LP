@@ -1,0 +1,29 @@
+---
+// /es/blog/: the Spanish blog index. There are no Spanish articles yet: the page says so and points to the English blog.
+import { render } from 'astro:content';
+import PageLayout from '../../../layouts/PageLayout.astro';
+import PageHero from '../../../components/page/PageHero.astro';
+import PageSection from '../../../components/page/PageSection.astro';
+import CtaBand from '../../../components/page/CtaBand.astro';
+import { localEntry } from '../../../lib/content';
+import { tr, urlFor } from '../../../lib/i18n';
+
+const t = tr('es');
+const url = urlFor('es');
+const page = await localEntry('pages', 'blog', 'es');
+const { Content } = await render(page);
+const d = page.data;
+const crumbs = [{ label: t('Home'), href: url.home }, { label: t('Blog'), href: url.blog }];
+---
+
+<PageLayout title={d.title} description={d.description} path={url.blog} status={d.status}>
+  <PageHero h1={d.h1} crumbs={crumbs}><Content /></PageHero>
+  <PageSection title={t('What you can find on the blog')}>
+    <p>{t('The blog brings together destination guides, news from the events industry and stories from our projects. The articles are in English for now; meanwhile, our Spanish pages cover the same ground.')}</p>
+    <p><a href={url.destinations}>{t('Explore destinations')}</a> · <a href={url.work}>{t('See our projects')}</a></p>
+  </PageSection>
+  <PageSection title={t('Latest articles')}>
+    <p>{t('Our articles are currently available in English.')} <a href="/blog/" hreflang="en" lang="en">{t('Read the blog in English')}</a></p>
+  </PageSection>
+  <CtaBand title={t('Plan your event')} label={t('Request a proposal')} href={url.request} />
+</PageLayout>

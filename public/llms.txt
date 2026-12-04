@@ -1,0 +1,39 @@
+# CUTT/events
+
+> CUTT/events (Cutting Edge Events, S.L.) is a boutique DMC (destination management company) that has organised meetings, incentive programmes, team building and special events in Spain and Europe since 2008. A small team plans and runs each programme and works directly with the client, supported by trusted freelance colleagues. Based in Sant Cugat del Vallès (Barcelona). The website is available in English (en-GB, https://cutt.events/) and in Spanish from Spain (es-ES, https://cutt.events/es/); every main page exists in both languages. A complete Spanish version of this file is at https://cutt.events/es/llms.txt. Each Spanish page below is the translation of the English one next to it.
+
+## What we do (English / Español)
+
+- [Incentive travel](https://cutt.events/programmes/incentive-travel/) / [Viajes de incentivo](https://cutt.events/es/programas/viajes-de-incentivo/): tailor-made incentive trips in Spain and Europe for groups of 20 to 650 guests.
+- [Meetings & congresses](https://cutt.events/programmes/meetings-congresses/) / [Reuniones y congresos](https://cutt.events/es/programas/reuniones-y-congresos/): customised meetings and congresses, plus group management for doctors invited to international medical congresses.
+- [Team building](https://cutt.events/programmes/team-building/) / [Team building](https://cutt.events/es/programas/team-building/): team activities in Spain and Europe designed around the group.
+- [Special events & gala dinners](https://cutt.events/programmes/special-events-gala-dinners/) / [Eventos especiales y cenas de gala](https://cutt.events/es/programas/eventos-especiales-cenas-de-gala/): welcomes, historic venues and gala nights.
+- [All programmes](https://cutt.events/programmes/) / [Todos los programas](https://cutt.events/es/programas/)
+- [For agencies](https://cutt.events/for-agencies/) / [Para agencias](https://cutt.events/es/para-agencias/): a local ground team for international agencies, with net prices or a complete quote in the agency's format.
+- [QUOTE/buddy](https://cutt.events/quote-buddy/) / [QUOTE/buddy](https://cutt.events/es/quote-buddy/): the quoting and project management system created and maintained by our co-founder; itemised quotes in the client's language, with logo and margin, plus suppliers, payments and invoicing in one place.
+- [QUOTE/buddy client view](https://cutt.events/quote-buddy/client-view/) / [QUOTE/buddy vista de cliente](https://cutt.events/es/quote-buddy/vista-cliente/): step-by-step guide to the private proposal portal where clients compare options, build their own budget and talk to their project manager.
+
+## Where we work
+
+- [Destinations](https://cutt.events/destinations/) / [Destinos](https://cutt.events/es/destinos/)
+- [Spain](https://cutt.events/destinations/spain/) / [España](https://cutt.events/es/destinos/espana/): [Barcelona](https://cutt.events/destinations/spain/barcelona/), [Madrid](https://cutt.events/destinations/spain/madrid/), [Valencia](https://cutt.events/destinations/spain/valencia/), [Málaga](https://cutt.events/destinations/spain/malaga/), [Mallorca](https://cutt.events/destinations/spain/mallorca/), [Sevilla](https://cutt.events/destinations/spain/sevilla/), [Bilbao](https://cutt.events/destinations/spain/bilbao/), [Alicante](https://cutt.events/destinations/spain/alicante/). Spanish versions: [Barcelona](https://cutt.events/es/destinos/espana/barcelona/), [Madrid](https://cutt.events/es/destinos/espana/madrid/), [Valencia](https://cutt.events/es/destinos/espana/valencia/), [Málaga](https://cutt.events/es/destinos/espana/malaga/), [Mallorca](https://cutt.events/es/destinos/espana/mallorca/), [Sevilla](https://cutt.events/es/destinos/espana/sevilla/), [Bilbao](https://cutt.events/es/destinos/espana/bilbao/), [Alicante](https://cutt.events/es/destinos/espana/alicante/).
+- Portugal: [Lisbon](https://cutt.events/destinations/portugal/lisbon/) / [Lisboa](https://cutt.events/es/destinos/portugal/lisboa/). Italy: [Milan](https://cutt.events/destinations/italy/milan/) / [Milán](https://cutt.events/es/destinos/italia/milan/).
+
+## Our work and team
+
+- [Case studies](https://cutt.events/work/) / [Proyectos](https://cutt.events/es/trabajo/): projects we designed and delivered, with photos and short video clips.
+- [Team](https://cutt.events/team/) / [Equipo](https://cutt.events/es/equipo/): the people who plan and run your event.
+- [Blog](https://cutt.events/blog/) / [Blog](https://cutt.events/es/blog/): destination guides, industry news and stories from our projects (English only for now).
+
+## Contact
+
+- [Contact](https://cutt.events/contact/) / [Contacto](https://cutt.events/es/contacto/): address, phone, WhatsApp, email and a short form.
+- [Request a proposal](https://cutt.events/request-a-proposal/) / [Solicitar propuesta](https://cutt.events/es/solicitar-propuesta/): tell us about your group and we come back with a first proposal (programme, venue options and an itemised budget).
+- Phone and WhatsApp: +34 647 80 11 60. Email: hola@cutt.events. Office hours: Monday to Friday, 9:00-18:00 (Spain time).
+- Address: Camí de Can Camps, 17, Vallsolana Garden Business Park, 08174 Sant Cugat del Vallès, Barcelona, Spain.
+
+## Legal
+
+- [Privacy policy](https://cutt.events/privacy-policy/) / [Política de privacidad](https://cutt.events/es/politica-de-privacidad/)
+- [Legal notice](https://cutt.events/legal-notice/) / [Aviso legal](https://cutt.events/es/aviso-legal/)
+- [Cookies policy](https://cutt.events/cookies-policy/) / [Política de cookies](https://cutt.events/es/politica-de-cookies/)

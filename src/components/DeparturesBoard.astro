@@ -2,43 +2,102 @@
 // Split-flap departures board (/alt2/): one row per project, columns DATE · DESTINATION · FROM · TYPE · GUESTS · HIGHLIGHT · STATUS.
 // Six rows at once; every PAGE_SECONDS the board turns the page with the flap effect, staggered by row. The tile grid is
 // aria-hidden; an equivalent sr-only table holds all the rows. The server renders the first page (wide layout) as final text.
-import { boardRows, cityLabel, PAGE_SECONDS, PAGE_SIZE, type Dep } from '../data/departures';
-import { headerLabels, layoutProject, modeInfo, pageRows, widths } from '../lib/departures-layout';
+import { boardRows, cityLabel, cityLabelEs, columnLabelsEs, localizeRows, PAGE_SECONDS, PAGE_SIZE, type Dep } from '../data/departures';
+import { langOf } from '../lib/i18n';
+import { ALL_FIELDS, headerLabels, layoutProject, modeInfo, pageRows, widths, type BoardConfig, type Field, type Mode } from '../lib/departures-layout';
 
 // Colour theme of the board: 'green' (brand dark green) or 'black'. The variables are defined once, in the style block below.
 const BOARD_THEME: 'green' | 'black' = 'green';
 
+// The home shows everything (7 columns, 6 rows, 6 s). Other pages can pass a subset of the rows and columns.
 interface Props {
   data?: Dep[];
+  fields?: Field[];
+  // STATUS tiles only on NOW OPERATING / CONFIRMED rows.
+  liveOnlyStatus?: boolean;
+  size?: number;
+  seconds?: number;
+  liveLine?: string;
+  caption?: string;
+  // Layout of the first (server) render. The browser picks the real one from the board's width.
+  initialMode?: Mode;
+  // Smallest number of tile columns on a phone (the highlight wraps to it).
+  phoneMinCols?: number;
+  // See BoardConfig in lib/departures-layout.ts.
+  trimBlank?: boolean;
+  tabletHide?: Field[];
+  phoneGroups?: Field[][];
+  wrapFields?: Field[];
+  labels?: Partial<Record<Field, string>>;
+  // The rows are already in the page language (the Spain page's own city rows): they are not translated.
+  localized?: boolean;
 }
-const { data = boardRows } = Astro.props;
+const lang = langOf(Astro.url);
+const es = lang === 'es';
+const {
+  data: dataProp,
+  fields = ALL_FIELDS,
+  liveOnlyStatus = false,
+  size = PAGE_SIZE,
+  seconds = PAGE_SECONDS,
+  liveLine = es ? 'EN DIRECTO · PROYECTOS DE LOS ÚLTIMOS 24 MESES' : 'LIVE · PROJECTS FROM THE LAST 24 MONTHS',
+  caption = es ? 'Proyectos de los últimos 24 meses' : 'Projects from the last 24 months',
+  initialMode = 'wide',
+  phoneMinCols,
+  trimBlank = false,
+  tabletHide,
+  phoneGroups,
+  wrapFields,
+  labels: colLabelsProp,
+  localized = false,
+} = Astro.props;
+// The rows are given in English (the board's own data, or a page's filter of it); the Spanish page shows them translated.
+const data = localized ? (dataProp ?? boardRows) : localizeRows(dataProp ?? boardRows, lang);
+const colLabels = colLabelsProp ?? (es ? columnLabelsEs : undefined);
 
+const cfg: BoardConfig = { fields, liveOnlyStatus, phoneMinCols, trimBlank, tabletHide, phoneGroups, wrapFields, labels: colLabels };
 const w = widths(data);
-const info = modeInfo('wide', w, data);
-const labels = headerLabels(w);
-const slots = Math.min(PAGE_SIZE, data.length);
-const first = pageRows(data, 0, PAGE_SIZE);
-const projects = Array.from({ length: slots }, (_, i) => layoutProject(first[i], 'wide', w, info));
-const spoken = (d: Dep) => (d.guests == null ? 'Not specified' : `${d.approx ? 'About ' : ''}${d.guests}`);
+const info = modeInfo(initialMode, w, data, cfg);
+const labels = headerLabels(w, cfg);
+const slots = Math.min(size, data.length);
+const first = pageRows(data, 0, size);
+const projects = Array.from({ length: slots }, (_, i) => layoutProject(first[i], initialMode, w, info, cfg));
+const spoken = (d: Dep) => (es ? (d.guests == null ? 'Sin especificar' : `${d.approx ? 'Unos ' : ''}${d.guests}`) : d.guests == null ? 'Not specified' : `${d.approx ? 'About ' : ''}${d.guests}`);
+const heads = es
+  ? { date: 'Fecha', city: 'Destino', from: 'Origen', type: 'Tipo', guests: 'Invitados', highlight: 'Destacado', status: 'Estado' }
+  : { date: 'Date', city: 'Destination', from: 'From', type: 'Type', guests: 'Guests', highlight: 'Highlight', status: 'Status' };
+const cities = es ? cityLabelEs : cityLabel;
+const cell: Record<Field, { head: string; text: (d: Dep) => string | number }> = {
+  date: { head: heads.date, text: (d) => d.date },
+  city: { head: heads.city, text: (d) => cities[d.city] ?? d.city },
+  from: { head: heads.from, text: (d) => d.from },
+  type: { head: heads.type, text: (d) => d.type },
+  guests: { head: heads.guests, text: spoken },
+  highlight: { head: heads.highlight, text: (d) => d.highlight },
+  status: { head: heads.status, text: (d) => d.status },
+};
+const ui = es
+  ? { title: 'Salidas', pause: 'Pausar animación', play: 'Reanudar animación', replay: 'Repetir animación' }
+  : { title: 'Departures', pause: 'Pause animation', play: 'Play animation', replay: 'Replay animation' };
 ---
 
-<div class="dep" data-dep data-theme={BOARD_THEME} data-rows={JSON.stringify(data)} data-size={PAGE_SIZE} data-seconds={PAGE_SECONDS}>
+<div class="dep" data-dep data-lb-pause={ui.pause} data-lb-play={ui.play} data-lb-replay={ui.replay} data-theme={BOARD_THEME} data-rows={JSON.stringify(data)} data-config={JSON.stringify(cfg)} data-size={size} data-seconds={seconds}>
   <div class="bar">
-    <span class="title" aria-hidden="true">Departures</span>
+    <span class="title" aria-hidden="true">{ui.title}</span>
     <div class="tools">
       <span class="clock" aria-hidden="true" data-clock>BCN --:--</span>
-      <button type="button" class="toggle" data-toggle aria-label="Pause animation">
+      <button type="button" class="toggle" data-toggle aria-label={ui.pause}>
         <svg class="i-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><rect x="3" y="2" width="3.4" height="12" rx="0.8" /><rect x="9.6" y="2" width="3.4" height="12" rx="0.8" /></svg>
         <svg class="i-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 2.2v11.6a.6.6 0 0 0 .9.5l9.2-5.8a.6.6 0 0 0 0-1L4.9 1.7a.6.6 0 0 0-.9.5z" /></svg>
       </button>
     </div>
   </div>
-  <p class="live"><span class="dot" aria-hidden="true"></span>LIVE · PROJECTS FROM THE LAST 24 MONTHS</p>
+  <p class="live"><span class="dot" aria-hidden="true"></span>{liveLine}</p>
 
-  <div class="board" aria-hidden="true" data-board data-mode="wide" style={`--cols: ${info.cols}`}>
-    <div class="head">
+  <div class="board" aria-hidden="true" data-board data-mode={initialMode} style={`--cols: ${info.cols}`}>
+    {initialMode === 'wide' && <div class="head">
       {labels.map((l) => <span style={`grid-column: ${l.start + 1} / span ${l.span}`}>{l.label}</span>)}
-    </div>
+    </div>}
     {projects.map((cells) => (
       <div class="proj">
         {cells.map((c) => <span class={`tile t-${c.tone}`}><span class="face">{c.ch}</span></span>)}
@@ -48,13 +107,13 @@ const spoken = (d: Dep) => (d.guests == null ? 'Not specified' : `${d.approx ? '
 
   <div class="sr-only">
   <table>
-    <caption>Projects from the last 24 months</caption>
+    <caption>{caption}</caption>
     <thead>
-      <tr><th scope="col">Date</th><th scope="col">Destination</th><th scope="col">From</th><th scope="col">Type</th><th scope="col">Guests</th><th scope="col">Highlight</th><th scope="col">Status</th></tr>
+      <tr>{fields.map((f) => <th scope="col">{colLabels?.[f] ?? cell[f].head}</th>)}</tr>
     </thead>
     <tbody>
       {data.map((d) => (
-        <tr><td>{d.date}</td><td>{cityLabel[d.city] ?? d.city}</td><td>{d.from}</td><td>{d.type}</td><td>{spoken(d)}</td><td>{d.highlight}</td><td>{d.status}</td></tr>
+        <tr>{fields.map((f) => <td>{cell[f].text(d)}</td>)}</tr>
       ))}
     </tbody>
   </table>
@@ -198,6 +257,8 @@ const spoken = (d: Dep) => (d.guests == null ? 'Not specified' : `${d.approx ? '
     display: block;
     position: relative;
     perspective: 420px;
+    /* Each tile is its own layout and style island: a flip only recalculates that tile, not the whole board (less main-thread work). */
+    contain: layout style;
     font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
     font-weight: 600;
     font-size: calc(var(--th) * 0.78);
@@ -223,7 +284,6 @@ const spoken = (d: Dep) => (d.guests == null ? 'Not specified' : `${d.approx ? '
     border-radius: clamp(1px, 0.25vw, 3px);
     background: var(--bg);
     transform-origin: 50% 50%;
-    will-change: transform;
     user-select: none;
   }
   .board :global(.face::after) {
@@ -254,34 +314,33 @@ const spoken = (d: Dep) => (d.guests == null ? 'Not specified' : `${d.approx ? '
   @media (prefers-reduced-motion: no-preference) {
     .dep .tile.t-now { animation: dep-pulse 2.6s ease-in-out infinite; }
   }
-  @keyframes dep-pulse { 50% { filter: brightness(0.82); } }
+  /* Opacity only (compositor): a brightness filter would repaint 39 tiles all the time. */
+  @keyframes dep-pulse { 50% { opacity: 0.82; } }
 </style>
 
 <script>
-  import { randomChar } from '../lib/split-flap';
-  import { layoutProject, modeInfo, pageCount, pageRows, widths, headerLabels, type Cell, type Mode, type Tone } from '../lib/departures-layout';
+  import { DEFAULT_CONFIG, layoutProject, modeInfo, pageCount, pageRows, widths, headerLabels, type BoardConfig, type Cell, type Mode, type Tone } from '../lib/departures-layout';
   import type { Dep } from '../data/departures';
 
-  const STEP = 66; // ms per flip: 5 random characters + the final one, about 0.4 s per tile
-  const STEPS = 5;
-  const STAGGER_SLOT = 110; // ms between rows
-  const STAGGER_LINE = 40; // ms between lines of one project
-  const STAGGER_COL = 4; // ms between columns
+  // Light animation: at most MAX_ACTIVE tiles flip at the same time (a queue, in reading order), each start staggered by START_GAP.
+  // A flip is two half-turns (old character folds away, new one folds in) played with the Web Animations API on transform only,
+  // so the compositor does the work and the main thread only swaps a character twice per tile.
+  const MAX_ACTIVE = 8;
+  const HALF = 50; // ms per half-turn
+  const START_GAP = 10; // ms between two flip starts
+  const STAGGER_SLOT = 110; // reading order: rows, then lines of one project, then columns (only used to sort the queue)
+  const STAGGER_LINE = 40;
+  const STAGGER_COL = 4;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const mqWide = window.matchMedia('(min-width: 1200px)');
-  const mqTablet = window.matchMedia('(min-width: 768px)');
-  const modeNow = (): Mode => (mqWide.matches ? 'wide' : mqTablet.matches ? 'tablet' : 'phone');
 
   interface Tile { el: HTMLElement; face: HTMLElement; ch: string; tone: Tone }
-  interface Job {
-    tile: Tile; to: string; toTone: Tone; delay: number;
-    k: number; cur: string; next: string; shown: string; started: boolean; done: boolean;
-  }
+  interface Job { tile: Tile; to: string; toTone: Tone; order: number }
 
   document.querySelectorAll<HTMLElement>('[data-dep]').forEach((root) => {
     const board = root.querySelector<HTMLElement>('[data-board]')!;
     const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
     const rows: Dep[] = JSON.parse(root.dataset.rows || '[]');
+    const cfg: BoardConfig = JSON.parse(root.dataset.config || 'null') || DEFAULT_CONFIG;
     const size = Number(root.dataset.size) || 6;
     const seconds = Number(root.dataset.seconds) || 6;
     const w = widths(rows);
@@ -289,29 +348,40 @@ const spoken = (d: Dep) => (d.guests == null ? 'Not specified' : `${d.approx ? '
     const paged = pages > 1;
     const slots = Math.min(size, rows.length);
 
+    // The layout follows the board's own width (it may sit in a narrow column), not the window: wide when the tiles of the
+    // one-line layout would be at least ~10.5px, tablet while the multi-line layout keeps them at ~14px or more, phone below.
+    const modeNow = (): Mode => {
+      const inner = root.clientWidth - 2 * (parseFloat(getComputedStyle(root).paddingLeft) || 0);
+      if (inner <= 0) return 'wide';
+      if (inner / modeInfo('wide', w, rows, cfg).cols >= 10.5) return 'wide';
+      if (inner / modeInfo('tablet', w, rows, cfg).cols >= 14) return 'tablet';
+      return 'phone';
+    };
+
     let mode: Mode = 'wide';
-    let info = modeInfo(mode, w, rows);
+    let info = modeInfo(mode, w, rows, cfg);
     let tiles: Tile[] = [];
-    let jobs: Job[] = [];
+    let queue: Job[] = [];
+    let active = 0; // flips in progress
+    let gen = 0; // bumped when the board is rebuilt or restarted: flips of an older generation are ignored
+    let offscreen = false;
     let page = 0;
     let started = false;
     let running = false;
     let frozen = false;
     let paused = false;
     let finished = false;
-    let t = 0;
-    let last = 0;
-    let raf = 0;
+    let pumpTimer = 0;
     let timer = 0;
 
     const setButton = (state: 'running' | 'paused' | 'finished') => {
       toggle.dataset.state = state === 'running' ? 'running' : 'stopped';
-      toggle.setAttribute('aria-label', state === 'running' ? 'Pause animation' : state === 'paused' ? 'Play animation' : 'Replay animation');
+      toggle.setAttribute('aria-label', (state === 'running' ? root.dataset.lbPause : state === 'paused' ? root.dataset.lbPlay : root.dataset.lbReplay) ?? '');
     };
 
     const pageCells = (n: number): Cell[] => {
       const list = pageRows(rows, n, size);
-      return Array.from({ length: slots }, (_, i) => layoutProject(list[i], mode, w, info)).flat();
+      return Array.from({ length: slots }, (_, i) => layoutProject(list[i], mode, w, info, cfg)).flat();
     };
 
     const paint = (tile: Tile, ch: string, tone: Tone) => {
@@ -324,7 +394,7 @@ const spoken = (d: Dep) => (d.guests == null ? 'Not specified' : `${d.approx ? '
     // Builds the DOM for the current mode. `blank`: tiles take their final colour but no character yet.
     function build(blank: boolean) {
       mode = modeNow();
-      info = modeInfo(mode, w, rows);
+      info = modeInfo(mode, w, rows, cfg);
       board.dataset.mode = mode;
       board.style.setProperty('--cols', String(info.cols));
       const target = pageCells(page);
@@ -334,7 +404,7 @@ const spoken = (d: Dep) => (d.guests == null ? 'Not specified' : `${d.approx ? '
       if (mode === 'wide') {
         const head = document.createElement('div');
         head.className = 'head';
-        headerLabels(w).forEach((l) => {
+        headerLabels(w, cfg).forEach((l) => {
           const s = document.createElement('span');
           s.textContent = l.label;
           s.style.gridColumn = `${l.start + 1} / span ${l.span}`;
@@ -374,68 +444,70 @@ const spoken = (d: Dep) => (d.guests == null ? 'Not specified' : `${d.approx ? '
         const slot = Math.floor(i / per);
         const line = Math.floor((i % per) / info.cols);
         const col = i % info.cols;
-        out.push({
-          tile, to: c.ch, toTone: c.tone,
-          delay: slot * STAGGER_SLOT + line * STAGGER_LINE + col * STAGGER_COL + Math.random() * 60,
-          k: -1, cur: tile.ch, next: tile.ch, shown: tile.ch, started: false, done: false,
-        });
+        out.push({ tile, to: c.ch, toTone: c.tone, order: slot * STAGGER_SLOT + line * STAGGER_LINE + col * STAGGER_COL });
       });
-      return out;
+      return out.sort((a, b) => a.order - b.order);
     }
 
-    function frame(now: number) {
-      if (!running) return;
-      t += Math.min(now - last, 50);
-      last = now;
-      let active = false;
-      for (const job of jobs) {
-        if (job.done) continue;
-        const local = t - job.delay;
-        if (local < 0) { active = true; continue; }
-        if (!job.started) {
-          job.started = true;
-          if (job.tile.tone !== job.toTone) { job.tile.tone = job.toTone; job.tile.el.className = `tile t-${job.toTone}`; }
-        }
-        const k = Math.floor(local / STEP);
-        if (k > STEPS) { paint(job.tile, job.to, job.toTone); job.done = true; continue; }
-        active = true;
-        if (job.k !== k) {
-          job.k = k;
-          job.cur = job.next;
-          job.next = k < STEPS ? randomChar(job.cur) : job.to;
-        }
-        const p = (local % STEP) / STEP;
-        const want = p < 0.5 ? job.cur : job.next;
-        if (want !== job.shown) { job.tile.face.textContent = want; job.shown = want; }
-        const angle = p < 0.5 ? -90 * (p * 2) : 90 * (1 - (p - 0.5) * 2);
-        job.tile.face.style.transform = `rotateX(${angle.toFixed(1)}deg)`;
-      }
-      if (active) { raf = requestAnimationFrame(frame); return; }
+    function complete() {
       running = false;
       finished = true;
-      jobs = [];
       if (paged) { setButton('running'); scheduleNext(); } else setButton('finished');
+    }
+
+    // Starts one flip: fold the old character away, swap it, fold the new one in.
+    function flip(job: Job) {
+      const g = gen;
+      const { tile } = job;
+      const face = tile.face;
+      active++;
+      if (tile.tone !== job.toTone) { tile.tone = job.toTone; tile.el.className = `tile t-${job.toTone}`; }
+      const end = () => { if (g !== gen) return; active--; pumpSoon(); };
+      const out = face.animate([{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-90deg)' }], { duration: HALF, easing: 'ease-in', fill: 'forwards' });
+      out.onfinish = () => {
+        if (g !== gen) { out.cancel(); return; }
+        face.textContent = job.to;
+        tile.ch = job.to;
+        const back = face.animate([{ transform: 'rotateX(90deg)' }, { transform: 'rotateX(0deg)' }], { duration: HALF, easing: 'ease-out' });
+        // The two animations never overlap: the second starts at 90deg while the first still holds -90deg, which is edge-on (invisible).
+        back.onfinish = () => { out.cancel(); end(); };
+      };
+    }
+
+    function pump() {
+      pumpTimer = 0;
+      if (!running || offscreen) return;
+      if (active < MAX_ACTIVE && queue.length) flip(queue.shift()!);
+      if (queue.length) pumpTimer = window.setTimeout(pump, START_GAP);
+      else if (active === 0) complete();
+    }
+    function pumpSoon() {
+      if (pumpTimer || !running || offscreen) return;
+      if (!queue.length && active === 0) { complete(); return; }
+      pumpTimer = window.setTimeout(pump, START_GAP);
     }
 
     function run() {
       running = true;
       frozen = false;
-      last = performance.now();
       setButton('running');
-      raf = requestAnimationFrame(frame);
+      pump();
     }
     function transition(n: number) {
       clearTimeout(timer);
+      clearTimeout(pumpTimer);
+      pumpTimer = 0;
+      gen++;
+      active = 0;
       page = n;
-      jobs = makeJobs(n);
-      t = 0;
+      queue = makeJobs(n);
       finished = false;
-      if (jobs.length) run();
+      if (queue.length) run();
       else { finished = true; if (paged) scheduleNext(); else setButton('finished'); }
     }
     function scheduleNext() {
       clearTimeout(timer);
-      if (!paged || paused || reduced.matches) return;
+      if (!paged || paused || offscreen || reduced.matches) return;
       timer = window.setTimeout(() => transition((page + 1) % pages), seconds * 1000);
     }
 
@@ -453,45 +525,55 @@ const spoken = (d: Dep) => (d.guests == null ? 'Not specified' : `${d.approx ? '
         paused = true;
         frozen = running;
         running = false;
-        cancelAnimationFrame(raf);
+        clearTimeout(pumpTimer);
+        pumpTimer = 0;
         clearTimeout(timer);
         setButton('paused');
       }
     });
 
     // First render in the browser. Reduced motion: complete board, no animation, no automatic page change, no button.
+    // Otherwise the board starts when it is in view and the browser is idle, and it pauses (no new flips, no page change) while out of view.
     if (reduced.matches) {
       build(false);
       toggle.hidden = true;
     } else {
       build(true);
-      const begin = () => { started = true; transition(0); };
+      const whenIdle = (fn: () => void) => ('requestIdleCallback' in window ? window.requestIdleCallback(fn, { timeout: 1500 }) : window.setTimeout(fn, 200));
+      const begin = () => { if (started) return; started = true; transition(0); };
       if ('IntersectionObserver' in window) {
-        const io = new IntersectionObserver((entries) => {
-          if (entries.some((e) => e.isIntersecting)) { io.disconnect(); begin(); }
-        }, { threshold: 0.35 });
-        io.observe(board);
+        new IntersectionObserver((entries) => {
+          const visible = entries.some((e) => e.isIntersecting);
+          offscreen = !visible;
+          if (!visible) { clearTimeout(pumpTimer); pumpTimer = 0; clearTimeout(timer); return; }
+          if (!started) whenIdle(begin);
+          else if (running) pumpSoon();
+          else if (finished && paged && !paused) scheduleNext();
+        }, { threshold: 0.25 }).observe(board);
       } else {
-        begin();
+        whenIdle(begin);
       }
     }
 
     // Another mode (rotating a tablet, resizing): rebuild with the current page already landed.
     const onBreakpoint = () => {
       if (modeNow() === mode) return;
-      cancelAnimationFrame(raf);
+      clearTimeout(pumpTimer);
+      pumpTimer = 0;
       clearTimeout(timer);
+      gen++;
+      active = 0;
       running = false;
       frozen = false;
-      jobs = [];
+      queue = [];
       build(!started && !reduced.matches);
       if (started) {
         finished = true;
         if (paged && !paused) { setButton('running'); scheduleNext(); } else setButton(paused ? 'paused' : 'finished');
       }
     };
-    mqWide.addEventListener('change', onBreakpoint);
-    mqTablet.addEventListener('change', onBreakpoint);
+    if ("ResizeObserver" in window) new ResizeObserver(() => requestAnimationFrame(onBreakpoint)).observe(root);
+    else window.addEventListener('resize', onBreakpoint);
 
     // Barcelona clock (Madrid time), refreshed every minute on the minute.
     const clock = root.querySelector<HTMLElement>('[data-clock]');

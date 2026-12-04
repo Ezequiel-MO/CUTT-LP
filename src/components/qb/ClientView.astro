@@ -1,0 +1,366 @@
+---
+// Body of /quote-buddy/client-view/ (and /es/quote-buddy/vista-cliente/): a sticky index of four blocks, one row per step with its annotated screenshot
+// (alternating sides), compact cards for the steps without a screenshot, a lightbox for every screenshot and the "Present it as your own" tabs for agencies.
+// Texts: src/data/quote-buddy-client.ts. Screenshots, legends and blocks: src/data/quote-buddy-client-visuals.ts. Progressive enhancement: without JS everything is visible.
+import StepText from './StepText.astro';
+import Lightbox from './Lightbox.astro';
+import { qbClientFor } from '../../data/quote-buddy-client';
+import { qbClientVisualsFor } from '../../data/quote-buddy-client-visuals';
+import { quoteBuddyFor } from '../../data/quote-buddy';
+import { langOf, tr, urlFor } from '../../lib/i18n';
+import { ourViewPublished } from '../../lib/qb-view';
+import type { Shot } from '../../data/quote-buddy-client-visuals';
+
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const url = urlFor(lang);
+const qbc = qbClientFor(lang);
+const vis = qbClientVisualsFor(lang);
+
+// Accent of each block, from the colours of the site (the programme-type pills). `on` is the text colour that reads on it.
+const accents = [
+  { bg: 'var(--alert)', on: '#20281c' },
+  { bg: '#1f6f78', on: '#f2eee8' },
+  { bg: '#e6cf94', on: '#20281c' },
+  { bg: '#a9c9a2', on: '#20281c' },
+];
+
+// Number the steps in one run across the groups (the same numbers as the HowTo of the page).
+let counter = 0;
+const groups = qbc.groups.map((g) => ({ ...g, steps: g.steps.map((s) => ({ ...s, n: ++counter })) }));
+
+type Step = (typeof groups)[number]['steps'][number];
+type Item = { kind: 'row'; step: Step; shot: Shot; extra: Step[] } | { kind: 'cards'; steps: Step[] };
+
+const blocks = vis.blocks.map((b, i) => {
+  const steps = b.groups.flatMap((gi) => groups[gi].steps);
+  const items: Item[] = [];
+  for (const step of steps) {
+    if (vis.shares[step.n]) continue;
+    const shot = vis.shots[step.n];
+    if (shot) {
+      items.push({ kind: 'row', step, shot, extra: steps.filter((s) => vis.shares[s.n] === step.n) });
+    } else {
+      const last = items.at(-1);
+      if (last?.kind === 'cards') last.steps.push(step);
+      else items.push({ kind: 'cards', steps: [step] });
+    }
+  }
+  return { ...b, accent: accents[i], items, num: String(i + 1).padStart(2, '0') };
+});
+
+// Icons of the cards (steps with no screenshot).
+const icons: Record<number, string> = {
+  4: 'menu', 6: 'browse', 7: 'copy', 9: 'team', 15: 'moon',
+};
+let rowIndex = 0;
+const flipOf = () => rowIndex++ % 2 === 1;
+const isNarrow = (s: Shot) => s.width / s.height < 0.7;
+const viewLink = quoteBuddyFor(lang).viewLink;
+---
+
+<div class="qbc">
+  <div class="wrap intro">
+    <p class="lead-text">{qbc.intro}</p>
+    {ourViewPublished && <p class="intro-link"><a class="qb-link" href={url.quoteBuddyView}>{viewLink}</a></p>}
+  </div>
+
+  <nav class="idx" aria-label={vis.indexLabel}>
+    <ol class="wrap">
+      {blocks.map((b) => (
+        <li><a href={`#${b.id}`} data-idx={b.id} style={`--accent:${b.accent.bg};--on:${b.accent.on}`}><span class="k">{b.num}</span> {b.title}</a></li>
+      ))}
+    </ol>
+  </nav>
+
+  {blocks.map((b) => (
+    <section class="blk" id={b.id} aria-labelledby={`${b.id}-t`} style={`--accent:${b.accent.bg};--on:${b.accent.on}`}>
+      <div class="wrap">
+        <header class="bhead rv">
+          <span class="bnum" aria-hidden="true">{b.num}</span>
+          <h2 id={`${b.id}-t`}>{b.title}</h2>
+        </header>
+
+        {b.items.map((item) => {
+          if (item.kind === 'cards') {
+            return (
+              <ul class="cards">
+                {item.steps.map((s) => (
+                  <li class="card rv">
+                    <span class="ico" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        {icons[s.n] === 'menu' && <path d="M4 6h16M4 12h16M4 18h10" />}
+                        {icons[s.n] === 'browse' && (<><rect x="3" y="4" width="7" height="7" rx="1" /><rect x="14" y="4" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>)}
+                        {icons[s.n] === 'copy' && (<><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>)}
+                        {icons[s.n] === 'team' && (<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20a6.5 6.5 0 0 0-4-6" /></>)}
+                        {icons[s.n] === 'moon' && <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />}
+                      </svg>
+                    </span>
+                    <StepText n={s.n} title={s.title} text={s.text} more={t('Read more')} variant="card" />
+                  </li>
+                ))}
+              </ul>
+            );
+          }
+          const flip = flipOf();
+          const { step, shot, extra } = item;
+          return (
+            <article class:list={['row', 'rv', { flip, narrow: isNarrow(shot) }]}>
+              <button type="button" class="shot" data-shot data-full={shot.src} data-w={shot.width} data-h={shot.height} data-alt={shot.alt} data-caption={shot.caption ?? ''} aria-haspopup="dialog" aria-label={`${t('Enlarge screenshot')}: ${step.title}`}>
+                <img src={shot.src} width={shot.width} height={shot.height} alt={shot.alt} loading="lazy" decoding="async" />
+              </button>
+              <div class="txt">
+                <StepText n={step.n} title={step.title} text={step.text} more={t('Read more')} />
+                {extra.map((e) => (
+                  <div class="more-step"><StepText n={e.n} title={e.title} text={e.text} more={t('Read more')} /></div>
+                ))}
+                <ol class="legend" aria-label={t('Numbers in the screenshot')}>
+                  {shot.legend.map((label, i) => (
+                    <li><b aria-hidden="true">{i + 1}</b>{label}</li>
+                  ))}
+                </ol>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  ))}
+</div>
+
+<section class="agency" id="agencies" aria-labelledby="agency-t">
+  <div class="wrap">
+    <header class="ag-head rv">
+      <p class="eyebrow">{vis.agency.eyebrow}</p>
+      <h2 id="agency-t">{vis.agency.title}</h2>
+      <p class="ag-text">{qbc.agencies.text}</p>
+    </header>
+
+    <div class="ag" data-tabs>
+      <div class="tablist" role="tablist" aria-label={vis.agency.tabsLabel} data-tablist hidden>
+        {vis.agency.steps.map((s, i) => (
+          <button type="button" role="tab" id={`ag-tab-${i}`} aria-controls={`ag-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+            <span class="k">{i + 1}</span> {s.title}
+          </button>
+        ))}
+      </div>
+      {vis.agency.steps.map((s, i) => (
+        <div class:list={['panel', 'row', 'rv', { 'no-shot': !s.shot, narrow: s.shot ? isNarrow(s.shot) : false }]} role="tabpanel" id={`ag-panel-${i}`} aria-labelledby={`ag-tab-${i}`} data-panel>
+          {s.shot && (
+            <button type="button" class="shot" data-shot data-full={s.shot.src} data-w={s.shot.width} data-h={s.shot.height} data-alt={s.shot.alt} data-caption="" aria-haspopup="dialog" aria-label={`${t('Enlarge screenshot')}: ${s.title}`}>
+              <img src={s.shot.src} width={s.shot.width} height={s.shot.height} alt={s.shot.alt} loading="lazy" decoding="async" />
+            </button>
+          )}
+          <div class="txt">
+            <div class="st">
+              <p class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+              <div class="body">
+                <h3>{s.title}</h3>
+                <p class="lead">{s.text}</p>
+              </div>
+            </div>
+            {s.shot && (
+              <ol class="legend" aria-label={t('Numbers in the screenshot')}>
+                {s.shot.legend.map((label, j) => (
+                  <li><b aria-hidden="true">{j + 1}</b>{label}</li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+    <p class="ag-link"><a class="hall-action" href={url.agencies}>{qbc.agencies.link}</a></p>
+  </div>
+</section>
+
+<Lightbox />
+
+<style>
+  /* ---------- Intro ---------- */
+  .intro { padding-block: var(--space-5) var(--space-4); }
+  .lead-text { margin: 0; max-width: 62ch; font-size: clamp(1.125rem, 1.1rem + 0.2vw, 1.3125rem); line-height: 1.55; }
+  .intro-link { margin: var(--space-3) 0 0; }
+  .qb-link { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: var(--alert); text-underline-offset: 0.2em; }
+
+  /* ---------- Sticky index: a bar of four links (a horizontal scroll on a phone) ---------- */
+  .idx {
+    position: sticky;
+    top: 4rem; /* right under the fixed header (64px once scrolled) */
+    z-index: 5;
+    background: color-mix(in srgb, var(--hall) 94%, transparent);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    border-block: var(--hairline);
+  }
+  .idx ol { list-style: none; margin: 0 auto; padding: var(--space-2) 0; display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .idx ol::-webkit-scrollbar { display: none; }
+  .idx li { flex: none; margin: 0; }
+  .idx a {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    min-height: 2.5rem; padding: 0.35rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+    border-left: 6px solid var(--accent);
+    border-radius: 4px;
+    color: var(--ink); text-decoration: none; white-space: nowrap;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: 1.05rem; letter-spacing: 0.04em; text-transform: uppercase;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .idx .k { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.7rem; letter-spacing: 0.1em; opacity: 0.7; }
+  .idx a:hover { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+  .idx a[aria-current='true'] { background: var(--accent); color: var(--on); border-color: var(--accent); }
+  .idx a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* ---------- Blocks ---------- */
+  .blk { padding-block: var(--space-6) var(--space-5); scroll-margin-top: 8.5rem; }
+  .blk + .blk { border-top: var(--hairline); }
+  .bhead { display: flex; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-4); }
+  .bnum { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.8rem; letter-spacing: 0.16em; background: var(--accent); color: var(--on); padding: 0.2rem 0.5rem; border-radius: 3px; }
+  .bhead h2 { margin: 0; font-size: var(--step-3); line-height: 1; }
+
+  /* ---------- A step with its screenshot: two columns, alternating; screenshot on top on a phone ---------- */
+  .row { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); grid-template-areas: 'shot' 'txt'; padding-block: var(--space-5); border-top: var(--hairline); align-items: center; }
+  .shot { grid-area: shot; }
+  .txt { grid-area: txt; min-width: 0; display: grid; gap: var(--space-4); }
+  .more-step { border-top: var(--hairline); padding-top: var(--space-4); }
+  @media (min-width: 56rem) {
+    .row { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: 'shot txt'; column-gap: var(--space-7); }
+    .row.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); grid-template-areas: 'txt shot'; }
+    .row.narrow { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); }
+    .row.narrow.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); }
+  }
+  /* A narrow screenshot (the reading panel) keeps its own proportions: never stretched, centred in its column on a phone. */
+  .row.narrow .shot { justify-self: center; width: min(100%, 20.3rem); }
+
+  .shot {
+    display: block; width: 100%; padding: 0; margin: 0;
+    border: var(--hairline); border-radius: 8px; overflow: hidden;
+    background: var(--paper);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px -12px rgb(0 0 0 / 0.25);
+    cursor: zoom-in;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .shot:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgb(0 0 0 / 0.08), 0 14px 30px -12px rgb(0 0 0 / 0.3); }
+  .shot:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .shot img { display: block; width: 100%; height: auto; }
+
+  /* Numbered legend: the numbers of the pink markers in the screenshot. */
+  .legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--step--1); }
+  .legend li { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; }
+  .legend b { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 999px; background: var(--accent); color: var(--on); font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.75rem; }
+
+  /* ---------- Compact cards (steps with no screenshot) ---------- */
+  .cards { list-style: none; margin: 0; padding: var(--space-5) 0; border-top: var(--hairline); display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .card { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3); align-items: start; padding: var(--space-4); border: var(--hairline); border-top: 4px solid var(--accent); border-radius: 6px; background: color-mix(in srgb, var(--paper) 55%, transparent); }
+  .ico { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--accent); color: var(--on); }
+
+  /* ---------- Agencies: "Present it as your own" ---------- */
+  .agency { background: var(--ink); color: var(--paper); --muted: var(--steel-light); padding-block: var(--space-7); margin-top: var(--space-5); }
+  .agency :focus-visible { outline-color: var(--paper); }
+  .ag-head { max-width: 46rem; }
+  .eyebrow { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 var(--space-3); font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--steel-light); }
+  .eyebrow::before { content: ''; width: 2.25rem; height: 1px; background: var(--alert); }
+  .ag-head h2 { margin: 0 0 var(--space-3); font-size: var(--step-3); line-height: 1; }
+  .ag-text { margin: 0; line-height: 1.55; }
+  .ag { margin-top: var(--space-5); }
+  .tablist { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; padding-bottom: var(--space-2); }
+  .tablist::-webkit-scrollbar { display: none; }
+  .tablist[hidden] { display: none; }
+  .tablist button {
+    flex: none; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.4rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--paper) 40%, transparent); border-radius: 4px; background: transparent; color: var(--paper);
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: 1.05rem; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .tablist .k { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.7rem; letter-spacing: 0.1em; opacity: 0.75; }
+  .tablist button:hover { background: color-mix(in srgb, var(--paper) 14%, transparent); }
+  .tablist button[aria-selected='true'] { background: var(--alert); border-color: var(--alert); color: var(--ink); }
+  .agency .panel { border-top: 0; --accent: var(--alert); --on: var(--ink); }
+  .agency .panel[hidden] { display: none; }
+  .agency .panel.no-shot { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'txt'; }
+  .agency .st :global(.n), .agency .n { color: var(--paper); border-top: 4px solid var(--alert); }
+  .agency .shot { border-color: color-mix(in srgb, var(--paper) 30%, transparent); }
+  .agency .legend b { background: var(--alert); color: var(--ink); }
+  .ag-link { margin: var(--space-5) 0 0; }
+  .agency .hall-action { border-color: var(--paper); color: var(--paper); }
+  .agency .hall-action:hover { background: var(--paper); color: var(--ink); }
+  /* The step markup of the agency panels is written here (not through StepText), so it carries its own type rules. */
+  .agency .st { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-4); align-items: start; }
+  .agency .n { margin: 0; font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: clamp(2.75rem, 2rem + 3vw, 4.25rem); line-height: 0.9; padding-top: var(--space-2); min-width: 2.2ch; }
+  .agency h3 { margin: 0 0 var(--space-2); font-size: var(--step-1); line-height: 1.15; }
+  .agency .body p { margin: 0; max-width: 60ch; line-height: 1.55; }
+
+  /* ---------- Entrance: fade and a short rise (only when the visitor has not asked for less motion; without JS nothing is hidden) ---------- */
+  :global(html.qbc-anim) .rv { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  :global(html.qbc-anim) .rv.in { opacity: 1; transform: none; }
+  :global(html.qbc-anim) .row.rv { transition-delay: 0ms; }
+  @media (prefers-reduced-motion: reduce) {
+    .rv, .shot, .idx a, .tablist button { transition: none !important; transform: none !important; opacity: 1 !important; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:has(.qbc)) { scroll-behavior: smooth; }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Entrance animation.
+  const rv = [...document.querySelectorAll<HTMLElement>('.rv')];
+  if (!reduced && 'IntersectionObserver' in window) {
+    root.classList.add('qbc-anim');
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    rv.forEach((el) => io.observe(el));
+  }
+
+  // Index: highlight the block being read (and keep its link visible in the phone bar).
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-idx]')];
+  const blocks = links.map((a) => document.getElementById(a.dataset.idx!)).filter(Boolean) as HTMLElement[];
+  const setActive = (id: string | null) => {
+    for (const a of links) {
+      const on = a.dataset.idx === id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      if (on) {
+        const bar = a.closest('ol') as HTMLElement | null;
+        if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: a.offsetLeft - 16, behavior: reduced ? 'auto' : 'smooth' });
+      }
+    }
+  };
+  if (blocks.length && 'IntersectionObserver' in window) {
+    const visible = new Map<string, number>();
+    const ob = new IntersectionObserver((entries) => {
+      for (const e of entries) { if (e.isIntersecting) visible.set(e.target.id, e.intersectionRatio); else visible.delete(e.target.id); }
+      const first = blocks.find((b) => visible.has(b.id));
+      setActive(first ? first.id : null);
+    }, { rootMargin: '-30% 0px -55% 0px', threshold: [0, 0.01, 0.1] });
+    blocks.forEach((b) => ob.observe(b));
+  }
+
+  // Agency tabs (without JS all four steps are shown one under the other).
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((box) => {
+    const list = box.querySelector<HTMLElement>('[data-tablist]');
+    const tabs = [...box.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panels = [...box.querySelectorAll<HTMLElement>('[data-panel]')];
+    if (!list || tabs.length === 0) return;
+    list.hidden = false;
+    const show = (i: number, focus = false) => {
+      tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+      panels.forEach((p, j) => { p.hidden = i !== j; if (i === j) p.classList.add('in'); });
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(i));
+      t.addEventListener('keydown', (e) => {
+        const k = (e as KeyboardEvent).key;
+        if (k === 'ArrowRight') { e.preventDefault(); show((i + 1) % tabs.length, true); }
+        else if (k === 'ArrowLeft') { e.preventDefault(); show((i - 1 + tabs.length) % tabs.length, true); }
+        else if (k === 'Home') { e.preventDefault(); show(0, true); }
+        else if (k === 'End') { e.preventDefault(); show(tabs.length - 1, true); }
+      });
+    });
+    show(0);
+  });
+</script>

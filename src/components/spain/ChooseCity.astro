@@ -1,0 +1,32 @@
+---
+// Spain page, "Choose your city": the SAME departures board as the home (components/DeparturesBoard.astro), one row per city, in the
+// order of src/data/spain.ts. Rows turn automatically (6 s, flap effect); with reduced motion the board stays still. All the rows are
+// also in the board's own table in the HTML, so the content does not depend on JS.
+// Columns: CITY · IDEAL FOR · AIRPORT · GETTING THERE (the board's date/from/highlight columns carry airport/getting there/ideal for).
+import PageSection from '../page/PageSection.astro';
+import DeparturesBoard from '../DeparturesBoard.astro';
+import { spainFor } from '../../data/spain';
+import { langOf, tr } from '../../lib/i18n';
+
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const { cityBoard } = spainFor(lang);
+---
+
+<PageSection title={t('Choose your city')} id="choose-your-city">
+  <p>{t('Eight destinations, each with its own strengths.')}</p>
+  <div slot="wide">
+    <DeparturesBoard
+      data={cityBoard}
+      localized
+      size={4}
+      fields={['city', 'highlight', 'date', 'from']}
+      labels={{ city: t('City'), highlight: t('Ideal for'), date: t('Airport'), from: t('Getting there') }}
+      wrapFields={['highlight', 'from']}
+      phoneGroups={[['date', 'city'], ['highlight'], ['from']]}
+      phoneMinCols={28}
+      liveLine={t('SPAIN · EIGHT DESTINATIONS')}
+      caption={t('Eight destinations in Spain')}
+    />
+  </div>
+</PageSection>

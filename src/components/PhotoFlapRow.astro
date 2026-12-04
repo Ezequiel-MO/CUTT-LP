@@ -1,0 +1,420 @@
+---
+// A row of small photo tiles that renew themselves like a split-flap board. Photos come from the bank in src/data/photo-bank.ts
+// (files in /public: {src}-1000.webp and {src}-1000.jpg, all 3:2). It sits right under the hero (and its orange line) of /programmes/
+// and of each programme page.
+//   `types`: the programme types whose photos it may use (default all four). /programmes/ mixes the four; a programme page passes its own.
+//   Tiles: `count` on desktop (default 8, at most 8), 6 on a tablet, 2 on a phone; 3:2, they keep their height (no layout shift).
+//   For testing, ?tiles=6 in the URL sets the desktop count.
+//   Cycle: every CYCLE_INTERVAL (5 s) ALL the tiles flip like a split-flap, one after another from the left to the right (about 180 ms apart),
+//   each to a photo that is not the one it has and not one of the other tiles (when the row has more than one type, of another type than the
+//   one leaving, and never 3 adjacent tiles of the same type). The next photo is preloaded before it flips. Paused on hover, with the tab hidden and off screen. prefers-reduced-motion: a cross-fade.
+//   With `showType` (/programmes/ and /work/) a coloured pill (styles in src/styles/type-tag.css) with the programme type sits under the photo, above the label, and changes with the photo.
+//   Under each tile: the photo's label (no client names, no dates). Only transform and opacity are animated.
+//   `team` (/team/): the same row and the same flip as the programme pages, inside the DarkBand, with the team's own photos (src/data/team.ts, files in src/assets/team/):
+//   8 tiles on a desktop (6 on a tablet, 2 on a phone) out of all the photos (the rest in reserve), a random start with distinct photos, all photos preloaded after the first
+//   render, no captions, decorative (aria-hidden, empty alt). The same cascade as the other pages (left to right, 150 ms apart), then a 4 s pause after the last flip.
+//   The incoming photos are never on screen and never repeat inside a cascade. Paused with the tab hidden or off screen. With prefers-reduced-motion the photos stay still.
+import { PHOTO_BANK, type ProgType } from '../data/photo-bank';
+import '../styles/type-tag.css';
+import { existsSync } from 'node:fs';
+import { getImage } from 'astro:assets';
+import { teamPhotosFor } from '../data/team';
+import { resolveSlides } from '../lib/photo-set';
+import { photoText } from '../data/photo-text-es';
+import { langOf } from '../lib/i18n';
+
+const lang = langOf(Astro.url);
+const typeLabels: Record<ProgType, string> = lang === 'es'
+  ? { incentive: 'INCENTIVO', meeting: 'REUNIÓN', teambuilding: 'TEAM BUILDING', 'special-event': 'EVENTO ESPECIAL' }
+  : { incentive: 'INCENTIVE', meeting: 'MEETING', teambuilding: 'TEAM BUILDING', 'special-event': 'SPECIAL EVENT' };
+
+interface Props {
+  count?: number;
+  types?: ProgType[];
+  // Shows the programme type as a small pill over the top-left corner of each photo (/programmes/ only).
+  showType?: boolean;
+  // Names of photos the same page already shows elsewhere (e.g. its photo hero): their tiles get alt="" so the page never repeats an alt.
+  skip?: string[];
+  // Fixed tiles (the Spain page): one tile per city, each flipping between its two photos, each linking to its city page. `first` marks the photos shown at the start, in order; `pair` is the index of the photo it flips to.
+  // Photos (their file names in the bank) that go first inside their own type, in this order: it sets which photos open the strip without reordering the bank.
+  prefer?: string[];
+  custom?: { city: string; href: string; label: string; alt: string; webp: string; jpg: string; first?: boolean; pair: number }[];
+  // The team's photos in random single-tile flips (/team/).
+  team?: boolean;
+  // Photos of real projects by name (src/assets/hero and src/assets/cases, label and alt from their case), in this order: the first `count` are on screen,
+  // the others stay in reserve for the flips. `type` groups them (a flip goes to another type). /for-agencies/ uses it. Served as avif + webp + jpg.
+  photos?: { src: string; type: string }[];
+}
+const { count = 8, types = ['incentive', 'meeting', 'teambuilding', 'special-event'], showType = false, skip = [], prefer = [], custom, team = false, photos } = Astro.props;
+
+// `photos` mode: each photo as avif + webp + jpg at 640 px wide (never above the original), quality 85.
+const photoSlides = photos ? await resolveSlides(photos.map((p) => ({ src: p.src })), lang) : [];
+const photoItems = photos
+  ? await Promise.all(
+      photoSlides.map(async (s, i) => ({
+        type: photos[i].type,
+        typeLabel: '',
+        label: s.label,
+        alt: s.alt,
+        big: '',
+        avif: (await getImage({ src: s.small, width: 640, format: 'avif', quality: 85 })).src,
+        webp: (await getImage({ src: s.small, width: 640, format: 'webp', quality: 85 })).src,
+        jpg: (await getImage({ src: s.small, width: 640, format: 'jpeg', quality: 85 })).src,
+        href: undefined as string | undefined,
+        pair: undefined as number | undefined,
+      })),
+    )
+  : [];
+
+// Team mode: each photo as avif + webp + jpg at 480 px wide (the tiles are at most about 190 px wide, so 480 is sharp on a 2x screen), quality 75.
+const teamFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/team/team-*.jpg', { eager: true });
+const teamItems = team
+  ? await Promise.all(
+      teamPhotosFor(lang).flatMap((p) => {
+        const src = teamFiles[`../assets/team/${p.file}`]?.default;
+        return src ? [{ src, pos: p.pos, alt: p.alt }] : [];
+      }).map(async ({ src, pos, alt }) => ({
+        avif: (await getImage({ src, width: 480, format: 'avif', quality: 75 })).src,
+        webp: (await getImage({ src, width: 480, format: 'webp', quality: 75 })).src,
+        jpg: (await getImage({ src, width: 480, format: 'jpeg', quality: 75 })).src,
+        pos,
+        type: 'team',
+        typeLabel: '',
+        label: '',
+        alt,
+      })),
+    )
+  : [];
+// Never more tiles than photos, and always one photo in reserve to flip to: 8 tiles on desktop.
+const teamTiles = Math.min(8, Math.max(teamItems.length - 1, 0));
+// "BARCELONA · F1 VIP SUITE" -> "Barcelona, F1 VIP Suite" (words of up to 3 letters keep their capitals: F1, VIP, VW).
+const captionAlt = (label: string) =>
+  label
+    .split(' · ')
+    .map((part) => part.split(' ').map((w) => (lang === 'es' && ['DE', 'DEL', 'EN', 'LA', 'EL', 'Y', 'AL', 'CON', 'LOS', 'LAS'].includes(w) ? w.toLowerCase() : w.length <= 3 ? w : w[0] + w.slice(1).toLowerCase())).join(' '))
+    .join(', ');
+const rank = (src: string) => { const i = prefer.findIndex((p) => src.endsWith(`/${p}`)); return i < 0 ? prefer.length : i; };
+// Photos that also exist at 2000 px (in /public) get a srcset in the first render; the script swaps a tile's source later.
+const has2000 = (src: string) => existsSync(new URL(`../../public${src}-2000.webp`, import.meta.url));
+const bankPool = PHOTO_BANK.filter((p) => types.includes(p.type)).sort((a, b) => rank(a.src) - rank(b.src)).map((p) => ({ ...p, ...photoText(p.src, lang, p) })).map((p) => ({
+  type: p.type,
+  typeLabel: typeLabels[p.type],
+  label: p.label,
+  // A photo the page already shows elsewhere gets an alt of its own (its caption, in plain words), so the same description is never repeated on a page.
+  alt: skip.some((s) => p.src.endsWith(`/${s}`)) ? captionAlt(p.label) : p.alt,
+  big: has2000(p.src) ? `${p.src}-2000.webp` : '',
+  webp: `${p.src}-1000.webp`,
+  jpg: `${p.src}-1000.jpg`,
+  href: undefined as string | undefined,
+  pair: undefined as number | undefined,
+}));
+const pool = photos ? photoItems : custom ? custom.map((c) => ({ type: c.city, typeLabel: '', label: c.label, alt: c.alt, big: '', webp: c.webp, jpg: c.jpg, href: c.href as string | undefined, pair: c.pair as number | undefined })) : bankPool;
+// Never more tiles than photos (a photo is never shown twice at the same time).
+const slots = custom ? custom.filter((c) => c.first).length : photos ? Math.min(Math.max(count, 2), 8, pool.length - 1) : Math.min(Math.max(count, 2), 8, pool.length);
+
+// First row: the types take turns (so never 3 of one type side by side); inside a type, the bank's order.
+const byType = types.map((t) => pool.filter((p) => p.type === t)).filter((list) => list.length > 0);
+const row: typeof pool = [];
+for (let i = 0; !custom && !photos && row.length < slots && byType.some((list) => list.length > i / byType.length); i++) {
+  const photo = byType[i % byType.length][Math.floor(i / byType.length)];
+  if (photo) row.push(photo);
+}
+if (custom) row.push(...pool.filter((_, i) => custom[i].first));
+if (photos) row.push(...pool.slice(0, slots));
+const initial = row.map((p) => pool.indexOf(p));
+const Wrap = custom ? 'a' : 'div';
+---
+
+{team && teamTiles >= 2 && (
+  <div class="wrap flap-strip" aria-hidden="true">
+    <div class="flap-row" data-flap-row data-shuffle data-pool={JSON.stringify(teamItems)} data-initial={JSON.stringify(teamItems.slice(0, teamTiles).map((_, i) => i))} data-count={teamTiles}>
+      <ul class="tiles random">
+        {teamItems.slice(0, teamTiles).map((p) => (
+          <li class="tile" data-tile>
+            <div class="photo">
+              <picture>
+                <source type="image/avif" srcset={p.avif} sizes="(min-width: 64rem) 13vw, (min-width: 40rem) 17vw, 50vw" />
+                <source type="image/webp" srcset={p.webp} sizes="(min-width: 64rem) 13vw, (min-width: 40rem) 17vw, 50vw" />
+                <img src={p.jpg} width="480" height="320" alt={p.alt} loading="lazy" decoding="async" style={`object-position: ${p.pos}`} />
+              </picture>
+              <i class="hinge" aria-hidden="true"></i>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+)}
+
+{!team && pool.length >= 2 && (
+  <div class="wrap flap-strip">
+    <div class="flap-row" data-flap-row data-pool={JSON.stringify(pool)} data-initial={JSON.stringify(initial)} data-count={slots}>
+      <ul class="tiles">
+        {row.map((p, i) => (
+          <li class="tile" data-tile data-type={p.type}>
+            <Wrap class="tile-link" href={p.href}>
+            <div class="photo">
+              <picture>
+                {'avif' in p && p.avif && <source type="image/avif" srcset={p.avif} sizes="(min-width: 64rem) 13vw, (min-width: 40rem) 17vw, 50vw" />}
+                <source type="image/webp" srcset={p.big ? `${p.webp} 1000w, ${p.big} 2000w` : p.webp} sizes="(min-width: 64rem) 13vw, (min-width: 40rem) 17vw, 50vw" />
+                <img src={p.jpg} width="1000" height="667" alt={p.alt} loading="lazy" decoding="async" />
+              </picture>
+              <i class="hinge" aria-hidden="true"></i>
+            </div>
+            {showType && <p class="kind"><span class={`type-tag t-${p.type}`} data-tag>{typeLabels[p.type]}</span></p>}
+            <p class="cap"><span class="lab" data-lab>{p.label}</span></p>
+            </Wrap>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+)}
+
+<style>
+  .flap-strip { padding-block: var(--space-section) 0; }
+  .flap-row { --gap: 12px; }
+  .tiles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr));
+    gap: var(--space-4) var(--gap);
+    align-items: start;
+  }
+  /* Fewer tiles on smaller screens (the script keeps the same numbers and also handles ?tiles=). */
+  @media (max-width: 1099px) { .tiles { --n: 6; } .tile:nth-child(n + 7) { display: none; } }
+  @media (max-width: 767px) { .tiles { --n: 2; } .tile:nth-child(n + 3) { display: none; } }
+  .tile[hidden] { display: none; }
+  .tile { min-width: 0; perspective: 700px; }
+  .tile-link { display: block; color: inherit; text-decoration: none; }
+  a.tile-link:hover .lab { text-decoration: underline; text-decoration-color: var(--alert); text-underline-offset: 0.2em; }
+  a.tile-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  /* The photo flips around its horizontal middle; a thin hinge line stays on it. */
+  .photo {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #20281c;
+    transform-origin: 50% 50%;
+    transition: opacity 0.4s ease;
+  }
+  .photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.9); }
+  .hinge {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: rgba(0, 0, 0, 0.4);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18);
+    pointer-events: none;
+  }
+
+  /* The TYPE pill of the departures board (same mono small caps and colours), under the photo and above the label (/programmes/ only). */
+  .kind { margin: 0.5rem 0 0; max-width: none; line-height: 0; }
+
+  .kind + .cap { margin-top: 0.35rem; }
+  .cap { margin: 0.5rem 0 0; max-width: none; }
+  /* The room for the label is reserved (3 lines on narrow tiles, 2 on wide ones), so a longer label never moves what is below. */
+  .lab {
+    display: block;
+    min-height: 3.9em;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.6rem;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  @media (min-width: 1400px) { .lab { min-height: 2.6em; } }
+</style>
+
+<script>
+  import { flapText } from '../lib/flap-text';
+
+  interface Item { type: string; typeLabel: string; label: string; alt: string; webp: string; jpg: string; big?: string; href?: string; pair?: number; avif?: string; pos?: string }
+
+  // A full cycle (every tile flips, left to right) starts every CYCLE_INTERVAL ms. Change it to try 4000 or 6000.
+  const CYCLE_INTERVAL = 5000;
+  const STAGGER = 180;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const mqDesktop = window.matchMedia('(min-width: 1100px)');
+  const mqTablet = window.matchMedia('(min-width: 768px)');
+  const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+  document.querySelectorAll<HTMLElement>('[data-flap-row]').forEach((root) => {
+    const pool: Item[] = JSON.parse(root.dataset.pool || '[]');
+    let initial: number[] = JSON.parse(root.dataset.initial || '[]');
+    const shuffled = root.hasAttribute('data-shuffle'); // /team/: random start, all photos preloaded, still photos with reduced motion
+    if (shuffled) initial = pool.map((_, i) => i).sort(() => Math.random() - 0.5);
+    const slots = Number(root.dataset.count) || initial.length;
+    const grid = root.querySelector<HTMLElement>('.tiles')!;
+    const tiles = [...root.querySelectorAll<HTMLElement>('[data-tile]')];
+    if (pool.length < 3 || tiles.length < 2) return;
+
+    // ?tiles=6: the desktop count, for comparing (2 to the number of tiles on the page).
+    const asked = Number(new URLSearchParams(location.search).get('tiles'));
+    const desktopCount = asked >= 2 ? Math.min(asked, slots) : slots;
+    const visibleCount = () => (mqDesktop.matches ? desktopCount : mqTablet.matches ? Math.min(6, desktopCount) : Math.min(2, desktopCount));
+    const applyCount = () => {
+      const n = visibleCount();
+      grid.style.setProperty('--n', String(n));
+      tiles.forEach((tile, i) => { tile.hidden = i >= n; });
+    };
+    applyCount();
+    mqDesktop.addEventListener('change', applyCount);
+    mqTablet.addEventListener('change', applyCount);
+
+    const current: number[] = tiles.map((_, i) => initial[i] ?? i); // pool index shown by each tile
+    const lastShown = new Map<number, number>();
+    current.forEach((idx, i) => lastShown.set(idx, i));
+    let clock = tiles.length;
+    const cancels = new Map<HTMLElement, () => void>();
+
+    const visible = () => tiles.map((_, i) => i).filter((i) => !tiles[i].hidden);
+    const typeOf = (idx: number) => pool[idx].type;
+
+    // The photo that replaces the one in tile `pos`: another type than the one leaving (when the pool has several), not on screen
+    // (and not in a tile that is hidden at this size, which may show up later), and no run of 3 of one type.
+    const pickFor = (pos: number, types: Record<number, string | undefined>, shown: Set<number>): number => {
+      // Fixed tiles (Spain page): the tile flips between its own two photos.
+      const partner = pool[current[pos]].pair;
+      if (partner !== undefined) return partner;
+      const vis = visible();
+      const leaving = types[pos];
+      const runOf = (type: string) => {
+        let run = 1;
+        for (let p = pos - 1; vis.includes(p) && types[p] === type; p--) run++;
+        for (let p = pos + 1; vis.includes(p) && types[p] === type; p++) run++;
+        return run;
+      };
+      let candidates = pool.map((_, i) => i).filter((i) => !shown.has(i) && pool[i].type !== leaving);
+      const clean = candidates.filter((i) => runOf(pool[i].type) < 3);
+      if (clean.length) candidates = clean;
+      if (!candidates.length) candidates = pool.map((_, i) => i).filter((i) => !shown.has(i));
+      // The one shown longest ago first (never shown before all), ties at random.
+      candidates.sort((a, b) => (lastShown.get(a) ?? -1) - (lastShown.get(b) ?? -1) || Math.random() - 0.5);
+      return candidates[0];
+    };
+
+    const preload = (url: string) =>
+      new Promise<void>((resolve) => {
+        const img = new Image();
+        img.onload = () => { (img.decode ? img.decode().catch(() => undefined) : Promise.resolve()).then(() => resolve()); };
+        img.onerror = () => resolve();
+        img.src = url;
+        window.setTimeout(resolve, 2500);
+      });
+
+    const apply = (tile: HTMLElement, item: Item) => {
+      const source = tile.querySelector<HTMLSourceElement>('source[type="image/webp"]')!;
+      const img = tile.querySelector('img')!;
+      source.srcset = item.webp;
+      source.removeAttribute('sizes');
+      const avif = tile.querySelector<HTMLSourceElement>('source[type="image/avif"]');
+      if (avif) { avif.srcset = item.avif ?? ''; avif.removeAttribute('sizes'); }
+      if (item.pos) img.style.objectPosition = item.pos;
+      img.src = item.jpg;
+      img.alt = item.alt ?? '';
+      tile.dataset.type = item.type;
+      const tag = tile.querySelector<HTMLElement>('[data-tag]');
+      if (tag) { tag.textContent = item.typeLabel; tag.className = `type-tag t-${item.type}`; }
+      const lab = tile.querySelector<HTMLElement>('[data-lab]');
+      if (!lab) return; // team mode: no captions
+      cancels.get(tile)?.();
+      if (reduced.matches) lab.textContent = item.label;
+      else cancels.set(tile, flapText(lab, item.label));
+    };
+
+    if (shuffled) {
+      tiles.forEach((tile, i) => apply(tile, pool[current[i]]));
+      // Preload and decode ALL the photos (also the ones in reserve) once the first render is done, so a flip never shows a gap.
+      window.requestAnimationFrame(() => window.setTimeout(() => {
+        pool.forEach((item) => {
+          const picture = document.createElement('picture');
+          picture.innerHTML = `<source type="image/avif" srcset="${item.avif}"><source type="image/webp" srcset="${item.webp}"><img src="${item.jpg}" alt="">`;
+          const holder = document.createElement('div');
+          holder.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden';
+          holder.append(picture);
+          document.body.append(holder);
+          const img = picture.querySelector('img')!;
+          (img.decode ? img.decode().catch(() => undefined) : Promise.resolve()).then(() => holder.remove());
+        });
+      }, 0));
+    }
+
+    async function flip(tile: HTMLElement, item: Item, delay: number) {
+      await Promise.all([preload(item.webp), sleep(delay)]);
+      const photo = tile.querySelector<HTMLElement>('.photo')!;
+      if (reduced.matches) {
+        photo.style.opacity = '0';
+        await sleep(400);
+        apply(tile, item);
+        photo.style.opacity = '1';
+        await sleep(400);
+        return;
+      }
+      const down = photo.animate([{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-90deg)' }], { duration: 200, easing: 'ease-in', fill: 'forwards' });
+      // Never wait for an animation longer than it lasts (a hidden tab pauses them).
+      await Promise.race([down.finished.catch(() => undefined), sleep(350)]);
+      apply(tile, item);
+      const up = photo.animate([{ transform: 'rotateX(90deg)' }, { transform: 'rotateX(0deg)' }], { duration: 240, easing: 'ease-out' });
+      await Promise.race([up.finished.catch(() => undefined), sleep(390)]);
+      down.cancel();
+    }
+
+    let busy = false;
+    let hovering = false;
+    let onScreen = true;
+
+    async function cycle() {
+      const vis = visible();
+      if (vis.length < 2) return;
+      busy = true;
+      const chosen = vis; // every visible tile, left to right
+      const types: Record<number, string | undefined> = {};
+      tiles.forEach((_, i) => { types[i] = typeOf(current[i]); });
+      // Every tile counts as shown, hidden ones too: the same photo is never in two tiles.
+      // /team/: the photos that leave stay "shown" for the whole cascade, so no photo comes back in the same cascade and no tile gets its own photo again.
+      const shown = new Set(current);
+      const jobs: Promise<void>[] = [];
+      chosen.forEach((pos, j) => {
+        const next = pickFor(pos, types, shown);
+        if (!shuffled) shown.delete(current[pos]);
+        shown.add(next);
+        types[pos] = pool[next].type;
+        current[pos] = next;
+        lastShown.set(next, clock++);
+        jobs.push(flip(tiles[pos], pool[next], j * (shuffled ? 150 : STAGGER)));
+      });
+      await Promise.all(jobs);
+      busy = false;
+    }
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => { onScreen = entries.some((e) => e.isIntersecting); }, { threshold: 0.1 }).observe(root);
+    }
+    root.addEventListener('mouseenter', () => { hovering = true; });
+    root.addEventListener('mouseleave', () => { hovering = false; });
+    if (shuffled && reduced.matches) return; // still photos
+    if (shuffled) {
+      // /team/: the same cascade as the other pages (left to right, 150 ms apart), then a 4 s pause counted from the end of the last flip.
+      (async () => {
+        for (;;) {
+          await sleep(4000);
+          if (!hovering && !document.hidden && onScreen) await cycle();
+        }
+      })();
+      return;
+    }
+    window.setInterval(() => {
+      if (busy || hovering || document.hidden || !onScreen) return;
+      cycle();
+    }, CYCLE_INTERVAL);
+  });
+</script>

@@ -4,6 +4,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { toEs } from '../../src/lib/routes.mjs';
 
 const contentDir = fileURLToPath(new URL('../../src/content/', import.meta.url));
 
@@ -23,33 +24,41 @@ function frontmatterValue(text, key) {
 // Every content entry with its URL path and status: [{ path: '/programmes/incentive-travel/', status: 'draft', file }]
 export function contentPages() {
   const pages = [];
-  for (const collection of ['programmes', 'destinations', 'cases', 'blog', 'pages']) {
+  // Cases have no pages of their own (only cards on /work/), so they are not listed here.
+  for (const collection of ['programmes', 'destinations', 'blog', 'pages']) {
     const base = join(contentDir, collection);
     if (!existsSync(base)) continue;
     for (const file of markdownFiles(base)) {
-      const id = relative(base, file).replace(/\\/g, '/').replace(/\.md$/, '');
+      const relativeId = relative(base, file).replace(/\\/g, '/').replace(/\.md$/, '');
+      // The Spanish version of an entry lives in an "es/" folder; its URL is the translated path of the English one (src/lib/routes.mjs).
+      const spanish = relativeId.startsWith("es/");
+      const id = spanish ? relativeId.slice(3) : relativeId;
       const text = readFileSync(file, 'utf8');
       const status = frontmatterValue(text, 'status') ?? 'draft';
       const template = frontmatterValue(text, 'template');
       // `pages` entries live at the site root (/team/, /programmes/ for the hub…); the others under their collection.
-      // Cases live under /work/.
-      const path = collection === 'pages' ? `/${id}/` : collection === 'cases' ? `/work/${id}/` : `/${collection}/${id}/`;
+      const englishPath = collection === 'pages' ? `/${id}/` : `/${collection}/${id}/`;
+      const path = spanish ? toEs(englishPath) : englishPath;
       // The thank-you page is never indexed, whatever its status.
-      // A case is published only when it is rich enough: 300+ words in the body and at least one photo (same rule as src/lib/cases.ts).
-      let finalStatus = template === 'thanks' ? 'draft' : status;
-      if (collection === 'cases' && finalStatus === 'published') {
-        const front = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
-        const body = text.replace(/^---\r?\n[\s\S]*?\r?\n---/, '').replace(/<!--[\s\S]*?-->/g, ' ');
-        const words = body.split(/\s+/).filter(Boolean).length;
-        const photos = /^\s+src:\s*\S+/m.test(front);
-        if (words < 300 || !photos) finalStatus = 'draft';
-      }
+      const finalStatus = template === 'thanks' ? 'draft' : status;
       pages.push({ path, status: finalStatus, file });
     }
   }
   return pages;
 }
 
+// A blog category page (/blog/category/<slug>/) is published once at least one published article is in it; with none it stays noindex and out of the sitemap
+// (same rule as src/pages/blog/category/[slug].astro).
+function blogCategoryPaths() {
+  const slugs = new Set();
+  for (const page of contentPages()) {
+    if (!page.path.startsWith('/blog/') || page.status !== 'published') continue;
+    const slug = frontmatterValue(readFileSync(page.file, 'utf8'), 'category');
+    if (slug) slugs.add(`/blog/category/${slug}/`);
+  }
+  return [...slugs];
+}
+
 export function publishedPaths() {
-  return new Set(['/', '/es/', ...contentPages().filter((p) => p.status === 'published').map((p) => p.path)]);
+  return new Set(['/', '/es/', ...contentPages().filter((p) => p.status === 'published').map((p) => p.path), ...blogCategoryPaths()]);
 }

@@ -26,7 +26,7 @@ CUTT/events is a boutique DMC (destination management company): it designs and r
 
 An honest boutique, not a "leader". In the category, Spanish DMC sites share one skeleton (a "DMC + place" hero, a service grid, a logo wall, an office map, a generic form) and lean on scale claims and superlatives. CUTT's claims are:
 
-- Local knowledge: the same local suppliers for nearly 20 years (founded 2007).
+- Local knowledge: the same local suppliers for nearly 20 years (founded 2008).
 - The partners run the event themselves. *Unconfirmed: P-15.*
 - A proposal you can follow: itemised budgets from CUTT's own software, from quote to invoice. *Unconfirmed: P-16.*
 - Events with purpose: CSR team building, and venues beyond the obvious (for example the Monastery of Sant Benet).
@@ -43,7 +43,7 @@ Research cited in the copy proposal (SITE pulse, May 2026): planners rank local 
 
 ## Capabilities and Constraints
 
-- Founded 2007 in Valencia as Cutting Edge Events, with a Barcelona office since around 2010. Barcelona is the hub.
+- Founded 2008 in Valencia as Cutting Edge Events, with a Barcelona office since around 2010. Barcelona is the hub.
 - Small team: three partners plus freelancers (Montse Miranda, Oliver Martinez, Minerva Martinez, Cristina Peula, Adriana Martínez).
 - Destinations: Barcelona, Madrid, Valencia, Málaga, Mallorca, Seville, Bilbao. Lisbon, Porto, Andorra, Milan, Rome and Vienna on request. Geographic scope wording (P-20) is still an owner decision; the H1 currently commits to Spain.
 - Static Astro site, Astro pinned to `~7.3.8` (Node 22.21), no JS framework. EN and ES copy are typed and must stay structurally identical (`src/i18n/`).

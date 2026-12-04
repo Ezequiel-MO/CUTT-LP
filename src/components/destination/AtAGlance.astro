@@ -1,0 +1,213 @@
+---
+// "{City} at a glance": a station-board panel (same look as the departures board of the home: dark green panel, Barlow Condensed values, small mono
+// labels) in a clean band under the hero, with no photo. The values flip once when the panel scrolls into view. The facts live in the city file
+// (frontmatter `page.facts`); a row with no data is not drawn, and with no rows at all the whole band is not drawn. Nothing is invented for a city.
+//   - Average temperature and Average sunset: `temperatures` and `sunsets` are 12 values (Jan..Dec). Both rows show the current month and, every few
+//     seconds, flip to the next month TOGETHER (same month on both, shown in the month chip at the top right of the panel, e.g. "OCT").
+//     No cycling with prefers-reduced-motion (they just show the current month).
+// Exactly these 8 cells, in this reading order (Time zone is not shown): 4 columns x 2 rows on desktop, 2 columns on tablet and phone. A cell with a long value
+// grows in height and the others of its row stay aligned at the top.
+interface Props {
+  city: string;
+  facts: {
+    airport?: string;
+    toCentre?: string;
+    highSpeed?: { to: string; time: string }[];
+    train?: { to: string; time: string };
+    flight?: { from: string; time: string };
+    currency?: string;
+    languages?: string;
+    temperatures?: number[];
+    sunsets?: string[];
+    sunshine?: string;
+  };
+}
+import { langOf, tr } from '../../lib/i18n';
+const { city, facts } = Astro.props;
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const MONTHS = lang === 'es' ? ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'] : ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const temps = facts.temperatures?.length === 12 ? facts.temperatures.map((n) => `${lang === 'es' ? n.toFixed(1).replace('.', ',') : n.toFixed(1)} °C`) : [];
+const sunsets = facts.sunsets?.length === 12 ? facts.sunsets : [];
+// The first render shows January; the script puts the current month on load.
+const rows = [
+  { label: t('Airport'), value: facts.airport },
+  { label: t('To city centre'), value: facts.toCentre },
+  { label: t('Currency'), value: facts.currency },
+  { label: t('Languages'), value: facts.languages },
+  { label: t('Average temperature'), value: temps[0], series: 'temps' },
+  { label: t('Average sunset'), value: sunsets[0], series: 'sunsets' },
+  { label: t('Sunshine'), value: facts.sunshine },
+  // 8th cell: the high-speed train of a city on the mainland, or the flight of an island (never both: the flight only when there is no train).
+  facts.highSpeed?.length
+    ? { label: t('High-speed train'), value: facts.highSpeed.map((h) => `${h.to} ${h.time}`).join(' · ') }
+    : facts.train
+      ? { label: `${t('Train to')} ${facts.train.to}`, value: facts.train.time }
+      : { label: facts.flight ? `${t('Flight from')} ${facts.flight.from}` : '', value: facts.flight?.time },
+].filter((r): r is { label: string; value: string; series?: string } => Boolean(r.value));
+const monthly = rows.some((r) => r.series);
+---
+
+{rows.length > 0 && (
+  <section class="glance" aria-labelledby="glance-title">
+    <div class="wrap">
+      <div class="board">
+        <div class="head">
+          <h2 id="glance-title"><span class="dot" aria-hidden="true"></span>{city} {t('at a glance')}</h2>
+          {monthly && <p class="chip" aria-live="off"><span class="chip-k">{t('Month')}</span> <span class="chip-v" data-month>{MONTHS[0]}</span></p>}
+        </div>
+        <dl
+          class="rows"
+          data-glance
+          data-temps={temps.length ? JSON.stringify(temps) : undefined}
+          data-sunsets={sunsets.length ? JSON.stringify(sunsets) : undefined}
+          data-months={JSON.stringify(MONTHS)}
+        >
+          {rows.map((r) => (
+            <div class="row" data-series={r.series}>
+              <dt>{r.label}</dt>
+              <dd data-value>{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .glance { padding-block: var(--space-section); }
+  .board {
+    --board-bg: #20281c;
+    --board-letter: #f2eee8;
+    --board-muted: rgba(242, 238, 232, 0.6);
+    --board-line: rgba(242, 238, 232, 0.16);
+    padding: clamp(12px, 1.6vw, 22px);
+    border-radius: clamp(14px, 1.8vw, 24px);
+    background: var(--board-bg);
+    color: var(--board-letter);
+  }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin: 0 0 var(--space-3); }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: var(--fs-h2);
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--board-letter);
+  }
+  .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #f0a830; }
+  /* The month both monthly rows are showing. */
+  .chip { margin: 0; display: inline-flex; align-items: center; gap: 0.5rem; flex: none; max-width: none; }
+  .chip-k { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--board-muted); }
+  .chip-v {
+    display: inline-block;
+    min-width: 3.4ch;
+    padding: 2px 6px;
+    border: 1px solid var(--board-line);
+    border-radius: 4px;
+    background: #2d3828;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: 1.15rem;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-align: center;
+    color: var(--board-letter);
+  }
+  /* Desktop: 4 columns x 2 rows, read left to right and top to bottom. Tablet and phone: 2 columns. A missing fact leaves no hole: the cells close up. */
+  .rows { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); border-top: 1px solid var(--board-line); }
+  @media (min-width: 64rem) { .rows { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .row { min-width: 0; padding: var(--space-2) var(--space-3) var(--space-2) 0; border-bottom: 1px solid var(--board-line); align-self: start; }
+  dt {
+    margin: 0 0 var(--space-1);
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.65rem;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--board-muted);
+  }
+  dd {
+    margin: 0;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: clamp(14px, 1.2vw, 17px);
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--board-letter);
+    overflow-wrap: anywhere;
+  }
+</style>
+
+<script>
+  import { flapText } from '../../lib/flap-text';
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+  document.querySelectorAll<HTMLElement>('[data-glance]').forEach((root) => {
+    const series: Record<string, string[]> = {
+      temps: JSON.parse(root.dataset.temps || '[]'),
+      sunsets: JSON.parse(root.dataset.sunsets || '[]'),
+    };
+    const months: string[] = JSON.parse(root.dataset.months || '[]');
+    const rows = [...root.querySelectorAll<HTMLElement>('.row')];
+    const monthly = rows.filter((r) => r.dataset.series);
+    const chip = root.closest('.board')?.querySelector<HTMLElement>('[data-month]');
+    let month = new Date().getMonth();
+    let hovering = false;
+    let onScreen = false;
+
+    // Both rows (and the month chip) always show the same month.
+    const setMonth = (animate: boolean) => {
+      const go = (el: HTMLElement, text: string) => (animate && !reduced ? flapText(el, text) : void (el.textContent = text));
+      monthly.forEach((row) => go(row.querySelector<HTMLElement>('[data-value]')!, series[row.dataset.series!][month]));
+      if (chip) go(chip, months[month]);
+    };
+    setMonth(false);
+
+    // Flip every value once, one row after another, the first time the panel is on screen.
+    let started = false;
+    const start = async () => {
+      if (started) return;
+      started = true;
+      if (!reduced) {
+        if (chip) flapText(chip, chip.textContent || '');
+        for (const row of rows) {
+          const value = row.querySelector<HTMLElement>('[data-value]')!;
+          flapText(value, value.textContent || '');
+          await sleep(110);
+        }
+      }
+      // The monthly rows then move on to the next month every few seconds, together.
+      if (monthly.length && !reduced) {
+        await sleep(3500);
+        window.setInterval(() => {
+          if (hovering || document.hidden || !onScreen) return;
+          month = (month + 1) % 12;
+          setMonth(true);
+        }, 3500);
+      }
+    };
+
+    root.addEventListener('mouseenter', () => { hovering = true; });
+    root.addEventListener('mouseleave', () => { hovering = false; });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        onScreen = entries.some((e) => e.isIntersecting);
+        if (onScreen) start();
+      }, { threshold: 0.3 }).observe(root);
+    } else {
+      onScreen = true;
+      start();
+    }
+  });
+</script>

@@ -1,0 +1,285 @@
+---
+// /work/, "Behind the scenes": a strip of short vertical clips (src/data/videos.ts), outside the case cards. The clips are not links: there are no case pages.
+//  - From 900 px: the /work/ strip (6+ clips) is ONE row of equal columns (9 clips = 9 columns), no scrolling, scaled down (thin frame, small type).
+//    A case page with fewer clips keeps 5 cards in view. Under 900 px: a scroll-snap carousel (3 cards on a tablet, 1.3 on a phone), no visible
+//    scrollbar: touch, trackpad or the arrow buttons. Same container and gutters as the rest of the page.
+//  - Each card shows the still poster; under it the title (H3, same style as the case cards) and the data line (same small mono style).
+//  - Mouse / keyboard focus: the clip plays muted; on leaving it pauses and goes back to the start. Only one at a time. With
+//    prefers-reduced-motion it never plays by itself. Touch: a tap opens it, it never plays on entering the screen.
+//  - Click / Enter / tap: opens the clip big in a modal <dialog> (vertical, with sound and controls). Closes with X, Esc or a click outside, and the
+//    focus goes back to the card. The big video loads only when it opens; the posters load when they get near the screen.
+//  - No libraries, no cookies, no localStorage.
+//
+// PHONE FRAME: a discreet CSS-only frame (6 px border in --ink, rounded corners, no notch, no buttons) around every clip, on the cards and in the
+// modal. It is ON. To compare without it, change data-frame="on" to data-frame="off" on the <section> below (one word, nothing else to touch).
+import PageSection from '../page/PageSection.astro';
+import { clipTextEs, clipMetaEs } from '../../data/videos';
+import { langOf, tr } from '../../lib/i18n';
+import { videos, type Clip } from '../../data/videos';
+
+// The strip of /work/ shows the clips marked for it; a case page passes its own clips (same component, same behaviour).
+interface Props {
+  clips?: Clip[];
+  title?: string;
+  id?: string;
+}
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const { clips: clipsProp = videos.filter((v) => v.inStrip !== false), title = t('Behind the scenes'), id = 'behind-the-scenes' } = Astro.props;
+// Titles and places of the clips in the page language.
+const clips = lang === 'es' ? clipsProp.map((v) => ({ ...v, title: clipTextEs[v.title] ?? (() => { throw new Error(`Missing Spanish title of the clip "${v.title}"`); })(), meta: clipMetaEs(v.meta) })) : clipsProp;
+const base = '/videos/work/';
+// Posters: a 480 px WebP on the cards (a few KB) and the full JPG only inside the modal (loaded when it opens). The first three cards carry their poster in the HTML (they are what
+// shows first); the others get it by script when they come near the screen. The video itself never loads before the visitor interacts (preload="none").
+const small = (poster: string) => poster.replace(/\.jpg$/, '-480.webp');
+const label = (v: Clip) => `${t('Play video:')} ${v.title}, ${v.meta}`;
+// Six clips or more (the /work/ strip): from 900 px up they all sit in ONE row of equal columns, no scrolling. A case page with a few clips keeps
+// the sideways carousel. Under 900 px every strip is the scroll-snap carousel.
+const row = clips.length >= 6;
+---
+
+<div data-bts data-frame="on" data-row={row ? '' : undefined} style={`--n:${clips.length}`}>
+  <PageSection title={title} id={id}>
+    <p>{t('Short clips from our events.')} <span class="hint-hover">{t('Hover to play, click to enlarge.')}</span><span class="hint-tap">{t('Tap to play.')}</span></p>
+    <div slot="wide" class="wide">
+      <ul class="clips">
+        {clips.map((v, index) => (
+          <li class="clip-card" data-clip-card>
+            <button type="button" class="clip" data-clip data-file={`${base}${v.file}`} data-title={v.title} data-meta={v.meta} data-poster={`${base}${small(v.poster)}`} data-poster-big={`${base}${v.poster}`} aria-label={label(v)}>
+              <span class="frame">
+                <video muted playsinline loop preload="none" poster={index < 3 ? `${base}${small(v.poster)}` : undefined} tabindex="-1" aria-hidden="true"></video>
+                <span class="play" aria-hidden="true"></span>
+              </span>
+            </button>
+            <h3>{v.title}</h3>
+            <p class="meta">{v.meta}</p>
+          </li>
+        ))}
+      </ul>
+      {/* Previous / next, only where the clips scroll sideways (narrow screens); no visible scrollbar. */}
+      <div class="arrows" data-arrows hidden>
+        <button type="button" class="arrow" data-prev aria-label={t('Previous clips')}><span aria-hidden="true">←</span></button>
+        <button type="button" class="arrow" data-next aria-label={t('Next clips')}><span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </PageSection>
+
+  <dialog class="viewer" data-viewer aria-label={t('Video')}>
+    <div class="viewer-frame frame">
+      <video data-big controls playsinline preload="none"></video>
+    </div>
+    <button type="button" class="close" data-close aria-label={t('Close video')}><span aria-hidden="true">×</span></button>
+  </dialog>
+</div>
+
+<style>
+  /* Phone (768 px and under): the two gaps title > text and text > clips are half of what they were (40 > 20 px and 52 > 26 px):
+     grid row gap 24 > 12, text margins 16 > 8, wide-row margin 12 > 6. */
+  @media (max-width: 768px) {
+    [data-bts] :global(.hall-grid) { row-gap: 12px; }
+    [data-bts] :global(.hall-body > p) { margin-block: 8px; }
+    [data-bts] :global(.hall-wide) { margin-top: 6px; }
+  }
+  /* The hint changes with the device: hover on a mouse, tap on a touch screen. */
+  .hint-tap { display: none; }
+  @media (hover: none), (pointer: coarse) {
+    .hint-hover { display: none; }
+    .hint-tap { display: inline; }
+  }
+
+  .wide { min-width: 0; }
+  .clips {
+    --gap: var(--space-4);
+    list-style: none;
+    margin: 0;
+    padding: 0 0 var(--space-3);
+    display: flex;
+    gap: var(--gap);
+    /* Scrolls sideways by touch, trackpad or the arrows below; no visible scrollbar. */
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .clips::-webkit-scrollbar { display: none; }
+  .clip-card { flex: 0 0 calc((100% - var(--gap)) / 1.3); min-width: 0; scroll-snap-align: start; }
+  @media (min-width: 40rem) { .clip-card { flex-basis: calc((100% - 2 * var(--gap)) / 3); } }
+  @media (min-width: 64rem) { .clip-card { flex-basis: calc((100% - 4 * var(--gap)) / 5); } }
+
+  .arrows { display: flex; gap: var(--space-3); margin-top: var(--space-3); }
+  .arrows[hidden] { display: none; }
+  .arrow { appearance: none; display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid var(--ink); border-radius: 50%; background: none; color: var(--ink); font-size: 1.15rem; line-height: 1; cursor: pointer; }
+  .arrow:hover:not(:disabled) { background: var(--ink); color: var(--hall); }
+  .arrow:disabled { opacity: 0.35; cursor: default; }
+  .arrow:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  /* From 900 px, the /work/ strip: ALL the clips in one row of equal columns (9 clips = 9 columns), no scrolling, everything scaled down:
+     a thinner phone frame, smaller type, tighter spacing. The columns are aligned at the top; a long title simply takes more lines. */
+  @media (min-width: 56.25rem) {
+    [data-row] .clips { --gap: 11px; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: start; overflow: visible; scroll-snap-type: none; padding: 0; }
+    [data-row] .arrows { display: none; }
+    [data-row][data-frame='on'] .clip .frame { border-width: 3px; border-radius: 14px; }
+    [data-row] .clip .frame { border-radius: 14px; }
+    [data-row] .clip:focus-visible { border-radius: 16px; outline-offset: 3px; }
+    [data-row] .play { right: 6px; bottom: 6px; width: 24px; height: 24px; }
+    [data-row] .play::after { left: 9px; top: 7px; border-width: 5px 0 5px 8px; }
+    [data-row] h3 { margin-top: var(--space-2); font-size: 0.9375rem; line-height: 1.12; letter-spacing: 0.01em; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+    [data-row] .meta { margin-top: var(--space-1); font-size: 0.625rem; line-height: 1.35; letter-spacing: 0.08em; }
+  }
+
+  .clip { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+  .clip:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 22px; }
+
+  /* Every clip (card and modal) sits in a 9:16 frame. */
+  .frame { position: relative; display: block; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 18px; background: var(--ink); }
+  .frame :global(video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* The phone frame: on by default; data-frame="off" on the root removes it. */
+  [data-frame='on'] .frame { border: 6px solid var(--ink); border-radius: 24px; box-sizing: border-box; }
+
+  /* A small play mark over the still poster (it fades while the preview plays). */
+  .play { position: absolute; right: 10px; bottom: 10px; width: 34px; height: 34px; border-radius: 50%; background: rgba(32, 40, 28, 0.72); transition: opacity 0.2s ease; }
+  .play::after { content: ''; position: absolute; left: 13px; top: 10px; border-style: solid; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent #fff; }
+  .clip[data-playing] .play { opacity: 0; }
+
+  h3 {
+    margin: var(--space-3) 0 0;
+    font-family: var(--font-hero-display), 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.3rem, 1.15rem + 0.45vw, 1.5rem);
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--ink);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  .meta {
+    margin: var(--space-2) 0 0;
+    max-width: none;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--steel-dark);
+  }
+
+  /* "See the full case →": the mono "see all" link of the site. */
+
+  /* The modal: the clip big, vertical, as high as the screen allows. */
+  .viewer { padding: 0; border: 0; background: transparent; max-width: none; max-height: none; overflow: visible; }
+  .viewer::backdrop { background: rgba(10, 14, 9, 0.78); }
+  .viewer-frame { width: min(92vw, calc(80dvh * 9 / 16)); }
+  .close {
+    position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
+    background: rgba(32, 40, 28, 0.82); color: #fff; font-size: 1.7rem; line-height: 1; cursor: pointer; display: grid; place-items: center;
+  }
+  .close:hover { background: var(--ink); }
+  .close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .clips { scroll-behavior: auto; }
+    .play { transition: none; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-bts]');
+  if (root) {
+    const clips = [...root.querySelectorAll<HTMLButtonElement>('[data-clip]')];
+    const viewer = root.querySelector<HTMLDialogElement>('[data-viewer]')!;
+    const big = viewer.querySelector<HTMLVideoElement>('[data-big]')!;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const videoOf = (c: HTMLButtonElement) => c.querySelector('video') as HTMLVideoElement;
+    let opener: HTMLButtonElement | null = null;
+    // Set while the focus is given back to a card after the modal, so that it does not start a preview by itself.
+    let restoring = false;
+
+    // Previous / next arrows: shown only while the list really scrolls sideways (narrow screens, or a case page with more clips than fit);
+    // each one moves almost a screenful and is disabled at its end.
+    const list = root.querySelector<HTMLElement>('.clips')!;
+    const arrows = root.querySelector<HTMLElement>('[data-arrows]')!;
+    const prev = arrows.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = arrows.querySelector<HTMLButtonElement>('[data-next]')!;
+    const syncArrows = () => {
+      const max = list.scrollWidth - list.clientWidth;
+      arrows.hidden = max <= 4;
+      prev.disabled = list.scrollLeft <= 2;
+      next.disabled = list.scrollLeft >= max - 2;
+    };
+    const page = (dir: number) => list.scrollBy({ left: dir * list.clientWidth * 0.9, behavior: reduced.matches ? 'auto' : 'smooth' });
+    prev.addEventListener('click', () => page(-1));
+    next.addEventListener('click', () => page(1));
+    list.addEventListener('scroll', syncArrows, { passive: true });
+    new ResizeObserver(syncArrows).observe(list);
+    syncArrows();
+
+    // The posters load when the card gets near the screen (lazy), never all at once.
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const c = e.target as HTMLButtonElement;
+        videoOf(c).poster = c.dataset.poster ?? '';
+        io.unobserve(c);
+      });
+    }, { rootMargin: '300px 600px' });
+    clips.forEach((c) => io.observe(c));
+
+    const stop = (c: HTMLButtonElement) => {
+      const v = videoOf(c);
+      v.pause();
+      if (v.currentTime > 0) v.currentTime = 0;
+      c.removeAttribute('data-playing');
+    };
+    const start = (c: HTMLButtonElement) => {
+      if (reduced.matches || viewer.open) return;
+      clips.forEach((o) => { if (o !== c) stop(o); });
+      const v = videoOf(c);
+      if (!v.getAttribute('src')) v.src = c.dataset.file ?? '';
+      v.play().then(() => c.setAttribute('data-playing', '')).catch(() => {});
+    };
+
+    clips.forEach((c) => {
+      // Mouse only: a touch screen never plays on its own (a tap opens the big clip).
+      c.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && mouse.matches) start(c); });
+      c.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') stop(c); });
+      c.addEventListener('focus', () => { if (!restoring && c.matches(':focus-visible')) start(c); });
+      c.addEventListener('blur', () => stop(c));
+      c.addEventListener('click', () => open(c));
+    });
+    // The whole card (title and line included) opens the clip with the mouse.
+    root.querySelectorAll<HTMLElement>('[data-clip-card]').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        const c = card.querySelector<HTMLButtonElement>('[data-clip]')!;
+        if (!c.contains(e.target as Node) && !(e.target as Element).closest('a')) open(c);
+      });
+    });
+
+    function open(c: HTMLButtonElement) {
+      opener = c;
+      // The browser itself gives the focus back to the card when the modal closes: that must not start a preview.
+      restoring = true;
+      clips.forEach(stop);
+      viewer.setAttribute('aria-label', `${c.dataset.title}, ${c.dataset.meta}`);
+      big.poster = c.dataset.posterBig ?? c.dataset.poster ?? '';
+      big.src = c.dataset.file ?? '';
+      viewer.showModal();
+      big.play().catch(() => {});
+    }
+    // Close: X, Esc (native) or a click outside the video.
+    viewer.querySelector('[data-close]')!.addEventListener('click', () => viewer.close());
+    viewer.addEventListener('click', (e) => { if (e.target === viewer) viewer.close(); });
+    viewer.addEventListener('close', () => {
+      big.pause();
+      big.removeAttribute('src');
+      big.load();
+      if (opener) opener.focus({ preventScroll: true });
+      window.setTimeout(() => { restoring = false; }, 200);
+    });
+  }
+</script>

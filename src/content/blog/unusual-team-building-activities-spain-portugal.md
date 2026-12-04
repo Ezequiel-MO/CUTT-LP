@@ -1,12 +1,14 @@
 ---
-title: "Unusual Team-Building Activities in Spain and Portugal | CUTT/events"
-description: "[PENDIENTE: 150-160 caracteres]"
+title: "Unusual Team Building in Spain and Portugal | CUTT/events"
+description: "Unusual team-building activities in Spain and Portugal, from outdoor adventures to cultural experiences that inspire, unite and energise your team. Read more."
 h1: "Unusual Team-Building Activities in Spain and Portugal"
-status: draft
+status: published
 category: industry-news
 date: 2024-11-13
 author: "Minerva"
 readingTime: "3 min read"
+# Header image (optional; also the og:image). Put the file in src/assets/blog/ and uncomment:
+# image: { src: "../../assets/blog/FILE.jpg", alt: "Describe the photo" }
 ---
 
 <!-- Old URL: https://cutt.events/team-building-spain-portugal -->

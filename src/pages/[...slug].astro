@@ -4,20 +4,36 @@
 import { render } from 'astro:content';
 import PageLayout from '../layouts/PageLayout.astro';
 import PageHero from '../components/page/PageHero.astro';
+import TextHero from '../components/TextHero.astro';
+import PhotoFlapRow from '../components/PhotoFlapRow.astro';
+import DarkBand from '../components/page/DarkBand.astro';
 import PageSection from '../components/page/PageSection.astro';
 import CardGrid from '../components/page/CardGrid.astro';
 import LinkList from '../components/page/LinkList.astro';
 import CtaBand from '../components/page/CtaBand.astro';
 import RequestForm from '../components/page/RequestForm.astro';
+import ContactForm from '../components/page/ContactForm.astro';
+import ContactDetails from '../components/page/ContactDetails.astro';
 import Audience from '../components/sections/Audience.astro';
-import Why from '../components/sections/Why.astro';
-import Proof from '../components/sections/Proof.astro';
-import TeamCards from '../components/page/TeamCards.astro';
+import Faq from '../components/sections/Faq.astro';
+import TeamRoster from '../components/team/TeamRoster.astro';
+import { team, teamEs, teamIntro, teamIntroEs, onsite, onsiteIntro, onsiteIntroEs } from '../data/team';
+import OnsiteCrew from '../components/team/OnsiteCrew.astro';
 import Txt from '../components/Txt.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import { en } from '../i18n/en';
-import { contact } from '../data/site';
-import { allEntries, listableEntries, url } from '../lib/content';
+import { es } from '../i18n/es';
+import { allEntries } from '../lib/content';
+import { langOf, tr, urlFor, L } from '../lib/i18n';
+import { breadcrumbJsonLd, contactPageJsonLd, faqJsonLd, howToJsonLd, peopleJsonLd } from '../lib/seo';
+import { contact, mapsUrl, whatsappFor } from '../data/site';
+import { heroSubtitle } from '../lib/hero';
+import { agenciesFlapPhotos } from '../data/page-hero-photos';
+import { quoteBuddyFor } from '../data/quote-buddy';
+import { qbClientFor } from '../data/quote-buddy-client';
+import ClientView from '../components/qb/ClientView.astro';
+import QuoteBuddyLanding from '../components/qb/QuoteBuddyLanding.astro';
+import { qbViewFor } from '../data/quote-buddy-view';
 
 export async function getStaticPaths() {
   const entries = (await allEntries('pages')).filter((e) => e.data.template !== 'hub');
@@ -25,72 +41,333 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const url = urlFor(lang);
+const site = lang === 'es' ? es : en;
+const quoteBuddy = quoteBuddyFor(lang);
+const qbc = qbClientFor(lang);
+const qbv = qbViewFor(lang);
 const d = entry.data;
 const { Content } = await render(entry);
-const path = `/${entry.id}/`;
+// The Spanish pages come from src/pages/es/[...slug].astro with the Spanish entry (same id as the English one); their URL is the translated one.
+const path = L(`/${entry.id}/`, lang);
 // The thank-you page is never indexed, whatever its status.
 const status = d.template === 'thanks' ? 'draft' : d.status;
-// The people come from the `team` collection (drafts show in review builds only).
-const people = d.template === 'team' ? (await listableEntries('team')).sort((a, b) => a.data.order - b.data.order) : [];
+// The people come from src/data/team.ts, in that order.
+const people = d.template === 'team' ? (lang === 'es' ? teamEs : team) : [];
+// Person structured data of /team/: portraits as absolute URLs when the file exists.
+const portraits = import.meta.glob<{ default: ImageMetadata }>('../assets/team/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const peopleLd = people.length ? peopleJsonLd(people.map((p) => ({ name: p.name, role: p.role, email: p.email, phone: p.phone, linkedin: p.linkedin, image: portraits[`../assets/team/${p.photo}`] ? new URL(portraits[`../assets/team/${p.photo}`].default.src, Astro.site!).href : undefined })), Astro.site!, lang) : [];
 const crumbs = [
-  { label: 'Home', href: '/' },
-  ...(d.template === 'thanks' ? [{ label: 'Request a proposal', href: url.request }] : []),
-  { label: d.h1, href: path },
+  { label: t('Home'), href: url.home },
+  ...(d.template === 'thanks' ? [{ label: t('Request a proposal'), href: url.request }] : []),
+  // /quote-buddy/: Home > Our technology (the section of /team/ that introduces it) > QUOTE/buddy.
+  ...(d.template === 'quotebuddy' ? [{ label: t('Our technology'), href: `${url.team}#technology` }] : []),
+  // /quote-buddy/client-view/: Home > Our technology > QUOTE/buddy > Client view.
+  ...(d.template === 'quotebuddyclient' || d.template === 'quotebuddyview' ? [{ label: t('Our technology'), href: `${url.team}#technology` }, { label: 'QUOTE/buddy', href: url.quoteBuddy }] : []),
+  { label: d.template === 'quotebuddy' ? 'QUOTE/buddy' : d.template === 'quotebuddyclient' ? qbc.crumb : d.template === 'quotebuddyview' ? qbv.crumb : d.h1, href: path },
 ];
+// The 15 steps of the client view are numbered in one run across its groups; the HowTo schema lists them all.
+let qbcN = 0;
+const qbcGroups = qbc.groups.map((g) => ({ ...g, steps: g.steps.map((s) => ({ ...s, n: ++qbcN })) }));
+const clientLd = d.template === 'quotebuddyclient' ? howToJsonLd({ name: d.h1, description: qbc.subtitle, steps: qbcGroups.flatMap((g) => g.steps).map((s) => ({ name: s.title, text: s.text })) }, lang) : [];
+// /quote-buddy/our-view/: its HowTo lists the seven steps.
+const viewLd = d.template === 'quotebuddyview' ? howToJsonLd({ name: d.h1, description: qbv.subtitle, steps: qbv.steps.map((s) => ({ name: s.title, text: s.text })) }, lang) : [];
+// /team/, /for-agencies/, /request-a-proposal/ and /contact/ open with the text hero of the programme pages (no big photo): the eyebrow differs.
+// /team/ and /for-agencies/ put the photo strip (flip row) under it; /for-agencies/ also has the "Request a proposal" button.
+const textHeroEyebrow = { team: t('OUR TEAM'), agencies: t('FOR AGENCIES'), request: t('REQUEST A PROPOSAL'), contact: t('CONTACT'), quotebuddy: quoteBuddy.heroEyebrow, quotebuddyclient: qbc.heroEyebrow, quotebuddyview: qbv.heroEyebrow } as const;
+const textHero = d.template === 'team' || d.template === 'agencies' || d.template === 'quotebuddy' || d.template === 'quotebuddyclient' || d.template === 'quotebuddyview' || d.template === 'request' || d.template === 'contact';
+// The intro of /request-a-proposal/ is the body of its file (the hero subtitle); /team/ has its own intro in src/data/team.ts.
+const requestIntro = d.template === 'request' ? entry.body?.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').trim() : undefined;
+const textHeroSubtitle = d.template === 'team' ? (lang === 'es' ? teamIntroEs : teamIntro) : d.template === 'quotebuddyclient' ? qbc.subtitle : d.template === 'quotebuddyview' ? qbv.subtitle : d.template === 'agencies' || d.template === 'quotebuddy' ? heroSubtitle(entry.body) : requestIntro;
 ---
 
-<PageLayout title={d.title} description={d.description} path={path} status={status}>
-  <PageHero h1={d.h1} crumbs={crumbs} image={d.image}>{d.template !== 'team' && <Content />}</PageHero>
+<PageLayout title={d.title} description={d.description} path={path} status={status} jsonLd={[...(textHero ? breadcrumbJsonLd(crumbs, Astro.site!, lang) : []), ...(d.template === 'contact' ? contactPageJsonLd(path, Astro.site!, lang) : []), ...peopleLd, ...(d.template === 'team' || d.template === 'quotebuddy' || d.template === 'quotebuddyclient' || d.template === 'quotebuddyview' ? faqJsonLd(d.faq, status, lang) : []), ...clientLd, ...viewLd]} heroFonts={textHero}>
+  {textHero ? (
+    <>
+      {d.template !== 'quotebuddy' && <TextHero eyebrow={textHeroEyebrow[d.template as keyof typeof textHeroEyebrow]} titleLine1={d.h1} subtitle={textHeroSubtitle} cta={d.template === 'agencies' || d.template === 'quotebuddy' || d.template === 'quotebuddyclient' ? { label: t('Request a proposal'), href: url.request } : undefined} />}
+      {d.template === 'team' && <DarkBand><PhotoFlapRow team /></DarkBand>}
+      {d.template === 'agencies' && <DarkBand><PhotoFlapRow photos={agenciesFlapPhotos} /></DarkBand>}
+    </>
+  ) : d.template === 'legal' ? (
+    <>
+      {/* Legal pages: no image. H1 and "Last updated" in the hero, the text in a reading column below. */}
+      <PageHero h1={d.h1} crumbs={crumbs} noMedia>
+        {d.updated && <p class="updated">{t('Last updated')}: {d.updated}</p>}
+      </PageHero>
+      <section class="legal hall">
+        <div class="wrap"><div class="legal-text"><Content /></div></div>
+      </section>
+    </>
+  ) : (
+    <PageHero h1={d.h1} crumbs={crumbs} noMedia><Content /></PageHero>
+  )}
 
   {d.template === 'agencies' && (
     <>
-      <PageSection title="What we manage"><LinkList items={(d.manage ?? []).map((label) => ({ label }))} /></PageSection>
-      <PageSection title="How it works in four steps"><CardGrid items={en.process.steps} /></PageSection>
+      <PageSection title={t('What we manage')}><LinkList items={(d.manage ?? []).map((label) => ({ label }))} /></PageSection>
+      {(d.ways ?? []).length > 0 && (
+        <PageSection title={t('Two ways to work with us')}>
+          <CardGrid items={d.ways ?? []} max={2} />
+          {d.waysNote && <p>{d.waysNote}</p>}
+          <p><a class="hall-action" href={url.quoteBuddy}>{t('See how QUOTE/buddy works')}</a></p>
+        </PageSection>
+      )}
+      <PageSection title={t('How it works in four steps')}><CardGrid items={site.process.steps.map((s) => (s.title === site.process.steps[1].title && d.proposalStep ? { ...s, body: d.proposalStep } : s))} /></PageSection>
       {/* Moved from the landing: "Built for the people who plan, sell and run events". */}
-      <Audience copy={en.audience} />
-      <PageSection title="Agency conditions"><p><Txt text={d.conditions ?? ''} /></p></PageSection>
-      <CtaBand title="Start with a brief" label="Request a proposal" href={url.request} />
+      <Audience copy={site.audience} />
+      <PageSection title={t('Our own quoting system')}>
+        <p>{t('Present our proposals as your own: add your logo, your colours and your prices, and export a PDF for your client.')}</p>
+        <p><a class="hall-action" href={url.quoteBuddy}>{t('See how it works')}</a></p>
+      </PageSection>
+      <PageSection title={t('Agency conditions')}><p><Txt text={d.conditions ?? ''} /></p></PageSection>
+      <CtaBand title={t('Start with a brief')} label={t('Request a proposal')} href={url.request} />
     </>
   )}
 
   {d.template === 'team' && (
-    <PageSection title="The team">
-      <p class="team-intro"><Txt text="[PENDIENTE: texto de equipo, lo paso yo]" /></p>
-      <TeamCards people={people} />
-      <p><a class="hall-action" href={url.request}>Request a proposal</a></p>
+    <section class="team-section">
+      <h2 class="sr-only">{t('The team')}</h2>
+      <TeamRoster people={people} />
+    </section>
+  )}
+  {d.template === 'team' && <OnsiteCrew intro={lang === 'es' ? onsiteIntroEs : onsiteIntro} people={onsite} />}
+  {d.template === 'team' && (
+    <PageSection id="technology" eyebrow={t('OUR TECHNOLOGY')} title="QUOTE/buddy">
+      <p>{t('QUOTE/buddy is the quoting and project management system created and maintained by Ezequiel, our co-founder. It keeps programmes, suppliers, budgets and invoicing in one place, so the quote you approve is the same one our team runs on site and invoices from. For agencies, it also lets us prepare a complete quote in your language, with your logo and the margin you apply.')}</p>
+      <p><a class="hall-action" href={url.quoteBuddy}>{t('See how it works')}</a></p>
     </PageSection>
   )}
+  {d.template === 'team' && d.faq.length > 0 && <Faq copy={{ h2: t('Frequently asked questions'), items: d.faq, show: site.faq.show, hide: site.faq.hide }} />}
+  {d.template === 'team' && (
+    <section class="team-close">
+      <p class="tc-title">{t('Planning an event in Spain or Europe?')}</p>
+      <p class="tc-text">{t('Tell us about your group and we will come back with a first proposal. If you would rather talk face to face, we can meet wherever you are: as members of Spaces and Regus, our team can work from their locations around the world and host client meetings there by prior booking.')}</p>
+      <div class="tc-actions">
+        <a class="hall-action tc-primary" href={url.request}>{t('Request a proposal')}</a>
+        <a class="hall-action" href={url.contact}>{t('Contact us')}</a>
+      </div>
+    </section>
+  )}
 
-  {/* Moved from the landing: "Why planners choose a boutique DMC" and the figures strip. */}
-  {d.template === 'team' && <Why copy={en.why} />}
-  {d.template === 'team' && <Proof copy={en.proof} />}
+  {d.template === 'quotebuddy' && (
+    <QuoteBuddyLanding eyebrow={textHeroEyebrow.quotebuddy} title={d.h1} subtitle={textHeroSubtitle} faq={{ h2: t('Frequently asked questions'), items: d.faq, show: site.faq.show, hide: site.faq.hide }} />
+  )}
+
+  {d.template === 'quotebuddyview' && (
+    <>
+      <section class="hall">
+        <div class="wrap"><p class="qbc-intro">{qbv.intro}</p></div>
+      </section>
+      <section class="hall">
+        <div class="wrap">
+          <ol class="qbc-steps qbv-steps">
+            {qbv.steps.map((s, i) => (
+              <li>
+                <span class="qbc-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <div class="qbc-body">
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                  {/* Room for an image per step: it shows once `image` is filled in src/data/quote-buddy-view.ts (files in /qb/). */}
+                  {s.image && (
+                    <figure class="qbc-fig">
+                      <img src={s.image.src} alt={s.image.alt} width={s.image.width} height={s.image.height} loading="lazy" decoding="async" />
+                      <figcaption>{s.image.caption}</figcaption>
+                    </figure>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+      <PageSection title={qbv.closing.title}>
+        <p>{qbv.closing.text}</p>
+        <p class="qb-actions"><a class="qb-link" href={url.quoteBuddyClient}>{qbv.closing.client}</a> <a class="qb-link" href={url.quoteBuddy}>{qbv.closing.back}</a></p>
+      </PageSection>
+      <PageSection title={qbv.cta.title} id="cta">
+        <a class="hall-action" href={url.contact}>{qbv.cta.talk}</a>
+        <a class="hall-action cta-second" href={url.agencies}>{qbv.cta.agencies}</a>
+      </PageSection>
+    </>
+  )}
+
+  {d.template === 'quotebuddyclient' && (
+    <>
+      <ClientView />
+      {d.faq.length > 0 && <Faq copy={{ h2: t('Frequently asked questions'), items: d.faq, show: site.faq.show, hide: site.faq.hide }} />}
+      <PageSection title={qbc.cta} id="cta">
+        <a class="hall-action" href={url.request}>{t('Request a proposal')}</a>
+        <a class="hall-action cta-second" href={url.contact}>{t('Contact us')}</a>
+      </PageSection>
+    </>
+  )}
 
   {d.template === 'contact' && (
-    <PageSection title="Get in touch">
-      <LinkList items={[
-        { label: contact.phone, href: contact.phoneHref },
-        { label: contact.email, href: `mailto:${contact.email}` },
-        { label: `WhatsApp ${contact.whatsapp}` },
-        { label: '[PENDIENTE: dirección de la oficina]' },
-      ]} />
-      <WhatsAppButton />
-    </PageSection>
+    <section class="contact-page">
+      <div class="wrap">
+        <p class="contact-intro">
+          {t('For a general question, a supplier enquiry or simply to say hello, write to us or call. If you are planning an event, the quickest way to get a proposal is our proposal request.')}{' '}
+          <a href={url.request}>{t('Request a proposal')} →</a>
+        </p>
+        <ContactDetails />
+      </div>
+    </section>
+    <section class="contact-more" aria-label={t('Where to find us and how to meet')}>
+      <div class="wrap">
+        <div class="cblock">
+          <p class="ceyebrow">{t('Our approach')}</p>
+          <h2>{t('How we work')}</h2>
+          <p>{t('CUTT/events is a boutique DMC that has been creating corporate events in Spain since 2008. When you write to us, you reach the people who plan your programme: Montse is the main point of contact for new and returning clients, and Minerva coordinates operations with Adriana and Ane. For a quotation, the quickest route is a proposal request; for anything else, a message is enough.')}</p>
+        </div>
+        <div class="cblock">
+          <p class="ceyebrow">{t('Your message')}</p>
+          <h2>{t('What to tell us')}</h2>
+          <p>{t('A few lines are enough. If your message is about an event, tell us the dates, the group size, the city and the goal. If you are a supplier or an agency, tell us who you are and what you offer or need. If you would like to meet, tell us when: we can meet in Sant Cugat, online, or at a Spaces or Regus location by prior booking.')}</p>
+        </div>
+        <div class="cblock">
+          <p class="ceyebrow">{t('Location')}</p>
+          <h2>{t('Where to find us')}</h2>
+          <p>{t('CUTT/events is based at Camí de Can Camps, 17, Vallsolana Garden Business Park, 08174 Sant Cugat del Vallès (Barcelona). Meetings are by appointment: tell us when and we will be there.')}</p>
+          <p class="clink"><a href={mapsUrl} target="_blank" rel="noopener">{t('Open in Google Maps')} <span aria-hidden="true">→</span></a></p>
+        </div>
+        <div class="cblock">
+          <p class="ceyebrow">{t('Meetings')}</p>
+          <h2>{t('Meet us wherever you are')}</h2>
+          <p>{t('We are members of the Spaces and Regus network, so our team can work from any of their locations, in Spain and around the world, and we can host client meetings there by prior booking. If you are planning a site visit, a kick-off meeting or a presentation, we can arrange a meeting room close to you.')}</p>
+        </div>
+        <div class="cblock">
+          <p class="ceyebrow">{t('After you write')}</p>
+          <h2>{t('What happens next')}</h2>
+          <p>{t('Your message reaches the team directly. We acknowledge every enquiry within 24 hours, by email or WhatsApp, and tell you who will follow it up. Our office hours are Monday to Friday, 9:00–18:00 (Spain time).')}</p>
+        </div>
+        <div class="cblock">
+          <p class="ceyebrow">{t('Talk to us')}</p>
+          <h2>{t('Prefer to talk?')}</h2>
+          <p>{t('Call or write to us on WhatsApp on')} <a href={contact.phoneHref}>{contact.phone}</a>{t(', or email')} <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
+          <p class="clink"><a href={whatsappFor(lang)} target="_blank" rel="noopener noreferrer">{t('Chat on WhatsApp')} <span aria-hidden="true">→</span></a>{' '}<a href={url.request}>{t('Request a proposal')} <span aria-hidden="true">→</span></a></p>
+        </div>
+      </div>
+    </section>
+    <section class="contact-form-section">
+      <div class="wrap">
+        <h2 class="sr-only">{t('Send us a message')}</h2>
+        <div class="contact-form-wrap"><ContactForm /></div>
+      </div>
+    </section>
   )}
 
   {d.template === 'request' && (
-    <PageSection title="Tell us about your event">
-      <RequestForm />
-    </PageSection>
+    <>
+      <p class="portal-line wrap">{t('Every proposal comes with a private client portal.')} <a href={url.quoteBuddyClient}>{t('See how it works')}</a></p>
+      <PageSection title={t('Tell us about your event')}>
+        <RequestForm />
+      </PageSection>
+      <PageSection title={t('How we work')}>
+        <p>{t('You send us a short brief and we come back with a first proposal: a programme, venue options and an itemised budget. You work directly with the people who plan your programme.')}</p>
+        <p>{t('We design and run incentive travel, meetings and congresses, team building, and special events and gala dinners in Spain, Portugal and Italy, for groups of 20 to 650 guests. If you would like to talk it through first, we are happy to arrange an online meeting. We reply within 24 hours.')}</p>
+      </PageSection>
+      <PageSection title={t('What happens after you send it')}>
+        <p>{t('Your brief goes straight to the team that plans the programme. We confirm that we have received it and tell you if we need anything else. We reply within 24 hours, by email or WhatsApp.')}</p>
+        <p><Txt text={t('We usually send a first proposal within 2 to 3 working days, depending on how complex the programme is. If you would like to talk it through first, we can arrange an online meeting.')} /></p>
+      </PageSection>
+      <PageSection title={t('What your proposal includes')}>
+        <p>{t('Every proposal has three parts: a programme, venue options and an itemised budget, so you can see exactly what each service includes. Once you approve it, the same quote drives the payments, the delivery on site and the invoicing, so nothing gets lost between sales and operations.')}</p>
+        <p>{t('If you are an agency, we can send our programme with net prices so you build your own proposal, or prepare a complete quote for your end client, in the language you need, with your logo and the margin you apply.')}</p>
+      </PageSection>
+      <PageSection title={t('What we need from you')}>
+        <p>{t('A short brief is enough to start. The more you share, the more precise the proposal will be:')}</p>
+        <LinkList items={[t('Dates, even if approximate'), t('The size of the group'), t('The city or cities you have in mind'), t('The goal of the event'), t('The type of programme: incentive travel, meetings and congresses, team building, or a special event or gala dinner'), t('How you prefer to be contacted: email, phone or WhatsApp')].map((label) => ({ label }))} />
+      </PageSection>
+    </>
   )}
 
   {d.template === 'thanks' && (
-    <PageSection title="Prefer to chat?"><WhatsAppButton /></PageSection>
+    <PageSection title={t('Prefer to chat?')}><WhatsAppButton /></PageSection>
   )}
   {d.template === 'thanks' && (
-    <CtaBand title="Keep exploring" label="See our programmes" href={url.programmes} />
+    <CtaBand title={t('Keep exploring')} label={t('See our programmes')} href={url.programmes} />
   )}
 </PageLayout>
 
 <style>
-  .team-intro { max-width: none; }
+  /* /team/: the team block and the closing line. */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .team-section { padding-block: var(--space-7) 0; }
+  .team-close { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); padding-block: var(--space-8); text-align: center; }
+  .team-close .tc-text { margin: 0; max-width: 62ch; font-size: clamp(1.125rem, 1.1rem + 0.2vw, 1.3125rem); line-height: 1.55; }
+  .cta-second { margin-left: var(--space-2); }
+  .tc-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+  /* The main button is the filled one; "Contact us" keeps the outlined style of the site. */
+  .tc-primary { background: var(--ink); color: var(--hall); }
+  .tc-primary:hover { background: transparent; color: var(--ink); }
+  .team-close .tc-title { margin: 0; max-width: none; font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: var(--step-2); line-height: 1.1; text-transform: uppercase; color: var(--ink); }
+
+  /* /request-a-proposal/: one line under the intro, with a link to the client portal page. */
+  .portal-line { margin-block: var(--space-4) 0; max-width: none; font-size: 1rem; line-height: 1.5; }
+  .portal-line a { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: var(--alert); text-underline-offset: 0.2em; }
+
+  /* /quote-buddy/: the agencies block has a button and a plain link side by side. */
+  .qb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
+  .qb-link { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: var(--alert); text-underline-offset: 0.2em; }
+
+  /* /quote-buddy/client-view/: intro and numbered steps (the hairline rows of "How it works"). */
+  .qbc-intro { margin: 0; max-width: 62ch; font-size: clamp(1.125rem, 1.1rem + 0.2vw, 1.3125rem); line-height: 1.55; }
+  .qbc-intro-link { margin: var(--space-3) 0 0; }
+  .qbv-steps { max-width: 62rem; }
+  .qbc-steps { list-style: none; margin: 0; padding: 0; }
+  .qbc-steps li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: var(--space-3); border-top: var(--hairline); padding-block: var(--space-4) var(--space-5); }
+  .qbc-n { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.75rem; letter-spacing: 0.14em; color: var(--steel-dark); padding-top: 0.45rem; }
+  .qbc-body h3 { margin: 0 0 var(--space-2); font-size: var(--step-1); }
+  .qbc-body p { margin: 0; }
+  .qbc-fig { margin: var(--space-4) 0 0; max-width: 100%; }
+  .qbc-fig img { display: block; max-width: 100%; height: auto; border-radius: 2px; border: var(--hairline); }
+  .qbc-fig figcaption { margin-top: var(--space-2); font-family: var(--font-mono), ui-monospace, monospace; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--steel-dark); }
+
+  /* /contact/: intro, then the details (left) and the form (right); one column on a phone. */
+  .contact-page { padding-block: var(--space-section); }
+  .contact-intro { margin: 0 0 var(--space-6); max-width: 62ch; font-size: clamp(1.125rem, 1.1rem + 0.2vw, 1.3125rem); line-height: 1.55; }
+  .contact-intro a { display: inline-block; color: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: var(--alert); text-underline-offset: 0.2em; }
+  /* The three blocks under the contact details: eyebrow with its line, condensed H2, text on the left. */
+  .contact-more { padding-block: 0 var(--space-section); }
+  .cblock { max-width: 62ch; padding-block: var(--space-6) var(--space-5); border-top: var(--hairline); }
+  .ceyebrow { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 var(--space-3); font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.78rem; line-height: 1; text-transform: uppercase; letter-spacing: 0.18em; color: var(--alert); }
+  .ceyebrow::before { content: ''; width: 2.25rem; height: 1px; background: currentColor; flex: none; }
+  .cblock h2 { margin: 0 0 var(--space-3); font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: var(--step-3); line-height: 1.05; letter-spacing: 0; color: var(--ink); }
+  .cblock p { margin: 0 0 var(--space-3); max-width: none; font-size: clamp(1.125rem, 1.1rem + 0.2vw, 1.3125rem); line-height: 1.55; }
+  .cblock a { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: var(--alert); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+  .cblock .clink { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin-top: var(--space-4); }
+  .contact-form-section { padding-block: var(--space-6) var(--space-section); border-top: var(--hairline); }
+  .contact-form-wrap { max-width: 40rem; }
+
+  /* Legal pages: a reading column of about 70 characters, sober headings, tables in the style of the site. */
+  .legal-text { max-width: 70ch; }
+  .legal-text :global(h2) { font-size: var(--step-1); margin: var(--space-5) 0 var(--space-2); }
+  .legal-text :global(h2:first-child) { margin-top: 0; }
+  .legal-text :global(p), .legal-text :global(li) { max-width: none; text-align: left; hyphens: manual; }
+  .legal-text :global(p) { margin: 0 0 var(--space-3); }
+  .legal-text :global(ul) { margin: 0 0 var(--space-3); padding-left: 1.25rem; }
+  .legal-text :global(li) { margin-bottom: 0.35rem; }
+  .legal-text :global(a) { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: var(--alert); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+  .legal-text :global(table) { width: 100%; border-collapse: collapse; margin: 0 0 var(--space-4); font-size: 0.95rem; line-height: 1.45; }
+  .legal-text :global(th), .legal-text :global(td) { text-align: left; vertical-align: top; padding: var(--space-2) var(--space-3); border: var(--hairline); overflow-wrap: anywhere; }
+  .legal-text :global(th) { font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; background: rgba(0, 0, 0, 0.04); }
+  /* A phone: each row becomes a card, the column name above each value. */
+  @media (max-width: 39.99rem) {
+    .legal-text :global(table), .legal-text :global(tbody), .legal-text :global(tr), .legal-text :global(td) { display: block; width: 100%; }
+    .legal-text :global(thead) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .legal-text :global(tr) { border: var(--hairline); margin-bottom: var(--space-3); }
+    .legal-text :global(td) { border: 0; border-top: var(--hairline); }
+    .legal-text :global(td:first-child) { border-top: 0; font-weight: 700; }
+    .legal-text :global(td[data-label])::before { content: attr(data-label); display: block; font-family: var(--font-mono), ui-monospace, monospace; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--steel-dark); margin-bottom: 0.2rem; }
+  }
 </style>
+
+<script>
+  // Legal tables on a phone are shown as cards: each cell gets its column name (read from the header) as data-label.
+  document.querySelectorAll('.legal-text table').forEach((table) => {
+    const heads = [...table.querySelectorAll('thead th')].map((th) => th.textContent?.trim() ?? '');
+    table.querySelectorAll('tbody tr').forEach((row) => row.querySelectorAll('td').forEach((td, i) => { if (i > 0 && heads[i]) td.setAttribute('data-label', heads[i]); }));
+  });
+</script>

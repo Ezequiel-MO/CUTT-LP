@@ -2,27 +2,80 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
+import { fileURLToPath } from 'node:url';
 import { publishedPaths } from './scripts/lib/published.mjs';
+import { hasTwin, enPathOf, toEs } from './src/lib/routes.mjs';
 import rehypePending from './src/lib/rehype-pending.mjs';
 import rehypeLong from './src/lib/rehype-long.mjs';
+import { devFormSimulator } from './scripts/dev-form-simulator.mjs';
 
 // A launch build (ALLOW_INDEXING=true) lists published pages in the sitemap and drops noindex from them.
 // Any other build is noindex as a whole and has no sitemap.
-const launch = process.env.ALLOW_INDEXING === 'true';
+// ONE switch for the launch: LAUNCH=true (ALLOW_INDEXING=true still works). It is copied to ALLOW_INDEXING here, so every other file reads a single value.
+const launch = process.env.LAUNCH === 'true' || process.env.ALLOW_INDEXING === 'true';
+if (launch) process.env.ALLOW_INDEXING = 'true';
 const published = publishedPaths();
+
+// ONE switch for "do not index": LAUNCH / ALLOW_INDEXING (both unset = draft build). A draft build is noindex everywhere, in four places that all follow it:
+// the robots meta of every page (src/layouts/Base.astro), robots.txt (src/pages/robots.txt.ts), no sitemap (below) and the X-Robots-Tag HTTP header,
+// written here for Netlify (_headers) and Apache/IONOS (.htaccess), plus the robots meta on the small redirect pages Astro generates.
+// To launch: build with LAUNCH=true (npm run build:launch) and every one of them disappears. netlify.toml has no robots header of its own any more: it comes from the _headers file written here.
+const noindexEverywhere = {
+  name: 'noindex-everywhere',
+  hooks: {
+    'astro:build:done': async ({ dir }) => {
+      if (launch) return;
+      const { existsSync, readdirSync, readFileSync, writeFileSync, appendFileSync } = await import('node:fs');
+      const { join } = await import('node:path');
+      const root = fileURLToPath(dir);
+      // A draft/test build must not force HTTPS or redirect www (that is for the real domain): drop the launch-only block of .htaccess.
+      const ht = join(root, '.htaccess');
+      if (existsSync(ht)) {
+        const text = readFileSync(ht, 'utf8');
+        const from = text.indexOf('# LAUNCH-ONLY-BEGIN');
+        const endMark = '# LAUNCH-ONLY-END';
+        const to = text.indexOf(endMark);
+        if (from > -1 && to > from) writeFileSync(ht, text.slice(0, from) + text.slice(to + endMark.length).trimStart());
+      }
+      const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : e.name.endsWith('.html') ? [join(d, e.name)] : []));
+      for (const file of walk(root)) {
+        const html = readFileSync(file, 'utf8');
+        if (!html.includes('http-equiv="refresh"') || html.includes('name="robots"')) continue;
+        writeFileSync(file, html.replace('<head>', '<head><meta name="robots" content="noindex, nofollow">'));
+      }
+      writeFileSync(join(root, '_headers'), ['/*', '  X-Robots-Tag: noindex, nofollow', ''].join('\n'));
+      const htaccess = join(root, '.htaccess');
+      const rule = ['', '# Draft build (ALLOW_INDEXING not set): no page may be indexed.', '<IfModule mod_headers.c>', 'Header set X-Robots-Tag "noindex, nofollow"', '</IfModule>', ''].join('\n');
+      if (existsSync(htaccess)) appendFileSync(htaccess, rule);
+      else writeFileSync(htaccess, rule);
+    },
+  },
+};
 
 // https://astro.build/config
 export default defineConfig({
-  integrations: launch
+  integrations: [
+    noindexEverywhere,
+    ...(launch
     ? [
         sitemap({
-          // Only published pages; redirects, drafts, category pages and blog page 2+ stay out.
+          // Only published pages; redirects, drafts, blog categories without a published article and blog page 2+ stay out.
           filter: (page) => published.has(new URL(page).pathname),
-          // hreflang links only between / and /es/ (the sitemap adds them from the locale prefix).
-          i18n: { defaultLocale: 'en', locales: { en: 'en-GB', es: 'es-ES' } },
+          // hreflang alternates: only between a page and its twin (Spanish slugs are translated, so the plugin's own locale mapping does not apply),
+          // and only when both are published. x-default points to the English page.
+          serialize(item) {
+            const path = new URL(item.url).pathname;
+            if (!hasTwin(path)) return item;
+            const en = enPathOf(path);
+            const es = toEs(en);
+            if (!published.has(en) || !published.has(es)) return item;
+            const site = 'https://cutt.events';
+            return { ...item, links: [{ url: site + en, lang: 'en-GB' }, { url: site + es, lang: 'es-ES' }, { url: site + en, lang: 'x-default' }] };
+          },
         }),
       ]
-    : [],
+    : []),
+  ],
   // Used to build absolute canonical and hreflang URLs.
   site: 'https://cutt.events',
   // Self-hosted at build time (served from /_astro/); nothing loads from Google at runtime.
@@ -87,6 +140,8 @@ export default defineConfig({
     },
   ],
   build: { inlineStylesheets: 'never' },
+  // Dev only (apply: 'serve'): answers /api/send-form.php, which PHP serves in production. Never part of the build.
+  vite: { plugins: [devFormSimulator()] },
   // Placeholders in Markdown content get the same marked remark as the rest of the copy.
   markdown: { processor: unified({ rehypePlugins: [rehypePending, rehypeLong] }) },
   // Old links and the country hubs that have no page of their own. In a static build these become small
@@ -97,12 +152,14 @@ export default defineConfig({
     '/team-building-spain/': '/programmes/team-building/',
     '/special-events-gala-dinners-spain/': '/programmes/special-events-gala-dinners/',
     '/case-studies/': '/work/',
-    '/work/esmo-congress-madrid/': '/work/esmo-congress/',
-    '/work/eugw-barcelona/': '/work/ueg-week-2026-barcelona/',
     '/about/': '/team/',
     '/destinations/portugal/': '/destinations/',
     '/destinations/italy/': '/destinations/',
     '/destinations/czech-republic/': '/destinations/',
+    '/destinations/czech-republic/prague/': '/destinations/',
+    // Spanish country hubs without a page of their own (same as the English ones).
+    '/es/destinos/portugal/': '/es/destinos/',
+    '/es/destinos/italia/': '/es/destinos/',
     // Pages of the previous site (cutt.events, snapshot of March 2026). /contact and /destinations keep their URL.
     '/meetings/': '/programmes/meetings-congresses/',
     '/services-success-stories/': '/programmes/meetings-congresses/',

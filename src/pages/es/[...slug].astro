@@ -1,0 +1,15 @@
+---
+// Spanish standalone pages (/es/para-agencias/, /es/equipo/, /es/contacto/, /es/solicitar-propuesta/ (+ /gracias/), /es/quote-buddy/ and the legal pages):
+// the same template as the English ones, fed with the Spanish entries of src/content/pages/es/. The section indexes (template: hub) have their own routes.
+import Page from '../[...slug].astro';
+import { allEntries } from '../../lib/content';
+import { toEs } from '../../lib/routes.mjs';
+
+export async function getStaticPaths() {
+  const entries = (await allEntries('pages', 'es')).filter((e) => e.data.template !== 'hub');
+  return entries.map((entry) => ({ params: { slug: toEs(`/${entry.id}/`).replace('/es/', '').replace(/\/$/, '') }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+
+<Page entry={entry} />

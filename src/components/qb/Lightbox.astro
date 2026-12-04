@@ -1,0 +1,62 @@
+---
+// Shared lightbox for the annotated screenshots of the QUOTE/buddy pages. Any `button[data-shot]` (with data-full, data-alt and optionally data-caption) opens it.
+// Click the image or "Zoom" to zoom; Esc, the backdrop or "Close" close it (native <dialog>). Render it once per page, after the content.
+import { langOf, tr } from '../../lib/i18n';
+const t = tr(langOf(Astro.url));
+---
+
+<dialog class="lb" data-lb aria-label={t('Screenshot')}>
+  <div class="lb-bar">
+    <button type="button" class="lb-btn" data-lb-zoom aria-pressed="false">{t('Zoom')}</button>
+    <button type="button" class="lb-btn" data-lb-close>{t('Close')}</button>
+  </div>
+  <div class="lb-view">
+    <img class="lb-img" data-lb-img src="/qb/qb-overview-annotated.png" width="1833" height="731" alt={t('Screenshot')} loading="lazy" decoding="async" />
+  </div>
+  <p class="lb-cap" data-lb-cap></p>
+</dialog>
+
+<style>
+  .lb { width: min(96vw, 1400px); max-width: none; max-height: 94vh; margin: auto; padding: var(--space-3); border: 0; border-radius: 10px; background: var(--slate); color: var(--paper); overflow: hidden; }
+  .lb[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--space-2); }
+  .lb::backdrop { background: rgb(10 14 12 / 0.82); }
+  .lb-bar { display: flex; justify-content: flex-end; gap: var(--space-2); }
+  .lb-btn { min-height: 2.5rem; padding: 0.35rem 1rem; border: 1px solid color-mix(in srgb, var(--paper) 50%, transparent); border-radius: 4px; background: transparent; color: var(--paper); font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: 1rem; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+  .lb-btn:hover, .lb-btn[aria-pressed='true'] { background: var(--paper); color: var(--slate); }
+  .lb-btn:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+  .lb-view { overflow: auto; min-height: 0; display: flex; justify-content: center; align-items: flex-start; }
+  .lb-img { display: block; max-width: 100%; max-height: calc(94vh - 8rem); width: auto; height: auto; cursor: zoom-in; border-radius: 4px; background: var(--paper); }
+  .lb.zoomed .lb-view { display: block; }
+  .lb.zoomed .lb-img { max-width: none; max-height: none; width: var(--zoom-w, auto); cursor: zoom-out; }
+  .lb-cap { margin: 0; font-family: var(--font-mono), ui-monospace, monospace; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--steel-light); text-align: center; }
+  .lb-cap:empty { display: none; }
+</style>
+
+<script is:inline>
+  (function () {
+    var lb = document.querySelector('[data-lb]');
+    if (!lb) return;
+    var img = lb.querySelector('[data-lb-img]');
+    var cap = lb.querySelector('[data-lb-cap]');
+    var zoomBtn = lb.querySelector('[data-lb-zoom]');
+    function setZoom(on) {
+      lb.classList.toggle('zoomed', on);
+      zoomBtn.setAttribute('aria-pressed', String(on));
+      if (on) img.style.setProperty('--zoom-w', img.naturalWidth + 'px');
+    }
+    document.querySelectorAll('[data-shot]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        img.src = btn.dataset.full;
+        img.alt = btn.dataset.alt || '';
+        cap.textContent = btn.dataset.caption || '';
+        setZoom(false);
+        lb.showModal();
+      });
+    });
+    img.addEventListener('click', function () { setZoom(!lb.classList.contains('zoomed')); });
+    zoomBtn.addEventListener('click', function () { setZoom(!lb.classList.contains('zoomed')); });
+    lb.querySelector('[data-lb-close]').addEventListener('click', function () { lb.close(); });
+    lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
+    lb.addEventListener('close', function () { setZoom(false); });
+  })();
+</script>

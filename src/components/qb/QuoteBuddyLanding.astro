@@ -1,0 +1,79 @@
+---
+// Body of /quote-buddy/ (and /es/quote-buddy/): hero with the annotated overview, a band of four labels, two ways to use it, a timeline, the client's screens,
+// four reasons, a dark closing block and the FAQ. Texts: src/data/quote-buddy.ts (long, now in the "Read more" fold), src/data/quote-buddy-landing.ts (short).
+import QbHero from './QbHero.astro';
+import StatBand from './StatBand.astro';
+import WayCards from './WayCards.astro';
+import FlowTimeline from './FlowTimeline.astro';
+import TabShowcase from './TabShowcase.astro';
+import FeatureGrid from './FeatureGrid.astro';
+import DarkCTA from './DarkCTA.astro';
+import Lightbox from './Lightbox.astro';
+import Reveal from './Reveal.astro';
+import Faq from '../sections/Faq.astro';
+import { quoteBuddyFor } from '../../data/quote-buddy';
+import { landingFor } from '../../data/quote-buddy-landing';
+import { qbClientVisualsFor } from '../../data/quote-buddy-client-visuals';
+import { langOf, tr, urlFor } from '../../lib/i18n';
+import { ourViewPublished } from '../../lib/qb-view';
+import type { LandingCopy } from '../../i18n/types';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  // Props of the FAQ section (the questions are the ones of the page file).
+  faq: LandingCopy['faq'];
+}
+const { eyebrow, title, subtitle, faq } = Astro.props;
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const url = urlFor(lang);
+const qb = quoteBuddyFor(lang);
+const L = landingFor(lang);
+const vis = qbClientVisualsFor(lang);
+const shot = (n: number) => vis.shots[n];
+const steps = qb.steps.map((s, i) => ({ icon: L.flow.icons[i], title: s.title, body: L.flow.bodies[i] }));
+---
+
+<QbHero eyebrow={eyebrow} title={title} subtitle={subtitle} shot={shot(2)} />
+
+<StatBand items={L.stats} moreLabel={t('Read more')}>
+  <div><h3>{qb.whatItIs.title}</h3><p>{qb.whatItIs.text}</p></div>
+  <div><h3>{qb.uses.title}</h3><p>{qb.uses.text}</p></div>
+  <div><h3>{qb.helps.title}</h3><p>{qb.helps.text}</p>{ourViewPublished && <p><a href={url.quoteBuddyView}>{qb.viewLink}</a></p>}</div>
+</StatBand>
+
+<WayCards
+  title={L.ways.title}
+  cards={[
+    { icon: 'agency', title: L.ways.agencies.title, bullets: L.ways.agencies.bullets, link: { label: qb.agencyHelp.link, href: url.agencies } },
+    { icon: 'client', title: L.ways.clients.title, bullets: L.ways.clients.bullets, link: { label: qb.client.button, href: url.quoteBuddyClient } },
+  ]}
+/>
+
+<FlowTimeline title={qb.stepsTitle} steps={steps} />
+
+<TabShowcase
+  title={L.showcase.title}
+  tabsLabel={L.showcase.tabsLabel}
+  enlarge={t('Enlarge screenshot')}
+  tabs={L.showcase.tabs.map((tb) => ({ label: tb.label, caption: tb.caption, shot: shot(tb.step) }))}
+/>
+
+<FeatureGrid title={L.features.title} items={L.features.items} />
+
+<DarkCTA
+  text={qb.cta}
+  primary={{ label: t('Request a proposal'), href: url.request }}
+  links={[
+    { label: qb.client.button, href: url.quoteBuddyClient },
+    ...(ourViewPublished ? [{ label: qb.viewLink, href: url.quoteBuddyView }] : []),
+    { label: t('Contact us'), href: url.contact },
+  ]}
+/>
+
+{faq.items.length > 0 && <Faq copy={faq} />}
+
+<Lightbox />
+<Reveal />

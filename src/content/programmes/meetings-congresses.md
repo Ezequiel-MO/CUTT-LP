@@ -1,8 +1,8 @@
 ---
 title: "Meetings & Congresses in Spain & Europe | CUTT/events"
-description: "Fully customised meetings and congresses in Spain and Europe, plus group management for doctors invited to international medical congresses."
+description: "Fully customised meetings and congresses in Spain and Europe, plus group management for doctors invited to international medical congresses. Ask CUTT/events."
 h1: "Meetings & Congresses in Spain & Europe"
-status: "draft"
+status: "published"
 shortName: "Meetings & congresses"
 order: 2
 # The page has its own template (src/pages/programmes/meetings-congresses.astro); its sections hold the text.

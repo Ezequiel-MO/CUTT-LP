@@ -6,7 +6,7 @@ import PageSection from '../../../components/page/PageSection.astro';
 import PostList from '../../../components/page/PostList.astro';
 import LinkList from '../../../components/page/LinkList.astro';
 import CtaBand from '../../../components/page/CtaBand.astro';
-import { listableEntries, blogCategories, url } from '../../../lib/content';
+import { listableEntries, publishedEntries, blogCategories, blogCategoriesInUse, url } from '../../../lib/content';
 
 export function getStaticPaths() {
   return blogCategories.map((category) => ({ params: { slug: category.slug }, props: { category } }));
@@ -22,14 +22,20 @@ const crumbs = [
   { label: 'Blog', href: url.blog },
   { label: category.label, href: path },
 ];
-// Category pages carry no copy of their own yet: noindex until the team writes the description.
+// A category page is indexable (status published) once it has at least one published article; without one it stays noindex and out of the sitemap
+// (scripts/lib/published.mjs applies the same rule) and is not linked from anywhere. Its meta description, intro text and image are in blogCategories (src/lib/content.ts).
+const published = (await publishedEntries('blog')).filter((p) => p.data.category === category.slug);
+const status = published.length > 0 ? 'published' : 'draft';
+const others = (await blogCategoriesInUse()).filter((c) => c.slug !== category.slug);
 ---
 
-<PageLayout title={`${category.label} | Blog | CUTT/events`} description="[PENDIENTE: 150-160 caracteres]" path={path} status="draft">
-  <PageHero h1={category.label} crumbs={crumbs} />
-  <PageSection title="Articles"><PostList posts={posts} /></PageSection>
-  <PageSection title="Other categories">
-    <LinkList items={blogCategories.filter((c) => c.slug !== category.slug).map((c) => ({ label: c.label, href: url.blogCategory(c.slug) }))} />
-  </PageSection>
+<PageLayout title={`${category.label} | Blog | CUTT/events`} description={category.description} path={path} status={status} ogImage={category.image?.src.src} ogAlt={category.image?.alt}>
+  <PageHero h1={category.label} crumbs={crumbs} image={category.image}>{category.intro && <p>{category.intro}</p>}</PageHero>
+  {posts.length > 0 && <PageSection title="Articles"><PostList posts={posts} /></PageSection>}
+  {others.length > 0 && (
+    <PageSection title="Other categories">
+      <LinkList items={others.map((c) => ({ label: c.label, href: url.blogCategory(c.slug) }))} />
+    </PageSection>
+  )}
   <CtaBand title="Plan your event" label="Request a proposal" href={url.request} />
 </PageLayout>

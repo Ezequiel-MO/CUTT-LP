@@ -1,0 +1,39 @@
+---
+// Dark closing block: one sentence, the main button and links to the two other QUOTE/buddy pages.
+import QbIcon from './QbIcon.astro';
+
+interface Props {
+  text: string;
+  primary: { label: string; href: string };
+  links: { label: string; href: string }[];
+}
+const { text, primary, links } = Astro.props;
+---
+
+<section class="cta" id="cta" aria-labelledby="qb-cta-t">
+  <div class="wrap inner rv">
+    <h2 id="qb-cta-t">{text}</h2>
+    <p class="main"><a class="btn" href={primary.href}>{primary.label} <QbIcon name="arrow" size={18} /></a></p>
+    <ul class="links">
+      {links.map((l) => (<li><a href={l.href}>{l.label}</a></li>))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cta { background: var(--ink); color: var(--paper); padding-block: var(--space-8); }
+  .inner { display: grid; gap: var(--space-4); justify-items: start; }
+  h2 { margin: 0; max-width: 24ch; font-size: var(--step-4); line-height: 1; color: var(--paper); }
+  .main { margin: 0; max-width: none; }
+  .btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 3rem; padding: 0.75rem 1.5rem; border: 1px solid var(--alert); border-radius: 6px; background: var(--alert); color: var(--ink); font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: 1.1rem; line-height: 1; letter-spacing: 0.07em; text-transform: uppercase; text-decoration: none; transition: background-color 0.2s ease, color 0.2s ease; }
+  .btn:hover { background: var(--paper); border-color: var(--paper); }
+  .btn :global(svg) { transition: transform 0.2s ease; }
+  .btn:hover :global(svg) { transform: translateX(3px); }
+  .btn:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+  .links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+  .links li { margin: 0; }
+  .links a { color: var(--paper); font-weight: 700; text-decoration: underline; text-decoration-color: var(--alert); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+  .links a:hover { text-decoration-color: var(--paper); }
+  .links a:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .btn, .btn :global(svg) { transition: none; } .btn:hover :global(svg) { transform: none; } }
+</style>

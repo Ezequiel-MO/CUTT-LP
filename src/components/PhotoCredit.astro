@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { slug, label } = Astro.props;
-const entry = manifest.find((e) => e.file === `${slug}.jpg`);
+const entry = manifest.find((e) => e.slug === slug);
 if (!entry) throw new Error(`No manifest entry for photo "${slug}"`);
 ---
 

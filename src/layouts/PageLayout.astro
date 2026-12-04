@@ -1,27 +1,36 @@
 ---
-// Layout of every interior page (English only for now): the landing's header and footer around the page content.
-// No hreflang here: it only links / and /es/, and interior pages have no Spanish twin.
+// Layout of every interior page: the landing's header and footer around the page content, in the language of the URL (/es/ = Spanish).
+// hreflang is written by Base.astro when the page has a twin in the other language (src/lib/routes.mjs).
 import Base from './Base.astro';
 import Header from '../components/sections/Header.astro';
 import Footer from '../components/sections/Footer.astro';
 import { en } from '../i18n/en';
+import { es } from '../i18n/es';
+import { langOf } from '../lib/i18n';
 
 interface Props {
   title: string;
   description: string;
-  // Canonical path, e.g. "/programmes/incentive-travel/".
+  // Canonical path, e.g. "/programmes/incentive-travel/" or "/es/programas/viajes-de-incentivo/".
   path: string;
   status?: 'draft' | 'published';
   jsonLd?: object[];
+  // Loads the italic serif and sans of the home hero (a page that uses them opts in).
+  heroFonts?: boolean;
+  // Social preview image (a path from the site root) and its alt text; without them the page's default (src/data/og-images.ts) is used.
+  ogImage?: string;
+  ogAlt?: string;
 }
 
-const { title, description, path, status = 'draft', jsonLd = [] } = Astro.props;
+const { title, description, path, status = 'draft', jsonLd = [], heroFonts = false, ogImage, ogAlt } = Astro.props;
+const lang = langOf(Astro.url);
+const copy = lang === 'es' ? es : en;
 ---
 
-<Base copy={en} title={title} description={description} path={path} noindex={status !== 'published'} alternates={false} jsonLd={jsonLd}>
-  <Header copy={en.header} lang="en" />
+<Base copy={copy} title={title} description={description} path={path} noindex={status !== 'published'} jsonLd={jsonLd} heroFonts={heroFonts} ogImage={ogImage} ogAlt={ogAlt}>
+  <Header copy={copy.header} lang={lang} />
   <main id="main">
     <slot />
   </main>
-  <Footer copy={en.footer} lang="en" />
+  <Footer copy={copy.footer} lang={lang} />
 </Base>

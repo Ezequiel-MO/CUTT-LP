@@ -1,10 +1,10 @@
 // Layout checks on the built site, run in real Chrome with an emulated viewport.
 // Run after `npm run build`:  npm run check:layout
-// Needs /usr/bin/google-chrome; uses Node's global WebSocket (no dependencies).
+// Needs Chrome or Edge: set CHROME_PATH, or it looks in the usual places (Linux /usr/bin/google-chrome, Windows Chrome/Edge). Uses Node's global WebSocket (no dependencies).
 // To add a check, push a function onto `checks`: it receives { page, width } and
 // evaluates in the page via `run(expression)`; return a list of failure strings.
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +12,20 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const pages = ['/', '/es/'];
 const widths = [320, 360, 375, 390, 768, 1024, 1280, 1440, 1600];
+// Chrome/Edge executable: CHROME_PATH, else the first of the usual locations that exists (Linux, then Windows).
+const findChrome = () => {
+  const candidates = [
+    process.env.CHROME_PATH,
+    '/usr/bin/google-chrome',
+    'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  ].filter(Boolean);
+  const found = candidates.find((path) => existsSync(path));
+  if (!found) throw new Error('No Chrome or Edge found: set CHROME_PATH to the browser executable.');
+  return found;
+};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const within = (promise, ms, what) => {
   let timer;
@@ -1069,7 +1083,7 @@ try {
 
   measured = `base ${base}`;
   profile = mkdtempSync(join(tmpdir(), 'check-layout-'));
-  chrome = spawn('/usr/bin/google-chrome', [
+  chrome = spawn(findChrome(), [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
     '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', 'about:blank',
   ], { stdio: ['ignore', 'ignore', 'pipe'] });
