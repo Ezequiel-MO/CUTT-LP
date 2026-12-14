@@ -370,7 +370,8 @@ for (const file of files) {
   for (const m of html.matchAll(/<img\b[^>]*>/g)) {
     const tag = m[0];
     const brief = tag.slice(0, 90);
-    if (!/\salt="/.test(tag)) failures.push(`${name}: rule (k) <img> without alt: ${brief}`);
+    // An empty alt (decorative image, e.g. the blog card photo next to its title link) is valid: Astro writes it as a bare `alt`.
+    if (!/\salt(?=[\s=>/])/.test(tag)) failures.push(`${name}: rule (k) <img> without alt: ${brief}`);
     if (!/\swidth="\d+/.test(tag)) failures.push(`${name}: rule (k) <img> without width: ${brief}`);
     if (!/\sheight="\d+/.test(tag)) failures.push(`${name}: rule (k) <img> without height: ${brief}`);
     const src = tag.match(/\ssrc="([^"]*)"/);
