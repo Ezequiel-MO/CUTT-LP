@@ -18,7 +18,7 @@ export const testimonials: Testimonial[] = [
   {
     id: 't2',
     quote: "We have great faith in your recommendations, knowing that after so many collaborations you know exactly what we're looking for.",
-    by: { en: 'Executive Assistant, Nordic multinational', es: 'Asistencia de dirección, multinacional nórdica' },
+    by: { en: 'Executive Assistant, Nordic multinational', es: 'Asistente de dirección, multinacional nórdica' },
   },
   {
     id: 't3',
