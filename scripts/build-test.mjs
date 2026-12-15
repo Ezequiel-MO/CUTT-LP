@@ -13,7 +13,7 @@ const OUT = 'dist-test';
 const SITE = 'https://test.cutt.events';
 const REMOVE = ['alt', 'alt2', 'classic', 'case-studies']; // test pages and the old-site redirect page the test copy does not need
 // Files of public/ that always go (not referenced by any page). Everything else of public/ goes only if the build names it.
-const ALWAYS = ['.htaccess', 'robots.txt', 'llms.txt', 'es/llms.txt', 'favicon.ico', 'favicon.svg', 'api/send-form.php', 'api/.htaccess'];
+const ALWAYS = ['.htaccess', 'robots.txt', 'llms.txt', 'es/llms.txt', 'favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png', 'apple-touch-icon.png', 'api/send-form.php', 'api/.htaccess'];
 
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
 const slash = (p) => p.split(sep).join('/');
