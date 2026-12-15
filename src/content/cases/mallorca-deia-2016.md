@@ -12,6 +12,7 @@ images:
   - { src: "mallorca-incentive-terrace-dinner-village-views", w: 2000, label: "DEIÀ · MICHELIN-STAR DINNER", alt: "Dinner tables on a terrace with views of the village of Deià" }
   - { src: "mallorca-incentive-trike-tour-flower-pots-street", w: 2000, label: "SERRA DE TRAMUNTANA · TRIKE TOUR", alt: "Trike riders on a cobbled street lined with flower pots" }
 challenge: "Offer an exclusive, unique and different programme in just a day and a half."
+destination: "spain/mallorca"
 status: published
 sortDate: "2016-06"
 order: 14

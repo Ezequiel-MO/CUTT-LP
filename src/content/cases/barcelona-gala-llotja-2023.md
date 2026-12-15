@@ -17,6 +17,7 @@ images:
   - { src: "barcelona-gala-red-carpet-courtyard-classic-car", w: 2000, label: "BARCELONA · LA LLOTJA · RED CARPET", alt: "Red carpet leading through a stately courtyard with a classic car for guest arrivals" }
   - { src: "barcelona-gala-dinner-stage-screen-blue-lights", w: 2000, label: "BARCELONA · LA LLOTJA · GALA SETUP", alt: "Gala dinner setup with a large stage screen and blue columns of light" }
 challenge: "Make the group feel the soul of Spanish culture, from the first night to the last dance."
+destination: "spain/barcelona"
 status: published
 sortDate: "2023-04"
 order: 13

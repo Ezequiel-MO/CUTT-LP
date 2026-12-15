@@ -14,6 +14,7 @@ images:
   - { src: "mallorca-incentive-catamaran-banana-boat-paddle", w: 2400, label: "MALLORCA · CATAMARAN TRIP", alt: "View from a catamaran of a yellow banana boat, a motor boat and paddle boards on the sea off Palma" }
   - { src: "mallorca-incentive-vintage-truck-winery-garden", w: 2400, label: "MALLORCA · WINERY VISIT", alt: "Vintage white and black lorry parked under a wooden shelter in a winery garden" }
 challenge: "Coordinating all these activities so the group could enjoy every moment. This is a group that likes to be on the move all the time and wants to squeeze the most out of its time."
+destination: "spain/mallorca"
 status: published
 order: 7
 ---

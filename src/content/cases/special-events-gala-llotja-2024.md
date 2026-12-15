@@ -15,6 +15,7 @@ images:
   - { src: "barcelona-gala-dinner-arched-hall-red-lighting", w: 1000, label: "BARCELONA · GALA HALL", alt: "Gala dinner tables in a columned hall with red lighting and a large screen" }
 challenge: "To organise the interior so that the awards ceremony ran smoothly, guests could move around during dinner, and a castellers show could take place inside the hall. A full deployment of resources."
 featured: { "special-events": 3 }
+destination: "spain/barcelona"
 status: published
 sortDate: "2024-03"
 order: 11

@@ -16,6 +16,7 @@ images:
   - { src: "mallorca-meeting-garden-dinner-string-lights", w: 1000, label: "MALLORCA · GALA DINNER IN A GARDEN ESTATE", alt: "Garden with palm trees and string lights prepared for an evening event in Mallorca" }
 challenge: "Find a hotel that meets every requirement of the group: spacious rooms for a cabaret setup, natural light, high ceilings, and dinners that offer a different experience each night."
 featured: { "meetings": 1, "index": 2 }
+destination: "spain/mallorca"
 status: published
 sortDate: "2023-05"
 order: 20

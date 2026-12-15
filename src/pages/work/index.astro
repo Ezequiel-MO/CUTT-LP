@@ -9,7 +9,7 @@ import PageSection from '../../components/page/PageSection.astro';
 import WorkCard from '../../components/work/WorkCard.astro';
 import BehindTheScenes from '../../components/work/BehindTheScenes.astro';
 import { workCases } from '../../lib/cases';
-import { localEntry } from '../../lib/content';
+import { allEntries, localEntry } from '../../lib/content';
 import { langOf, tr, urlFor } from '../../lib/i18n';
 import { breadcrumbJsonLd, collectionPageJsonLd } from '../../lib/seo';
 import { heroSubtitle } from '../../lib/hero';
@@ -21,6 +21,16 @@ const page = await localEntry('pages', 'work', lang);
 const d = page.data;
 const subtitle = heroSubtitle(page.body);
 const cases = await workCases(lang);
+// Destination of each case that has one (`destination` in its file): name and relative link in the page language. workCases() already checked that every one is a published page.
+const destEntries = await allEntries('destinations', lang);
+const destOf = (id?: string) => {
+  const found = id ? destEntries.find((e) => e.id === id) : undefined;
+  return found ? { id: found.id, name: found.data.name, href: url.destination(found.id) } : undefined;
+};
+// Second filter, by destination: only the destinations with at least two cases on the page (in the order of their first case).
+const destCount = new Map<string, number>();
+for (const c of cases) if (c.data.destination) destCount.set(c.data.destination, (destCount.get(c.data.destination) ?? 0) + 1);
+const destFilters = [...destCount].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).flatMap(([id]) => { const d = destOf(id); return d ? [{ key: d.id, label: d.name }] : []; });
 const crumbs = [{ label: t('Home'), href: url.home }, { label: t('Work'), href: url.work }];
 // Filter buttons: the key is the programme key of the cases (data-programme of each card).
 const filters = [
@@ -45,9 +55,16 @@ const filters = [
           <button type="button" class="filter" data-filter={f.key} aria-pressed={f.key === 'all' ? 'true' : 'false'}>{f.label}</button>
         ))}
       </div>
+      {destFilters.length > 0 && (
+        <div class="filters filters-dest" role="group" aria-label={t('Filter the projects by destination')}>
+          {[{ key: 'all', label: t('All destinations') }, ...destFilters].map((f) => (
+            <button type="button" class="filter" data-filter-dest={f.key} aria-pressed={f.key === 'all' ? 'true' : 'false'}>{f.label}</button>
+          ))}
+        </div>
+      )}
       <h2 class="sr-only">{t('Our projects')}</h2>
       <ul class="grid" data-work-grid>
-        {cases.map((entry) => <WorkCard entry={entry} />)}
+        {cases.map((entry) => <WorkCard entry={entry} destination={destOf(entry.data.destination)} />)}
       </ul>
     </div>
   </PageSection>
@@ -61,6 +78,8 @@ const filters = [
      The hairline above separates it from the video strip, as the strip is separated from the hero. */
   :global(#case-studies) { scroll-margin-top: calc(var(--bar-h-scrolled) - var(--space-8)); border-top: var(--hairline); }
   .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-6); }
+  /* Two filter rows (type, then destination): the first one sits closer to the second. */
+  .filters:has(+ .filters-dest) { margin-bottom: var(--space-3); }
   .filter {
     appearance: none;
     border: 1px solid var(--ink);
@@ -87,17 +106,27 @@ const filters = [
 </style>
 
 <script>
-  // Filter by type without reloading. The cards keep their (chronological) order; ?programme=<key> opens the page already filtered.
+  // Two filters without reloading: by type and by destination (both must match). The cards keep their (chronological) order;
+  // ?programme=<key> and ?destination=<id> open the page already filtered.
   const root = document.querySelector<HTMLElement>('[data-work]');
   if (root) {
-    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const typeButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const destButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-filter-dest]')];
     const cards = [...root.querySelectorAll<HTMLElement>('[data-programme]')];
-    const apply = (key: string) => {
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === key)));
-      cards.forEach((c) => { c.hidden = key !== 'all' && c.dataset.programme !== key; });
+    let type = 'all';
+    let dest = 'all';
+    const apply = () => {
+      typeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === type)));
+      destButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filterDest === dest)));
+      cards.forEach((c) => { c.hidden = (type !== 'all' && c.dataset.programme !== type) || (dest !== 'all' && c.dataset.destination !== dest); });
     };
-    buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter || 'all')));
-    const wanted = new URLSearchParams(location.search).get('programme');
-    if (wanted && buttons.some((b) => b.dataset.filter === wanted)) apply(wanted);
+    typeButtons.forEach((b) => b.addEventListener('click', () => { type = b.dataset.filter || 'all'; apply(); }));
+    destButtons.forEach((b) => b.addEventListener('click', () => { dest = b.dataset.filterDest || 'all'; apply(); }));
+    const params = new URLSearchParams(location.search);
+    const wantedType = params.get('programme');
+    const wantedDest = params.get('destination');
+    if (wantedType && typeButtons.some((b) => b.dataset.filter === wantedType)) type = wantedType;
+    if (wantedDest && destButtons.some((b) => b.dataset.filterDest === wantedDest)) dest = wantedDest;
+    if (type !== 'all' || dest !== 'all') apply();
   }
 </script>

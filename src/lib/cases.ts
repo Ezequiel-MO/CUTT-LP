@@ -120,6 +120,12 @@ export async function workCases(lang: Lang = 'en') {
   if (missing.length > 0) {
     throw new Error(`/work/: every case needs a numeric "year" in src/content/cases/<case>.md (the list is sorted by year, newest first). Missing in: ${missing.join(', ')}`);
   }
+  // A case may link to its destination page (`destination`, e.g. "spain/barcelona"): that page must exist and be published, or the link would be a 404.
+  const destinations = new Map((await getCollection('destinations')).map((entry) => [entry.id, entry.data.status]));
+  const broken = shown.filter((entry) => entry.data.destination && destinations.get(entry.data.destination) !== 'published').map((entry) => `${entry.id} -> ${entry.data.destination}`);
+  if (broken.length > 0) {
+    throw new Error(`/work/: "destination" must be the id of a published destination (src/content/destinations/): ${broken.join(', ')}`);
+  }
   return newestFirst(shown);
 }
 

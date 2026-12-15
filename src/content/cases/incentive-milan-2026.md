@@ -19,6 +19,7 @@ cover:
 clips: ["milan2026-stage-setup.mp4", "milan2026-fair-table.mp4", "milan2026-gala-dinner.mp4", "milan2026-boat.mp4"]
 description: "Incentive for 140 guests from an Asian corporate client: trade-fair style hotel meeting, gala dinner at Villa Necchi and a Lake Como day, run by CUTT/events."
 challenge: "The Stramilano race closed many streets on the day of the Lake Como excursion, which complicated the departure. That same weekend Inter Milan won the Italian league, and the celebrations affected a night out: a VIP group of about 30 guests wanted to go to the Just Cavalli club, but the bus had to stop about 20 minutes away and the group walked the rest of the way through the celebrating crowds."
+destination: "italy/milan"
 status: published
 order: 6
 ---

@@ -16,6 +16,7 @@ images:
   - { src: "barcelona-incentive-harbour-dinner-long-table", w: 2000, label: "BARCELONA · PORT DINNER", alt: "Long white-clothed table for a harbour dinner with yachts moored beside it" }
   - { src: "barcelona-incentive-speedboat-tour-quayside", w: 2000, label: "BARCELONA · SPEED BOAT", alt: "Guests boarding a red and yellow speedboat tour in Barcelona harbour" }
 challenge: "Give the group the most of Barcelona's gastronomy — with a touch of adventure."
+destination: "spain/barcelona"
 status: published
 sortDate: "2017-06"
 order: 12

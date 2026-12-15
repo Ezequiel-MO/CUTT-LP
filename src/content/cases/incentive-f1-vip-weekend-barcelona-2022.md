@@ -13,6 +13,7 @@ images:
   - { src: "barcelona-incentive-f1-starting-grid-timing-tower", w: 2400, label: "BARCELONA · STARTING GRID", alt: "Cars on the starting grid in front of the timing tower and pit buildings of the circuit" }
   - { src: "barcelona-incentive-f1-group-dinner-show-restaurant", w: 2400, label: "BARCELONA · DINNER AND SHOW", alt: "Guests seated at tables under hanging lamps and timber beams at a restaurant dinner with a show" }
 challenge: "Leaving the circuit without queuing for more than an hour to get out of the car park. The VIP car park is very close to the VIP area, but it sits on the inner side of the circuit, so cars can only leave after everyone from the outer car parks has gone. Our solution was to extend the suite rental and catering by one extra hour. Guests relaxed with snacks and drinks after the race until the car park emptied, and the transfer back to the city was much quicker and easier."
+destination: "spain/barcelona"
 status: published
 order: 8
 ---

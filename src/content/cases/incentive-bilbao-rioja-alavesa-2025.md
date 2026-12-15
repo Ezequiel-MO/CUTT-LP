@@ -19,6 +19,7 @@ images:
   - { src: "bilbao-incentive-beamed-hall-bunting-round-tables", w: 1470, label: "BILBAO · BRANDED DINNER", alt: "Rustic hall with exposed timber beams, blue and orange bunting and round tables set for dinner" }
   - { src: "bilbao-incentive-marquee-long-table-flowers", w: 620, label: "BILBAO · GARDEN MARQUEE", alt: "Long table with wild-flower centrepieces and wooden chairs inside a garden marquee" }
 featured: { "incentive": 2 }
+destination: "spain/bilbao"
 status: published
 order: 9
 ---

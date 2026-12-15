@@ -14,6 +14,7 @@ images:
   - { src: "barcelona-gala-vaulted-hall-balcony-lighting", w: 1000, label: "BARCELONA · GOTHIC VAULTS", alt: "Vaulted historic hall with a balcony lit in blue and orange for a gala" }
   - { src: "barcelona-gala-dinner-blue-lit-hall", w: 1000, label: "BARCELONA · GALA DINNER", alt: "Round gala tables under blue uplighting in a vaulted historic hall in Barcelona" }
 challenge: "In this venue, the real challenge is getting there: it is in the old town, where coaches cannot go. On this occasion, the group walked about 10 minutes, all dressed in white and ready to have a good time. In other cases, it can be solved with smaller vehicles."
+destination: "spain/barcelona"
 status: published
 sortDate: "2023-10"
 order: 13

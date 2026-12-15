@@ -17,6 +17,7 @@ images:
   - { src: "barcelona-incentive-photocall-wine-barrels", w: 1470, label: "CODORNÍU · PHOTOCALL", alt: "Photocall with a white bench, paper lanterns and flowers in front of a wall of lit wine barrels" }
 challenge: "Turn a historic winery cellar into a summer fair, without losing the elegance of the venue."
 featured: { "incentive": 1, "special-events": 1, "index": 1 }
+destination: "spain/barcelona"
 status: published
 order: 10
 ---

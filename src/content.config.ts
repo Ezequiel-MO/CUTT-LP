@@ -168,6 +168,9 @@ const cases = defineCollection({
       date: z.string().optional(),
       // Destination slugs (requestSlug of the destinations, e.g. "barcelona") whose city page lists this case under "Our work".
       city: z.array(z.string()).default([]),
+      // Destination page this case links to from its card on /work/ ("Explore Milan →"): the id of a PUBLISHED destination, e.g. "spain/barcelona" or "italy/milan".
+      // Leave it out when the case has no clear destination page (the card then has no link). workCases() fails the build if the id does not exist.
+      destination: z.string().optional(),
       // Optional split inside Meetings & congresses: the meetings we organise, or the groups of delegates at international congresses.
       subprogramme: z.enum(['meetings', 'congress-groups']).optional(),
       // One programme or several.

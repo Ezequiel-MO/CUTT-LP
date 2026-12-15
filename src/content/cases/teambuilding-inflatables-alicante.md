@@ -13,6 +13,7 @@ images:
   - { src: "alicante-team-building-inflatable-football-basketball", w: 2000, label: "ALICANTE · INFLATABLE FOOTBALL & BASKETBALL", alt: "Participants playing football on a lawn next to an inflatable basketball hoop" }
   - { src: "alicante-team-building-sumo-wrestling-lawn", w: 2000, label: "ALICANTE · SUMO", alt: "Two participants in orange inflatable sumo suits wrestling on a red circle" }
 featured: { "team-building": 3 }
+destination: "spain/alicante"
 status: published
 sortDate: "2014-06"
 order: 32

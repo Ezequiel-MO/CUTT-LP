@@ -12,6 +12,7 @@ images:
   - { src: "barcelona-team-building-castellers-explanation-park", w: 1000, label: "BARCELONA · POBLE ESPANYOL · LEARNING THE CASTELLERS' WORLD", alt: "Instructors in grey shirts explaining human tower technique to a group in a park" }
   - { src: "barcelona-team-building-casteller-child-tower-top", w: 1000, label: "BARCELONA · POBLE ESPANYOL · A CASTELL RISES", alt: "Child at the top of a human tower against a clear blue sky" }
   - { src: "barcelona-team-building-large-group-portrait-park", w: 1000, label: "BARCELONA · POBLE ESPANYOL · THE WHOLE GROUP", alt: "Large group portrait of participants in grey and coloured shirts on a park path" }
+destination: "spain/barcelona"
 status: published
 sortDate: "2019-06"
 order: 33

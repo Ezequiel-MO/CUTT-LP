@@ -13,9 +13,11 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   entry: CollectionEntry<'cases'>;
+  // The destination page of the case (name and relative link), when the case has one: drawn as "Explore Milan →" at the end of the mono line.
+  destination?: { id: string; name: string; href: string };
 }
 
-const { entry } = Astro.props;
+const { entry, destination } = Astro.props;
 const d = entry.data;
 const lang = langOf(Astro.url);
 const t = tr(lang);
@@ -26,7 +28,7 @@ const hasMore = rest.length > 0 || Boolean(d.challenge);
 const id = `case-${entry.id}`;
 ---
 
-<li class="card" data-card data-programme={type.key} data-more={hasMore ? '' : undefined}>
+<li class="card" data-card data-programme={type.key} data-destination={destination?.id} data-more={hasMore ? '' : undefined}>
   {d.images.length > 0 && (
     <PhotoCarousel
       images={caseSlides(d.images)}
@@ -46,7 +48,7 @@ const id = `case-${entry.id}`;
   )}
   <p class="kind"><span class={`type-tag t-${type.type}`}>{type.label}</span></p>
   <h3>{d.title}</h3>
-  <p class="meta">{line}</p>
+  <p class="meta">{line}{destination && (<>{' '}<a class="dest" href={destination.href}>{t('Explore')} {destination.name} <span aria-hidden="true">→</span></a></>)}</p>
   <div class="body">
     <p class="text clamp" data-clamp>{first}</p>
     <div class="extra" id={`${id}-more`}>
@@ -87,6 +89,10 @@ const id = `case-${entry.id}`;
     text-transform: uppercase;
     color: var(--steel-dark);
   }
+  /* Discreet secondary link, same look as the other mono links of the site (orange text, line on hover). It wraps as one piece. */
+  .dest { white-space: nowrap; color: var(--alert-text); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s ease; }
+  .dest:hover, .dest:focus-visible { border-bottom-color: var(--alert); }
+  .dest:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   h3 {
     margin: var(--space-2) 0 var(--space-2);
     min-height: calc(2 * 1.1em);

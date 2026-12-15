@@ -12,6 +12,7 @@ images:
   - { src: "barcelona-meeting-delegate-registration-signs", w: 1000, label: "BARCELONA · DELEGATES REGISTRATION SIGNS", alt: "Registration desk signs split alphabetically for delegates at a congress in Barcelona" }
 challenge: "Design all the material the conference needed and print it on time. We did it all in-house, with no outsourcing, to save the client extra costs."
 featured: { "meetings": 3 }
+destination: "spain/barcelona"
 status: published
 sortDate: "2018-09"
 order: 23
