@@ -11,6 +11,8 @@ import { es } from '../i18n/es';
 import { Image } from 'astro:assets';
 import WhatWeDo from '../components/home/WhatWeDo.astro';
 import WhyCutt from '../components/home/WhyCutt.astro';
+import Testimonials from '../components/Testimonials.astro';
+import { homeTestimonials } from '../data/testimonials';
 import QuoteBuddyStrip from '../components/home/QuoteBuddyStrip.astro';
 import ContactStrip from '../components/home/ContactStrip.astro';
 import WhereWeWork from '../components/home/WhereWeWork.astro';
@@ -119,6 +121,7 @@ const stripDestinations = [
     {/* Home sections under the board, in this order. Each one uses its own .wrap, so they sit outside .home-wrap (closed above). */}
     <WhatWeDo />
     <WhyCutt />
+    <Testimonials ids={homeTestimonials} />
     <QuoteBuddyStrip />
     <ContactStrip text={t('Got a date and a city in mind? We acknowledge every enquiry within 24 hours, by email or WhatsApp.')} />
     <WhereWeWork />

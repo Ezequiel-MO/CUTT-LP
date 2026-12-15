@@ -1,0 +1,46 @@
+---
+// Client testimonials: one card per quote (quote, signature underneath), no photos or avatars, no carousel.
+// The texts live in src/data/testimonials.ts. The quotes stay in English on the /es/ pages; only the title and the signatures are translated.
+// Deliberately no schema.org Review markup.
+import PageSection from './page/PageSection.astro';
+import { testimonials } from '../data/testimonials';
+import { langOf, tr, pick } from '../lib/i18n';
+
+interface Props {
+  ids: string[];
+  id?: string;
+}
+
+const { ids, id = 'testimonials' } = Astro.props;
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const items = ids.map((i) => testimonials.find((x) => x.id === i)).filter((x): x is NonNullable<typeof x> => Boolean(x));
+---
+
+<PageSection title={t('What our clients say')} id={id}>
+  <div slot="wide">
+    <ul class={`cards n${items.length}`}>
+      {items.map((item) => (
+        <li>
+          <figure>
+            <blockquote lang="en"><p>{item.quote}</p></blockquote>
+            <figcaption>{pick(lang, item.by)}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </div>
+</PageSection>
+
+<style>
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-6); }
+  @media (min-width: 56rem) {
+    .cards.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cards.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .cards > li { border-top: var(--hairline); padding-top: var(--space-3); min-width: 0; }
+  figure { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); height: 100%; }
+  blockquote { margin: 0; padding: 0; }
+  blockquote p { margin: 0; max-width: none; font-size: 1.05rem; line-height: 1.5; font-style: italic; text-align: left; hyphens: none; overflow-wrap: break-word; }
+  figcaption { margin-top: auto; font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.72rem; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; color: var(--steel-dark); overflow-wrap: break-word; }
+</style>

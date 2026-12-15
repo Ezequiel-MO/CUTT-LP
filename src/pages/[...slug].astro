@@ -34,6 +34,8 @@ import { qbClientFor } from '../data/quote-buddy-client';
 import ClientView from '../components/qb/ClientView.astro';
 import QuoteBuddyLanding from '../components/qb/QuoteBuddyLanding.astro';
 import { qbViewFor } from '../data/quote-buddy-view';
+import Testimonials from '../components/Testimonials.astro';
+import { agenciesTestimonials } from '../data/testimonials';
 
 export async function getStaticPaths() {
   const entries = (await allEntries('pages')).filter((e) => e.data.template !== 'hub');
@@ -121,6 +123,7 @@ const textHeroSubtitle = d.template === 'team' ? (lang === 'es' ? teamIntroEs : 
         <p>{t('Present our proposals as your own: add your logo, your colours and your prices, and export a PDF for your client.')}</p>
         <p><a class="hall-action" href={url.quoteBuddy}>{t('See how it works')}</a></p>
       </PageSection>
+      <Testimonials ids={agenciesTestimonials} />
       <PageSection title={t('Agency conditions')}><p><Txt text={d.conditions ?? ''} /></p></PageSection>
       <CtaBand title={t('Start with a brief')} label={t('Request a proposal')} href={url.request} />
     </>

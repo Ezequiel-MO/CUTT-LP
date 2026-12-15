@@ -10,6 +10,7 @@ export const home: Record<string, string> = {
   'Every proposal comes from our own system, QUOTE/buddy.': 'Cada propuesta sale de nuestro propio sistema, QUOTE/buddy.',
   'Discover QUOTE/buddy': 'Descubre QUOTE/buddy',
   'Want something like this for your group?': '¿Quieres algo así para tu grupo?',
+  'What our clients say': 'Lo que dicen nuestros clientes',
   'End of page': 'Final de la página',
   Contact: 'Contacto',
   'What we do': 'Qué hacemos',
