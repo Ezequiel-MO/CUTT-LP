@@ -1,0 +1,72 @@
+---
+// The featured article of the blog index: always the newest by `date` (the page picks it, nothing is marked by hand). A big photo (half of the row on a desktop,
+// stacked on a phone), then category, title, date, a short summary and "Read article →". The photo is the article's `image` (3:2, cropped, never stretched);
+// an article with no photo gets the quiet dark cover with the brand slash, at the same big size as the photo (same look as the cards of PostList).
+// The summary is the article's own `description`; with none, the first paragraph cut at a sentence end near 30 words. Nothing is written or rewritten here.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Txt from '../Txt.astro';
+import { blogCategories } from '../../lib/content';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  // Link of the article ("/blog/<id>/"). The caller gives it, so the Spanish index can point to the English article.
+  href: string;
+  // UI texts of the page language ("Read article →").
+  readLabel: string;
+  // The language of the article text (the article itself is only in English for now).
+  textLang?: string;
+  // lang of the button text when it differs from the article text.
+  uiLang?: string;
+}
+
+const { post, href, readLabel, textLang = 'en', uiLang } = Astro.props;
+const d = post.data;
+const category = blogCategories.find((c) => c.slug === d.category)?.label ?? d.category;
+const when = d.date.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+
+// First paragraph, cut at the last sentence end within about 30 words (only used when the article has no description).
+function fromBody(body: string | undefined) {
+  const first = (body ?? '').split(/\n\s*\n/).find((p) => p.trim() && !p.trim().startsWith('#'));
+  const text = (first ?? '').replace(/<[^>]+>/g, '').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim();
+  const words = text.split(' ');
+  if (words.length <= 30) return text;
+  const cut = words.slice(0, 30).join(' ');
+  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
+  return end > 0 ? cut.slice(0, end + 1) : text.split(/(?<=[.!?])\s/)[0];
+}
+const summary = d.description?.trim() || fromBody(post.body);
+---
+
+<article class="featured" lang={textLang}>
+  {d.image ? (
+    <a class="photo" href={href} tabindex="-1" aria-hidden="true">
+      <Image src={d.image.src} alt="" widths={[640, 960, 1280]} sizes="(min-width: 56rem) 48vw, 92vw" loading="eager" />
+    </a>
+  ) : (
+    <a class="photo cover" href={href} tabindex="-1" aria-hidden="true"><span class="slash">/</span></a>
+  )}
+  <div class="text">
+    <p class="label meta">{category}</p>
+    <h3><a href={href}><Txt text={d.h1} /></a></h3>
+    <p class="label meta"><time datetime={d.date.toISOString().slice(0, 10)}>{when}</time> · <Txt text={d.readingTime} /></p>
+    <p class="summary"><Txt text={summary} /></p>
+    <p class="read"><a class="hall-action" href={href} lang={uiLang}>{readLabel}</a></p>
+  </div>
+</article>
+
+<style>
+  .featured { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4) var(--space-6); align-items: center; }
+  .photo { display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 6px; background: color-mix(in srgb, var(--steel) 22%, var(--hall)); }
+  .photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cover { position: relative; display: grid; place-items: center; background: var(--ink); }
+  .slash { font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: clamp(8rem, 22vw, 14rem); line-height: 1; color: var(--alert); transform: skewX(-8deg); }
+  .text { min-width: 0; }
+  .meta { color: var(--muted); margin: 0; }
+  h3 { font-size: var(--step-2, var(--step-1)); line-height: 1.12; margin: var(--space-2) 0 var(--space-2); overflow-wrap: break-word; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { text-decoration: underline; }
+  .summary { margin: var(--space-3) 0 0; max-width: 46ch; }
+  .read { margin: var(--space-4) 0 0; }
+  @media (min-width: 56rem) { .featured { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

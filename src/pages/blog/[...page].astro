@@ -1,18 +1,21 @@
 ---
-// Blog index: category links, a grid of posts and pagination (/blog/, /blog/2/, …).
+// Blog index: the featured article (the newest one, first page only), the grid of the other posts with pagination (/blog/, /blog/2/, …) and, last, the category links.
 import { getEntry, render } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
 import PageLayout from '../../layouts/PageLayout.astro';
 import PageHero from '../../components/page/PageHero.astro';
 import PageSection from '../../components/page/PageSection.astro';
 import PostList from '../../components/page/PostList.astro';
+import FeaturedPost from '../../components/page/FeaturedPost.astro';
 import LinkList from '../../components/page/LinkList.astro';
 import CtaBand from '../../components/page/CtaBand.astro';
 import { listableEntries, blogCategoriesInUse, url } from '../../lib/content';
 
+// Newest first. The first one is the featured article; the list (and its pages) starts at the next one, so the featured article is never repeated.
+// (getStaticPaths cannot use anything declared outside it, so the sort is written twice.)
 export const getStaticPaths = (async ({ paginate }) => {
-  const posts = (await listableEntries('blog')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-  return paginate(posts, { pageSize: 9 });
+  const [, ...rest] = (await listableEntries('blog')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  return paginate(rest, { pageSize: 9 });
 }) satisfies GetStaticPaths;
 
 const { page: list } = Astro.props;
@@ -23,15 +26,18 @@ const path = list.currentPage === 1 ? url.blog : `${url.blog}${list.currentPage}
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Blog', href: url.blog }];
 // Only the categories that have articles are linked (an empty one comes back with its first article).
 const categories = await blogCategoriesInUse();
+// The featured article only shows on the first page.
+const featured = list.currentPage === 1 ? (await listableEntries('blog')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime())[0] : undefined;
 ---
 
 <PageLayout title={d.title} description={d.description} path={path} status={d.status} ogImage={d.image?.src.src} ogAlt={d.image?.alt}>
   <PageHero h1={d.h1} crumbs={crumbs} image={d.image}><Content /></PageHero>
-  {categories.length > 0 && (
-    <PageSection title="Categories">
-      <LinkList items={categories.map((c) => ({ label: c.label, href: url.blogCategory(c.slug) }))} />
+  {featured && (
+    <PageSection title="Featured" id="featured">
+      <div slot="wide"><FeaturedPost post={featured} href={url.blogPost(featured.id)} readLabel="Read article →" /></div>
     </PageSection>
   )}
+  {list.data.length > 0 && (
   <PageSection title="Latest articles">
     <PostList posts={list.data} />
     {(list.url.prev || list.url.next) && (
@@ -42,6 +48,12 @@ const categories = await blogCategoriesInUse();
       </nav>
     )}
   </PageSection>
+  )}
+  {categories.length > 0 && (
+    <PageSection title="Categories">
+      <LinkList items={categories.map((c) => ({ label: c.label, href: url.blogCategory(c.slug) }))} />
+    </PageSection>
+  )}
   <CtaBand title="Plan your event" label="Request a proposal" href={url.request} />
 </PageLayout>
 

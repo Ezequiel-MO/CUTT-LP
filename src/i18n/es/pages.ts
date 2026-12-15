@@ -117,6 +117,8 @@ export const pages: Record<string, string> = {
   'Where to next': 'Qué ver a continuación',
   'Our work': 'Nuestros proyectos',
   'Latest articles': 'Últimos artículos',
+  Featured: 'Destacado',
+  'Read article →': 'Leer artículo →',
   'Our articles are currently available in English.': 'De momento, nuestros artículos solo están disponibles en inglés.',
   'Read the blog in English': 'Leer el blog en inglés',
   'Plan your event': 'Planifica tu evento',
