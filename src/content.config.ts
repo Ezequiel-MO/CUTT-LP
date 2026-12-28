@@ -270,6 +270,16 @@ const pages = defineCollection({
       ways: z.array(card).optional(),
       waysNote: z.string().optional(),
       proposalStep: z.string().optional(),
+      // /for-agencies/ (every block of the page is written in its file, in each language): the trust line under the hero button, the text of the Brief step, and the blocks
+      // "Pricing…", "Your client stays yours", "One contact…", "On site…", "From our work" (a case of /work/ with a link to it) and "Credentials" (the FAQ is `faq`).
+      heroNote: z.string().optional(),
+      briefStep: z.string().optional(),
+      pricing: z.object({ title: z.string(), intro: z.string(), cards: z.array(card) }).optional(),
+      stays: z.object({ title: z.string(), points: z.array(z.string()) }).optional(),
+      oneContact: z.object({ title: z.string(), paragraphs: z.array(z.string()) }).optional(),
+      onSite: z.object({ title: z.string(), paragraphs: z.array(z.string()) }).optional(),
+      fromWork: z.object({ title: z.string(), caseTitle: z.string(), label: z.string(), text: z.string(), linkLabel: z.string() }).optional(),
+      credentials: z.object({ title: z.string(), license: z.string(), member: z.string() }).optional(),
       // Legal pages: the date of the "Last updated" line (e.g. "December 2026").
       updated: z.string().optional(),
     }),

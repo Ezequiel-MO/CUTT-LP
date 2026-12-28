@@ -13,9 +13,11 @@ interface Props {
   titleLine2?: string;
   subtitle?: string;
   cta?: { label: string; href: string };
+  // Optional line of trust under the button (/for-agencies/): small, quiet, mono.
+  note?: string;
 }
 
-const { eyebrow, titleLine1, titleLine2, subtitle, cta } = Astro.props;
+const { eyebrow, titleLine1, titleLine2, subtitle, cta, note } = Astro.props;
 ---
 
 <section class="hero-light" aria-labelledby="text-hero-title">
@@ -27,6 +29,7 @@ const { eyebrow, titleLine1, titleLine2, subtitle, cta } = Astro.props;
     </h1>
     {subtitle && <p class="subtitle">{subtitle}</p>}
     {cta && <p class="cta"><a class="btn" href={cta.href}>{cta.label}</a></p>}
+    {note && <p class="note">{note}</p>}
   </div>
   <div class="rule" aria-hidden="true"></div>
 </section>
@@ -81,6 +84,9 @@ const { eyebrow, titleLine1, titleLine2, subtitle, cta } = Astro.props;
     color: var(--ink);
   }
 
+
+  /* The trust line under the button. */
+  .note { margin: var(--space-3) 0 0; max-width: none; font-family: var(--font-mono), ui-monospace, monospace; font-weight: 500; font-size: 0.74rem; line-height: 1.5; letter-spacing: 0.08em; text-transform: uppercase; color: var(--steel-dark); }
 
   /* The optional button (same orange button as the photo hero). */
   .cta { margin: var(--space-4) 0 0; max-width: none; }

@@ -7,6 +7,7 @@ import PageLayout from '../../layouts/PageLayout.astro';
 import TextHero from '../../components/TextHero.astro';
 import PageSection from '../../components/page/PageSection.astro';
 import WorkCard from '../../components/work/WorkCard.astro';
+import AgencyStrip from '../../components/home/AgencyStrip.astro';
 import BehindTheScenes from '../../components/work/BehindTheScenes.astro';
 import { workCases } from '../../lib/cases';
 import { allEntries, localEntry } from '../../lib/content';
@@ -69,6 +70,8 @@ const filters = [
     </div>
   </PageSection>
 
+  {/* Link to /for-agencies/, at the end of the page (this page has no closing call to action). */}
+  <AgencyStrip />
 </PageLayout>
 
 <style>

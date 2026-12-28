@@ -203,14 +203,14 @@ export const en: LandingCopy = {
       },
       {
         title: 'Incentive houses',
-        body: 'Programmes for groups of 20 to 650 participants in cities such as Barcelona, Madrid, Bilbao or Milan, built around exclusive experiences and flawless logistics.',
+        body: 'Programmes for groups of 20 to 600+ participants in Spain and Europe, in cities such as Barcelona, Madrid, Bilbao or Milan, built around exclusive experiences and flawless logistics.',
       },
       {
         title: 'Corporate planners',
-        body: 'From executive board meetings to international conferences, with event websites, registration and hybrid formats when you need them.',
+        body: 'From executive board meetings to international conferences, with event websites, online registration with card payment and hybrid formats when you need them.',
       },
     ],
-    link: { label: 'See how we work with agencies', href: href.agencies },
+    link: { label: 'See our work', href: href.cases },
   },
   services: {
     h2: 'Four ways we bring your event to life in Spain',

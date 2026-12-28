@@ -47,7 +47,7 @@ const steps = qb.steps.map((s, i) => ({ icon: L.flow.icons[i], title: s.title, b
 <WayCards
   title={L.ways.title}
   cards={[
-    { icon: 'agency', title: L.ways.agencies.title, bullets: L.ways.agencies.bullets, link: { label: qb.agencyHelp.link, href: url.agencies } },
+    { icon: 'agency', title: L.ways.ourView.title, bullets: L.ways.ourView.bullets, link: { label: L.ways.ourView.button, href: url.quoteBuddyView } },
     { icon: 'client', title: L.ways.clients.title, bullets: L.ways.clients.bullets, link: { label: qb.client.button, href: url.quoteBuddyClient } },
   ]}
 />

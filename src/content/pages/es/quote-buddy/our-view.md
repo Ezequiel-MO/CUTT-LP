@@ -1,9 +1,9 @@
 ---
-title: "QUOTE/buddy Nuestra visión: cómo la creamos | CUTT/events"
-description: "QUOTE/buddy nuestra visión: cómo construye nuestro equipo tu propuesta, del primer brief a la factura final, en un solo sistema. Así trabajamos en CUTT/events."
-h1: "Nuestra visión del trabajo: cómo creamos tu propuesta"
+title: "Cómo usamos QUOTE/buddy | CUTT/events"
+description: "Esta página está en construcción. Pronto mostraremos cómo usa nuestro equipo QUOTE/buddy para diseñar, presupuestar y gestionar cada proyecto."
+h1: "Cómo usamos QUOTE/buddy"
 status: "draft"
 template: "quotebuddyview"
 ---
 
-Una mirada entre bastidores al sistema que usa nuestro equipo para planificar, presupuestar y ejecutar cada proyecto.
+Esta página está en construcción. Pronto mostraremos cómo usa nuestro equipo QUOTE/buddy para diseñar, presupuestar y gestionar cada proyecto.

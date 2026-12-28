@@ -202,14 +202,14 @@ export const es: LandingCopy = {
       },
       {
         title: 'Empresas de incentivos',
-        body: 'Programas para grupos de 20 a 650 participantes en ciudades como Barcelona, Madrid, Bilbao o Milán, con experiencias exclusivas y una logística impecable.',
+        body: 'Programas para grupos de 20 a más de 600 participantes en España y Europa, en ciudades como Barcelona, Madrid, Bilbao o Milán, con experiencias exclusivas y una logística impecable.',
       },
       {
         title: 'Planificadores corporativos',
-        body: 'Desde consejos de dirección hasta conferencias internacionales, con web del evento, registro y formatos híbridos cuando los necesites.',
+        body: 'Desde consejos de dirección hasta conferencias internacionales, con web del evento, inscripción online con pago con tarjeta y formatos híbridos cuando los necesites.',
       },
     ],
-    link: { label: 'Cómo trabajamos con agencias', href: href.agencies },
+    link: { label: 'Ver nuestros proyectos', href: href.cases },
   },
   services: {
     more: { label: 'Todos los programas', href: '/programmes/' },

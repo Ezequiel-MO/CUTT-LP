@@ -9,7 +9,9 @@ export interface ViewStep {
 export const qbView = {
   heroEyebrow: 'QUOTE/BUDDY · OUR VIEW',
   crumb: 'Our view',
-  subtitle: 'A look behind the scenes at the system our team uses to plan, quote and run every project.',
+  // The page is under construction: these are the only texts it shows (the rest of this file is the earlier draft, kept for when the page comes back).
+  subtitle: 'This page is under construction. Soon we will show how our team uses QUOTE/buddy to design, quote and run every project.',
+  actions: { client: 'See the client view', request: 'Request a proposal' },
   intro: 'The proposal you receive is the result of a lot of work in the QUOTE/buddy back office. This is how our team goes from a first brief to a finished programme, a budget and, in the end, your invoice.',
   steps: [
     { title: 'Open the project', text: 'Every project starts with the client, the dates, the number of guests and a person in charge at CUTT.' },
@@ -30,9 +32,10 @@ export const qbView = {
 };
 
 export const qbViewEs: typeof qbView = {
-  heroEyebrow: 'QUOTE/BUDDY · NUESTRA VISIÓN DEL TRABAJO',
-  crumb: 'Nuestra visión del trabajo',
-  subtitle: 'Una mirada entre bastidores al sistema que usa nuestro equipo para planificar, presupuestar y ejecutar cada proyecto.',
+  heroEyebrow: 'QUOTE/BUDDY · NUESTRA VISTA',
+  crumb: 'Nuestra vista',
+  subtitle: 'Esta página está en construcción. Pronto mostraremos cómo usa nuestro equipo QUOTE/buddy para diseñar, presupuestar y gestionar cada proyecto.',
+  actions: { client: 'Ver la vista de cliente', request: 'Solicitar propuesta' },
   intro: 'La propuesta que recibes es el resultado de mucho trabajo en el back office de QUOTE/buddy. Así pasa nuestro equipo de un primer brief a un programa terminado, un presupuesto y, al final, tu factura.',
   steps: [
     { title: 'Abrimos el proyecto', text: 'Todo proyecto empieza con el cliente, las fechas, el número de invitados y una persona responsable en CUTT.' },

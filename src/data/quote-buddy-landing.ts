@@ -5,7 +5,7 @@ export interface Landing {
   stats: { icon: 'logo' | 'language' | 'margin' | 'format'; label: string }[];
   ways: {
     title: string;
-    agencies: { title: string; bullets: string[] };
+    ourView: { title: string; bullets: string[]; button: string };
     clients: { title: string; bullets: string[] };
   };
   flow: { icons: ('brief' | 'programme' | 'quote' | 'check')[]; bodies: string[] };
@@ -22,7 +22,7 @@ export const landing: Landing = {
   ],
   ways: {
     title: 'Two ways to use it',
-    agencies: { title: 'Agencies', bullets: ['Your logo and colours', 'Your concepts and prices', 'A PDF under your name'] },
+    ourView: { title: 'Our view', bullets: ['Programme and suppliers', 'Itemised quote and payments', 'Invoicing from the same quote'], button: 'How we use it' },
     clients: { title: 'Clients', bullets: ['Compare the options', 'Build your own budget', 'Talk to your project manager'] },
   },
   flow: {
@@ -64,7 +64,7 @@ export const landingEs: Landing = {
   ],
   ways: {
     title: 'Dos formas de usarlo',
-    agencies: { title: 'Agencias', bullets: ['Tu logo y tus colores', 'Tus conceptos y precios', 'Un PDF con tu nombre'] },
+    ourView: { title: 'Nuestra vista', bullets: ['Programa y proveedores', 'Presupuesto desglosado y pagos', 'Facturación desde el mismo presupuesto'], button: 'Cómo lo usamos' },
     clients: { title: 'Clientes', bullets: ['Compara las opciones', 'Construye tu presupuesto', 'Habla con tu project manager'] },
   },
   flow: {

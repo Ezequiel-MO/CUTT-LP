@@ -35,6 +35,9 @@ import ClientView from '../components/qb/ClientView.astro';
 import QuoteBuddyLanding from '../components/qb/QuoteBuddyLanding.astro';
 import { qbViewFor } from '../data/quote-buddy-view';
 import Testimonials from '../components/Testimonials.astro';
+import DuoList from '../components/page/DuoList.astro';
+import CaseTeaser from '../components/page/CaseTeaser.astro';
+import AgencyStrip from '../components/home/AgencyStrip.astro';
 import { agenciesTestimonials } from '../data/testimonials';
 
 export async function getStaticPaths() {
@@ -75,20 +78,20 @@ let qbcN = 0;
 const qbcGroups = qbc.groups.map((g) => ({ ...g, steps: g.steps.map((s) => ({ ...s, n: ++qbcN })) }));
 const clientLd = d.template === 'quotebuddyclient' ? howToJsonLd({ name: d.h1, description: qbc.subtitle, steps: qbcGroups.flatMap((g) => g.steps).map((s) => ({ name: s.title, text: s.text })) }, lang) : [];
 // /quote-buddy/our-view/: its HowTo lists the seven steps.
-const viewLd = d.template === 'quotebuddyview' ? howToJsonLd({ name: d.h1, description: qbv.subtitle, steps: qbv.steps.map((s) => ({ name: s.title, text: s.text })) }, lang) : [];
+const viewLd: object[] = [];
 // /team/, /for-agencies/, /request-a-proposal/ and /contact/ open with the text hero of the programme pages (no big photo): the eyebrow differs.
 // /team/ and /for-agencies/ put the photo strip (flip row) under it; /for-agencies/ also has the "Request a proposal" button.
 const textHeroEyebrow = { team: t('OUR TEAM'), agencies: t('FOR AGENCIES'), request: t('REQUEST A PROPOSAL'), contact: t('CONTACT'), quotebuddy: quoteBuddy.heroEyebrow, quotebuddyclient: qbc.heroEyebrow, quotebuddyview: qbv.heroEyebrow } as const;
 const textHero = d.template === 'team' || d.template === 'agencies' || d.template === 'quotebuddy' || d.template === 'quotebuddyclient' || d.template === 'quotebuddyview' || d.template === 'request' || d.template === 'contact';
 // The intro of /request-a-proposal/ is the body of its file (the hero subtitle); /team/ has its own intro in src/data/team.ts.
 const requestIntro = d.template === 'request' ? entry.body?.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').trim() : undefined;
-const textHeroSubtitle = d.template === 'team' ? (lang === 'es' ? teamIntroEs : teamIntro) : d.template === 'quotebuddyclient' ? qbc.subtitle : d.template === 'quotebuddyview' ? qbv.subtitle : d.template === 'agencies' || d.template === 'quotebuddy' ? heroSubtitle(entry.body) : requestIntro;
+const textHeroSubtitle = d.template === 'team' ? (lang === 'es' ? teamIntroEs : teamIntro) : d.template === 'quotebuddyclient' ? qbc.subtitle : d.template === 'quotebuddyview' ? qbv.subtitle : d.template === 'agencies' ? heroSubtitle(entry.body, true) : d.template === 'quotebuddy' ? heroSubtitle(entry.body) : requestIntro;
 ---
 
-<PageLayout title={d.title} description={d.description} path={path} status={status} jsonLd={[...(textHero ? breadcrumbJsonLd(crumbs, Astro.site!, lang) : []), ...(d.template === 'contact' ? contactPageJsonLd(path, Astro.site!, lang) : []), ...peopleLd, ...(d.template === 'team' || d.template === 'quotebuddy' || d.template === 'quotebuddyclient' || d.template === 'quotebuddyview' ? faqJsonLd(d.faq, status, lang) : []), ...clientLd, ...viewLd]} heroFonts={textHero}>
+<PageLayout title={d.title} description={d.description} path={path} status={status} jsonLd={[...(textHero ? breadcrumbJsonLd(crumbs, Astro.site!, lang) : []), ...(d.template === 'contact' ? contactPageJsonLd(path, Astro.site!, lang) : []), ...peopleLd, ...(d.template === 'team' || d.template === 'agencies' || d.template === 'quotebuddy' || d.template === 'quotebuddyclient' || d.template === 'quotebuddyview' ? faqJsonLd(d.faq, status, lang) : []), ...clientLd, ...viewLd]} heroFonts={textHero}>
   {textHero ? (
     <>
-      {d.template !== 'quotebuddy' && <TextHero eyebrow={textHeroEyebrow[d.template as keyof typeof textHeroEyebrow]} titleLine1={d.h1} subtitle={textHeroSubtitle} cta={d.template === 'agencies' || d.template === 'quotebuddy' || d.template === 'quotebuddyclient' ? { label: t('Request a proposal'), href: url.request } : undefined} />}
+      {d.template !== 'quotebuddy' && <TextHero eyebrow={textHeroEyebrow[d.template as keyof typeof textHeroEyebrow]} titleLine1={d.h1} subtitle={textHeroSubtitle} cta={d.template === 'agencies' || d.template === 'quotebuddy' || d.template === 'quotebuddyclient' ? { label: t('Request a proposal'), href: url.request } : undefined} note={d.template === 'agencies' ? d.heroNote : undefined} />}
       {d.template === 'team' && <DarkBand><PhotoFlapRow team /></DarkBand>}
       {d.template === 'agencies' && <DarkBand><PhotoFlapRow photos={agenciesFlapPhotos} /></DarkBand>}
     </>
@@ -113,18 +116,26 @@ const textHeroSubtitle = d.template === 'team' ? (lang === 'es' ? teamIntroEs : 
         <PageSection title={t('Two ways to work with us')}>
           <CardGrid items={d.ways ?? []} max={2} />
           {d.waysNote && <p>{d.waysNote}</p>}
-          <p><a class="hall-action" href={url.quoteBuddy}>{t('See how QUOTE/buddy works')}</a></p>
         </PageSection>
       )}
-      <PageSection title={t('How it works in four steps')}><CardGrid items={site.process.steps.map((s) => (s.title === site.process.steps[1].title && d.proposalStep ? { ...s, body: d.proposalStep } : s))} /></PageSection>
+      {d.pricing && (
+        <PageSection title={d.pricing.title} id="pricing">
+          <p>{d.pricing.intro}</p>
+          <div slot="wide"><CardGrid items={d.pricing.cards} /></div>
+        </PageSection>
+      )}
+      <PageSection title={t('How it works in four steps')}><CardGrid items={site.process.steps.map((s, i) => (i === 0 && d.briefStep ? { ...s, body: d.briefStep } : i === 1 && d.proposalStep ? { ...s, body: d.proposalStep } : s))} /></PageSection>
+      {d.stays && <PageSection title={d.stays.title} id="your-client"><DuoList items={d.stays.points} /></PageSection>}
+      {d.oneContact && <PageSection title={d.oneContact.title} id="one-invoice">{d.oneContact.paragraphs.map((p) => <p>{p}</p>)}</PageSection>}
+      {d.onSite && <PageSection title={d.onSite.title} id="on-site">{d.onSite.paragraphs.map((p) => <p>{p}</p>)}</PageSection>}
       {/* Moved from the landing: "Built for the people who plan, sell and run events". */}
       <Audience copy={site.audience} />
-      <PageSection title={t('Our own quoting system')}>
-        <p>{t('Present our proposals as your own: add your logo, your colours and your prices, and export a PDF for your client.')}</p>
-        <p><a class="hall-action" href={url.quoteBuddy}>{t('See how it works')}</a></p>
-      </PageSection>
+      {d.fromWork && <CaseTeaser title={d.fromWork.title} caseId="mallorca-deia-2016" photo="mallorca-incentive-terrace-dinner-village-views" label={d.fromWork.label} caseTitle={d.fromWork.caseTitle} text={d.fromWork.text} linkLabel={d.fromWork.linkLabel} href={url.work} />}
       <Testimonials ids={agenciesTestimonials} />
-      <PageSection title={t('Agency conditions')}><p><Txt text={d.conditions ?? ''} /></p></PageSection>
+      {d.credentials && (
+        <PageSection title={d.credentials.title} id="credentials"><LinkList items={[{ label: d.credentials.license }, { label: d.credentials.member }]} /></PageSection>
+      )}
+      {d.faq.length > 0 && <Faq copy={{ h2: t('Frequently asked questions'), items: d.faq, show: site.faq.show, hide: site.faq.hide }} />}
       <CtaBand title={t('Start with a brief')} label={t('Request a proposal')} href={url.request} />
     </>
   )}
@@ -143,6 +154,8 @@ const textHeroSubtitle = d.template === 'team' ? (lang === 'es' ? teamIntroEs : 
     </PageSection>
   )}
   {d.template === 'team' && d.faq.length > 0 && <Faq copy={{ h2: t('Frequently asked questions'), items: d.faq, show: site.faq.show, hide: site.faq.hide }} />}
+  {/* Link to /for-agencies/, right before the closing call to action. */}
+  {d.template === 'team' && <AgencyStrip />}
   {d.template === 'team' && (
     <section class="team-close">
       <p class="tc-title">{t('Planning an event in Spain or Europe?')}</p>
@@ -160,39 +173,13 @@ const textHeroSubtitle = d.template === 'team' ? (lang === 'es' ? teamIntroEs : 
 
   {d.template === 'quotebuddyview' && (
     <>
+      {/* "Our view" is under construction: only the hero text and two buttons. The long text of the earlier draft stays in src/data/quote-buddy-view.ts. */}
       <section class="hall">
-        <div class="wrap"><p class="qbc-intro">{qbv.intro}</p></div>
-      </section>
-      <section class="hall">
-        <div class="wrap">
-          <ol class="qbc-steps qbv-steps">
-            {qbv.steps.map((s, i) => (
-              <li>
-                <span class="qbc-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                <div class="qbc-body">
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                  {/* Room for an image per step: it shows once `image` is filled in src/data/quote-buddy-view.ts (files in /qb/). */}
-                  {s.image && (
-                    <figure class="qbc-fig">
-                      <img src={s.image.src} alt={s.image.alt} width={s.image.width} height={s.image.height} loading="lazy" decoding="async" />
-                      <figcaption>{s.image.caption}</figcaption>
-                    </figure>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
+        <div class="wrap qb-actions">
+          <a class="hall-action" href={url.quoteBuddyClient}>{qbv.actions.client}</a>
+          <a class="hall-action" href={url.request}>{qbv.actions.request}</a>
         </div>
       </section>
-      <PageSection title={qbv.closing.title}>
-        <p>{qbv.closing.text}</p>
-        <p class="qb-actions"><a class="qb-link" href={url.quoteBuddyClient}>{qbv.closing.client}</a> <a class="qb-link" href={url.quoteBuddy}>{qbv.closing.back}</a></p>
-      </PageSection>
-      <PageSection title={qbv.cta.title} id="cta">
-        <a class="hall-action" href={url.contact}>{qbv.cta.talk}</a>
-        <a class="hall-action cta-second" href={url.agencies}>{qbv.cta.agencies}</a>
-      </PageSection>
     </>
   )}
 

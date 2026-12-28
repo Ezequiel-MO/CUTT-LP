@@ -1,0 +1,26 @@
+---
+// A thin strip that points agencies to /for-agencies/: one line of text and one link. The same strip, the same look, on the home, /work/ and /team/
+// (and their Spanish pages). No image, no background colour: hairline on top, like QuoteBuddyStrip.
+import { langOf, tr, urlFor } from '../../lib/i18n';
+
+const lang = langOf(Astro.url);
+const t = tr(lang);
+const url = urlFor(lang);
+---
+
+<aside class="strip" aria-label={t('For agencies')}>
+  <div class="wrap row">
+    <p class="text">{t('Working with an agency?')}</p>
+    <a class="btn" href={url.agencies}>{t('See how we work with agencies')} <span aria-hidden="true">→</span></a>
+  </div>
+</aside>
+
+<style>
+  .strip { border-top: var(--hairline); padding-block: 1.1rem; --muted: var(--steel-dark); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); }
+  .text { margin: 0; max-width: 46rem; font-size: 1.05rem; line-height: 1.45; }
+  .btn { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.5rem; padding: 0.5rem 1rem; border: 1px solid var(--ink); border-radius: 6px; color: var(--ink); text-decoration: none; font-family: var(--font-hero-display), 'Arial Narrow', sans-serif; font-weight: 600; font-size: 1rem; letter-spacing: 0.06em; transition: background-color 0.2s ease, color 0.2s ease; }
+  .btn:hover { background: var(--ink); color: #fff; }
+  .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>

@@ -1,6 +1,6 @@
 // The one-line subtitle of a hero, taken from the body of a page: the first real paragraph (comments and headings skipped);
-// a short paragraph is used whole, a long one is cut after its first sentence. Nothing for a paragraph with a pending marker.
-export function heroSubtitle(body: string | undefined): string | undefined {
+// a short paragraph is used whole, a long one is cut after its first sentence (unless `whole`: /for-agencies/ shows its whole paragraph). Nothing for a paragraph with a pending marker.
+export function heroSubtitle(body: string | undefined, whole = false): string | undefined {
   const text = (body ?? '').replace(/<!--[\s\S]*?-->/g, '');
   const paragraph = text
     .split(/\n\s*\n|\n(?=#)/)
@@ -8,7 +8,7 @@ export function heroSubtitle(body: string | undefined): string | undefined {
     .find((p) => p && !p.startsWith('#') && !p.startsWith('-'));
   if (!paragraph || paragraph.includes('[PENDIENTE') || paragraph.includes('[DATO A CONFIRMAR')) return undefined;
   const flat = paragraph.replace(/\s+/g, ' ');
-  if (flat.length <= 120) return flat;
+  if (whole || flat.length <= 120) return flat;
   return flat.split(/(?<=[.!?])\s+/)[0];
 }
 

@@ -12,6 +12,7 @@ import { Image } from 'astro:assets';
 import WhatWeDo from '../components/home/WhatWeDo.astro';
 import WhyCutt from '../components/home/WhyCutt.astro';
 import Testimonials from '../components/Testimonials.astro';
+import AgencyStrip from '../components/home/AgencyStrip.astro';
 import { homeTestimonials } from '../data/testimonials';
 import QuoteBuddyStrip from '../components/home/QuoteBuddyStrip.astro';
 import ContactStrip from '../components/home/ContactStrip.astro';
@@ -127,6 +128,8 @@ const stripDestinations = [
     <WhereWeWork />
     <Figures />
     <RecentWork />
+    {/* Link to /for-agencies/, right before the closing contact strip. */}
+    <AgencyStrip />
     <ContactStrip text={t('Want something like this for your group?')} />
     <HomeFaq />
     {/* Small gap above the footer (28px; 20px on a phone). */}
