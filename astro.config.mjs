@@ -15,6 +15,8 @@ import { devFormSimulator } from './scripts/dev-form-simulator.mjs';
 const launch = process.env.LAUNCH === 'true' || process.env.ALLOW_INDEXING === 'true';
 if (launch) process.env.ALLOW_INDEXING = 'true';
 const published = publishedPaths();
+// The layout reads the list (hreflang is only written between two published pages); a bundled module cannot read the content folder itself.
+process.env.PUBLISHED_PATHS = JSON.stringify([...published]);
 
 // ONE switch for "do not index": LAUNCH / ALLOW_INDEXING (both unset = draft build). A draft build is noindex everywhere, in four places that all follow it:
 // the robots meta of every page (src/layouts/Base.astro), robots.txt (src/pages/robots.txt.ts), no sitemap (below) and the X-Robots-Tag HTTP header,
@@ -70,7 +72,7 @@ export default defineConfig({
             const es = toEs(en);
             if (!published.has(en) || !published.has(es)) return item;
             const site = 'https://cutt.events';
-            return { ...item, links: [{ url: site + en, lang: 'en-GB' }, { url: site + es, lang: 'es-ES' }, { url: site + en, lang: 'x-default' }] };
+            return { ...item, links: [{ url: site + en, lang: 'en' }, { url: site + es, lang: 'es' }, { url: site + en, lang: 'x-default' }] };
           },
         }),
       ]
@@ -168,12 +170,13 @@ export default defineConfig({
     '/special-events-themed-dinners/': '/programmes/special-events-gala-dinners/',
     '/our-team-your-team/': '/team/',
     '/es/dmc-espana/': '/es/',
+    '/es/reunion/': '/es/programas/reuniones-y-congresos/',
     // Old blog posts (they were at the site root).
     '/benefits-of-hybrid-events-engaging-audiences-in-person-and-online/': '/blog/hybrid-events-benefits/',
     '/corporate-event-trends-2025-spain-portugal/': '/blog/corporate-event-trends-2025-spain-portugal/',
     '/culinary-experiences-to-wow-your-event-guests/': '/blog/culinary-experiences-for-event-guests/',
     '/event-planning-essentials-tips-for-a-seamless-corporate-event-in-europe/': '/blog/event-planning-essentials-corporate-event-europe/',
-    '/team-building-spain-portugal/': '/blog/unusual-team-building-activities-spain-portugal/',
+    '/team-building-spain-portugal/': '/programmes/team-building/',
     '/understanding-the-new-royal-decree-933-2021-what-it-means-for-tourism/': '/blog/royal-decree-933-2021-tourism/',
     '/the-crypt-of-gaudis-guell-colony/': '/blog/crypt-of-gaudis-guell-colony/',
     '/✨gala-viles-florides-2025/': '/blog/viles-florides-gala-2025/',

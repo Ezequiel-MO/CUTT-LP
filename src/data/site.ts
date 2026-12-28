@@ -38,6 +38,6 @@ export const address = {
 export const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Camí de Can Camps, 17, Vallsolana Garden Business Park, 08174 Sant Cugat del Vallès, Barcelona, Spain')}`;
 
 export const locales = [
-  { code: 'en', label: 'EN', name: 'English', href: '/', hreflang: 'en-GB', ogLocale: 'en_GB' },
-  { code: 'es', label: 'ES', name: 'Español', href: '/es/', hreflang: 'es-ES', ogLocale: 'es_ES' },
+  { code: 'en', label: 'EN', name: 'English', href: '/', hreflang: 'en', ogLocale: 'en_GB' },
+  { code: 'es', label: 'ES', name: 'Español', href: '/es/', hreflang: 'es', ogLocale: 'es_ES' },
 ] as const satisfies ReadonlyArray<{ code: Lang; label: string; name: string; href: string; hreflang: string; ogLocale: string }>;

@@ -644,12 +644,13 @@ try {
 
     const alternates = html.match(/rel="alternate" hreflang=/g)?.length ?? 0;
     if (isLanding && alternates !== 3) failures.push(`${name}: rule (w) landing page has ${alternates} hreflang links, expected 3 (en, es, x-default)`);
-    // An interior page has hreflang links (en-GB, es-ES, x-default) exactly when it has a twin in the other language, and the twin links back.
-    const wantAlternates = !isLanding && !is404 && hasTwin(path) ? 3 : isLanding ? 3 : 0;
+    // An interior page has hreflang links (en, es, x-default) exactly when it has a twin in the other language, and the twin links back.
+    const bothPublished = !launch || (published.has(enPathOf(path)) && published.has(toEs(enPathOf(path))));
+    const wantAlternates = !isLanding && !is404 && hasTwin(path) && bothPublished ? 3 : isLanding ? 3 : 0;
     if (!isLanding && alternates !== wantAlternates) failures.push(`${name}: rule (w) interior page has ${alternates} hreflang links, expected ${wantAlternates}`);
     if (alternates === 3 && !isLanding) {
       const en = enPathOf(path);
-      const own = [[en, 'en-GB'], [toEs(en), 'es-ES'], [en, 'x-default']];
+      const own = [[en, 'en'], [toEs(en), 'es'], [en, 'x-default']];
       for (const [p, lang] of own) {
         if (!html.includes(`hreflang="${lang}" href="https://cutt.events${p}"`)) failures.push(`${name}: rule (w) hreflang ${lang} should point to ${p}`);
       }

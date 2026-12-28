@@ -43,7 +43,9 @@ const canonical = new URL(path ?? current.href, site).href;
 const og = ogImageProp ? { file: ogImageProp, alt: ogAltProp ?? title } : ogFor(path ?? current.href, copy.lang);
 // hreflang pairs (en-GB / es-ES) when this page exists in both languages, plus x-default pointing at the English one.
 const pagePath = path ?? current.href;
-const pairs = alternates && hasTwin(pagePath) ? locales.map((l) => ({ code: l.hreflang, href: new URL(twinPath(pagePath, l.code), site).href })) : [];
+// In a launch build both versions must be published: hreflang must never point at a noindex (draft) page.
+const bothPublished = import.meta.env.ALLOW_INDEXING !== 'true' || (() => { const p = new Set<string>(JSON.parse(import.meta.env.PUBLISHED_PATHS ?? '[]')); return locales.every((l) => p.has(twinPath(pagePath, l.code))); })();
+const pairs = alternates && hasTwin(pagePath) && bothPublished ? locales.map((l) => ({ code: l.hreflang, href: new URL(twinPath(pagePath, l.code), site).href })) : [];
 const xDefault = pairs.length ? new URL(twinPath(pagePath, 'en'), site).href : '';
 const ogImage = og.file;
 const others = locales.filter((l) => l.code !== copy.lang);

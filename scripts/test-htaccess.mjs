@@ -65,6 +65,7 @@ const scen = [
   ['http://cutt.events/', mk('http', 'cutt.events'), 1, 'https://cutt.events/'],
   ['http://www.cutt.events/team/', mk('http', 'www.cutt.events', '/team/'), 1, 'https://cutt.events/team/'],
   ['https://www.cutt.events/work/', mk('https', 'www.cutt.events', '/work/'), 1, 'https://cutt.events/work/'],
+  ['https://cuttingedge-events.com/old/path', mk('https', 'cuttingedge-events.com', '/old/path'), 1, 'https://cutt.events/'],
   ['https://cutt.events/ (no redirect)', mk('https', 'cutt.events'), 0, null],
   ['behind a TLS proxy: HTTPS off, port 80, X-Forwarded-Proto https', { ...mk('http', 'cutt.events'), xfp: 'https' }, 0, null],
   ['behind a TLS proxy: HTTPS off, port 443, no header', { ...mk('https', 'cutt.events'), proxyOff: true }, 0, null],
@@ -82,7 +83,7 @@ for (const [name, req, wantHops, wantFinal] of scen) {
 const olds = [
   '/incentive-travel-spain/', '/meetings-congresses-spain', '/team-building-spain/', '/special-events-gala-dinners-spain/', '/meetings/', '/services-success-stories/',
   '/teambuilding-activities/', '/motivate-reward-inspire-corporate-incentive-trips/', '/special-events-themed-dinners/', '/case-studies/', '/about/', '/our-team-your-team/',
-  '/es/dmc-espana/', '/destinations/portugal/', '/destinations/italy/', '/destinations/czech-republic/', '/destinations/czech-republic/prague/', '/es/destinos/portugal/', '/es/destinos/italia/',
+  '/es/dmc-espana/', '/es/reunion/', '/destinations/portugal/', '/destinations/italy/', '/destinations/czech-republic/', '/destinations/czech-republic/prague/', '/es/destinos/portugal/', '/es/destinos/italia/',
   '/%e2%9c%a8gala-viles-florides-2025/', '/corporate-event-trends-2025-spain-portugal/', '/understanding-the-new-royal-decree-933-2021-what-it-means-for-tourism/',
   '/culinary-experiences-to-wow-your-event-guests/', '/team-building-spain-portugal/', '/benefits-of-hybrid-events-engaging-audiences-in-person-and-online/',
   '/event-planning-essentials-tips-for-a-seamless-corporate-event-in-europe/', '/the-crypt-of-gaudis-guell-colony/',
@@ -100,7 +101,7 @@ for (const p of olds) {
   ok(`${p} -> ${dest}`);
 }
 // 410 Gone
-for (const p of ['/wp-content/uploads/2024/05/photo.jpg', '/wp-login.php', '/wp-admin/', '/xmlrpc.php', '/wp-json/wp/v2/posts']) {
+for (const p of ['/wp-content/uploads/2024/05/photo.jpg', '/wp-login.php', '/wp-admin/', '/xmlrpc.php', '/wp-json/wp/v2/posts', '/test-post-123/', '/es/test-post-9', '/best-online-casino-spain/', '/apuestas-deportivas/', '/onlyfans-leaks/']) {
   const r = follow(mk('https', 'cutt.events', p));
   if (r.gone) ok(`${p} -> 410 Gone`); else fail(`${p}: expected 410, got ${JSON.stringify(r)}`);
 }
